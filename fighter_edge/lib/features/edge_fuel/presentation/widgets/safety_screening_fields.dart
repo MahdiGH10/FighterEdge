@@ -16,6 +16,7 @@ class SafetyScreeningFields extends StatelessWidget {
     required this.status,
     required this.onFlagsChanged,
     required this.onReviewedChanged,
+    this.showHeading = true,
   });
 
   final NutritionSafetyFlags flags;
@@ -23,19 +24,25 @@ class SafetyScreeningFields extends StatelessWidget {
   final ValueChanged<NutritionSafetyFlags> onFlagsChanged;
   final ValueChanged<bool> onReviewedChanged;
 
+  /// Off when the screen already carries the title and hint (onboarding's own
+  /// "Health check" step).
+  final bool showHeading;
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l.setupHealthTitle, style: AppType.title2()),
-        const SizedBox(height: Insets.xs),
-        Text(
-          l.setupHealthHint,
-          style: AppType.subhead(color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: Insets.sm),
+        if (showHeading) ...[
+          Text(l.setupHealthTitle, style: AppType.title2()),
+          const SizedBox(height: Insets.xs),
+          Text(
+            l.setupHealthHint,
+            style: AppType.subhead(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: Insets.sm),
+        ],
         _SafetyCheck(
           label: l.setupHealthPregnant,
           value: flags.pregnantOrBreastfeeding,
@@ -84,7 +91,9 @@ class SafetyScreeningFields extends StatelessWidget {
             onChanged: (value) => onReviewedChanged(value ?? false),
             controlAffinity: ListTileControlAffinity.leading,
             contentPadding: EdgeInsets.zero,
-            activeColor: AppColors.primary,
+            // Neutral: ticking a box is not the thing to do here, Continue is.
+            activeColor: AppColors.textPrimary,
+            checkColor: AppColors.background,
             title: Text(
               l.setupHealthReviewed,
               style: AppType.subhead(weight: FontWeight.w700),
@@ -119,7 +128,9 @@ class _SafetyCheck extends StatelessWidget {
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
           dense: true,
-          activeColor: AppColors.primary,
+          // Neutral: ticking a box is not the thing to do here, Continue is.
+          activeColor: AppColors.textPrimary,
+          checkColor: AppColors.background,
           title: Text(label, style: AppType.subhead(weight: FontWeight.w600)),
         ),
       ),

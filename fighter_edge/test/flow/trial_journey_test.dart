@@ -66,7 +66,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Sign up and walk the onboarding questions.
-    await tester.tap(find.text('Create account'));
+    await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'Ayoub');
     await tester.enterText(find.byType(TextField).at(1), 'trial@test.com');
@@ -91,6 +91,8 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), '28');
     await tester.enterText(find.byType(TextField).at(1), '178');
     await tester.enterText(find.byType(TextField).at(2), '77.2');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('I reviewed every health question'));
     await tester.tap(find.text('I reviewed every health question'));
     await tester.pumpAndSettle();
@@ -131,6 +133,14 @@ void main() {
     expect(store.purchaseCount, 1);
     expect(find.text('Ayoub'), findsOneWidget);
     expect(repo.currentUser!.isPro, isFalse);
+    // The paywall closed at once (no paid-status page) and Home opens with
+    // the one-time Day 1 welcome. It is only a welcome: nothing is unlocked
+    // by it, and the profile above is still free.
+    expect(find.text('Your free trial is running'), findsNothing);
+    expect(find.text('Day 1 of your camp'), findsOneWidget);
+    await tester.tap(find.text("Let's go"));
+    await tester.pumpAndSettle();
+    expect(find.text('Day 1 of your camp'), findsNothing);
     expect(find.text('Trial · 5 days left'), findsNothing);
 
     // The webhook writes the trial: the chip appears, the reminder is set.

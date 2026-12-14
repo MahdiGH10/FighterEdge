@@ -53,12 +53,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the calculated line as a plain row, not a card',
+  testWidgets('shows the calculated line as one quiet row, not a card',
       (tester) async {
+    final semantics = tester.ensureSemantics();
     await pumpRow(tester);
 
-    expect(find.text('Corner Brief'), findsOneWidget);
+    // No heading of its own: the title rides along in the semantics label.
+    expect(find.text('Corner Brief'), findsNothing);
     expect(find.textContaining('Log your first meal'), findsOneWidget);
+    expect(
+        tester
+            .getSemantics(find.textContaining('Log your first meal'))
+            .getSemanticsData()
+            .label,
+        startsWith('Corner Brief. '));
+    semantics.dispose();
     expect(find.byType(AppCard), findsNothing);
   });
 
@@ -74,7 +83,6 @@ void main() {
   testWidgets('reads in German', (tester) async {
     await pumpRow(tester, german: true);
 
-    expect(find.text('Ecken-Briefing'), findsOneWidget);
     expect(find.textContaining('erste Mahlzeit'), findsOneWidget);
   });
 }

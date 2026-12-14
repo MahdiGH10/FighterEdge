@@ -27,9 +27,9 @@ void main() {
       await tester.pumpWidget(FighterEdgeApp(authRepo: repo));
       await tester.pumpAndSettle();
 
-      // Login -> signup.
-      expect(find.text('Welcome back'), findsOneWidget);
-      await tester.tap(find.text('Create account'));
+      // Start -> signup.
+      expect(find.text('Get started'), findsOneWidget);
+      await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
 
       // Create the account.
@@ -74,6 +74,10 @@ void main() {
       await tester.enterText(find.byType(TextField).at(0), '28');
       await tester.enterText(find.byType(TextField).at(1), '178');
       await tester.enterText(find.byType(TextField).at(2), '77.2');
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      // The health check is its own step after the body details.
+      expect(find.text('Quick health check'), findsOneWidget);
       await tester.ensureVisible(find.text('I reviewed every health question'));
       await tester.tap(find.text('I reviewed every health question'));
       await tester.pumpAndSettle();
@@ -145,7 +149,7 @@ void main() {
       await tester.tap(signOut);
       await tester.pumpAndSettle();
 
-      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
     },
   );
 }

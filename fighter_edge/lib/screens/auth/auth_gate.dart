@@ -8,7 +8,7 @@ import '../../privacy/health_consent_screen.dart';
 import '../../widgets/brand_logo.dart';
 import '../home_shell.dart';
 import '../onboarding/onboarding_screen.dart';
-import 'login_screen.dart';
+import 'start_screen.dart';
 import 'verify_email_screen.dart';
 
 /// Routes between the auth flow and the app based on [AuthController.status].
@@ -23,7 +23,7 @@ class AuthGate extends StatelessWidget {
     return switch (status) {
       AuthStatus.unknown => const _Splash(),
       AuthStatus.authenticated => _authenticated(auth, user),
-      AuthStatus.unauthenticated => const LoginScreen(),
+      AuthStatus.unauthenticated => const StartScreen(),
     };
   }
 

@@ -11,8 +11,6 @@ import '../billing/subscription.dart';
 import '../controllers/auth_controller.dart';
 import '../data/mock_data.dart';
 import '../features/training_plan/domain/models/planned_session.dart';
-import '../features/training_plan/presentation/plan_controller.dart';
-import '../features/training_plan/presentation/plan_labels.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../models/timer_style.dart';
 import '../routing/app_navigation.dart';
@@ -33,6 +31,7 @@ import '../widgets/primary_button.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/stat_card.dart';
 import 'paywall_screen.dart';
+import 'session_finish_sheet.dart';
 
 /// The round timer.
 ///
@@ -66,6 +65,9 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
   /// The last phase/round the athlete was told about.
   late RoundTimerSnapshot _stage;
   int? _warnedRound;
+
+  /// The finish sheet is open, so a second one is never stacked on it.
+  bool _finishSheetOpen = false;
 
   @override
   void initState() {
@@ -207,16 +209,37 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
         _buzz(AppHaptics.success);
         _say(l.timerCallTime);
         _announce(l.timerAnnounceDone);
-        final session = widget.session;
-        if (session != null) {
-          context.read<PlanController>().complete(
-                session,
-                title: PlanLabels.title(l, session),
-                rpe: 7,
-                note: 'Completed from round timer',
-              );
+        // A planned session is only logged when the athlete confirms effort
+        // in the finish sheet, never on its own.
+        if (widget.session != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) unawaited(_openFinishSheet());
+          });
         }
     }
+  }
+
+  /// The full length of this timer style: every work round and the rests
+  /// between them.
+  Duration get _totalLength => Duration(
+        seconds: _style.rounds * _style.workSeconds +
+            (_style.rounds - 1) * _style.restSeconds,
+      );
+
+  Future<void> _openFinishSheet() async {
+    final session = widget.session;
+    if (session == null || _finishSheetOpen) return;
+    _finishSheetOpen = true;
+    final saved = await showSessionFinishSheet(
+      context,
+      session: session,
+      elapsed: _totalLength,
+      rounds: _style.rounds,
+    );
+    _finishSheetOpen = false;
+    // Like the session player: after the recap the screen closes; dismissing
+    // the sheet without saving leaves the timer open and nothing logged.
+    if (mounted && saved) unawaited(Navigator.of(context).maybePop());
   }
 
   void _buzz(FutureOr<void> Function() pattern) {
@@ -272,8 +295,13 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
         RoundPhase.done => 0,
       };
 
-  Color _phaseColor(RoundPhase phase) =>
-      phase == RoundPhase.rest ? AppColors.warning : AppColors.primary;
+  /// Work is crimson, rest is amber, and a finished session is green (done),
+  /// so the one crimson control left on a finished timer is its primary.
+  Color _phaseColor(RoundPhase phase) => switch (phase) {
+        RoundPhase.work => AppColors.primary,
+        RoundPhase.rest => AppColors.warning,
+        RoundPhase.done => AppColors.positive,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -361,15 +389,23 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
               ),
             ),
             const SizedBox(height: Insets.xl),
-            Text(l.timerNext(_nextLabel(l, stage)),
-                style: AppAccessibility.adjustStyle(
-                  context,
-                  AppType.subhead(
-                      weight: FontWeight.w500,
-                      color: AppAccessibility.textSecondary(context)),
-                )),
-            const SizedBox(height: Insets.xxs),
-            Text(_fmt(_nextSeconds(stage)), style: AppType.title1()),
+            if (stage.phase == RoundPhase.done)
+              _DoneCard(
+                key: const ValueKey('timer-done-card'),
+                summary:
+                    '${l.sessionFinishRounds(_style.rounds)} × ${_fmt(_style.workSeconds)}',
+              )
+            else ...[
+              Text(l.timerNext(_nextLabel(l, stage)),
+                  style: AppAccessibility.adjustStyle(
+                    context,
+                    AppType.subhead(
+                        weight: FontWeight.w500,
+                        color: AppAccessibility.textSecondary(context)),
+                  )),
+              const SizedBox(height: Insets.xxs),
+              Text(_fmt(_nextSeconds(stage)), style: AppType.title1()),
+            ],
             // The minute between rounds is when a corner talks. Keyed by
             // round so each rest's cue arrives fresh.
             if (stage.phase == RoundPhase.rest) ...[
@@ -388,34 +424,99 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
                         : const _CornerCueTeaser(),
               ),
             ],
-            const SizedBox(height: Insets.xxl),
-            Row(
-              children: [
-                Expanded(
-                  child: PrimaryButton(
-                    _done
-                        ? l.timerRestart
-                        : (_running ? l.timerPause : l.timerStart),
-                    icon: _done
-                        ? AppIcons.arrowClockwise
-                        : (_running ? AppIconsFill.pause : AppIconsFill.play),
-                    expand: true,
-                    color: _running
-                        ? AppColors.primaryDark
-                        : AppColors.primaryFill,
-                    onPressed: _toggle,
-                  ),
-                ),
-                const SizedBox(width: Insets.md),
-                Expanded(
-                  child: GhostButton(l.timerReset,
-                      icon: AppIconsFill.stop, expand: true, onPressed: _reset),
-                ),
-              ],
-            ),
           ],
         ),
       ),
+      bottomNav: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Insets.lg,
+            Insets.sm,
+            Insets.lg,
+            Insets.md,
+          ),
+          child: _controls(l),
+        ),
+      ),
+    );
+  }
+
+  /// The pinned controls. Running: one full-width Start or Pause with Reset
+  /// beside it as an icon. Finished: one primary (Done, or Log session when a
+  /// planned session is waiting) and Restart as a quiet action.
+  Widget _controls(L l) {
+    if (_done) {
+      final planned = widget.session != null;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PrimaryButton(
+            planned ? l.dashboardLogSession : l.sessionFinishDone,
+            key: const ValueKey('timer-done'),
+            expand: true,
+            onPressed: planned
+                ? () => unawaited(_openFinishSheet())
+                : () => unawaited(Navigator.of(context).maybePop()),
+          ),
+          const SizedBox(height: Insets.xs),
+          TextButton(
+            key: const ValueKey('timer-restart'),
+            onPressed: _reset,
+            style: TextButton.styleFrom(
+              minimumSize:
+                  const Size.fromHeight(AppAccessibility.minTouchTarget),
+              foregroundColor: AppColors.textSecondary,
+            ),
+            child: Text(
+              l.timerRestart,
+              style: AppType.callout(
+                color: AppAccessibility.textSecondary(context),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    // A Column first: the pinned area hands its child the whole screen height,
+    // and a Row would stretch the button to fill it.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: PrimaryButton(
+                _running ? l.timerPause : l.timerStart,
+                key: const ValueKey('timer-toggle'),
+                icon: _running ? AppIconsFill.pause : AppIconsFill.play,
+                expand: true,
+                color: _running ? AppColors.primaryDark : AppColors.primaryFill,
+                onPressed: _toggle,
+              ),
+            ),
+            const SizedBox(width: Insets.md),
+            Tooltip(
+              message: l.timerReset,
+              excludeFromSemantics: true,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(Radii.button),
+                  border: Border.all(color: AppAccessibility.border(context)),
+                ),
+                child: HeaderIcon(
+                  AppIcons.arrowCounterClockwise,
+                  key: const ValueKey('timer-reset'),
+                  label: l.timerResetSemantics,
+                  onTap: _reset,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -423,6 +524,47 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
     final m = (secs ~/ 60).toString().padLeft(2, '0');
     final s = (secs % 60).toString().padLeft(2, '0');
     return '$m:$s';
+  }
+}
+
+/// The finished state: a calm card with what was done. The primary action sits
+/// in the pinned controls below.
+class _DoneCard extends StatelessWidget {
+  final String summary;
+  const _DoneCard({super.key, required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return AppCard(
+      child: Row(
+        children: [
+          const ExcludeSemantics(
+            child: Icon(
+              AppIconsFill.checkCircle,
+              size: IconSizes.badge,
+              color: AppColors.positive,
+            ),
+          ),
+          const SizedBox(width: Insets.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.timerNextSessionComplete, style: AppType.title2()),
+                const SizedBox(height: Insets.xxs),
+                Text(
+                  summary,
+                  style: AppType.subhead(
+                    color: AppAccessibility.textSecondary(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

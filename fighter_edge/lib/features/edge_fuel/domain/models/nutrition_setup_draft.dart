@@ -14,7 +14,7 @@ class NutritionSetupDraft {
   static const int currentSchemaVersion = 1;
 
   final int schemaVersion;
-  final int currentStep; // 0-5, the step the wizard should resume on
+  final int currentStep; // 0-6, the step the wizard should resume on
   final bool confirmed; // true once the Review step has been submitted
 
   // Step 1 — Goal
@@ -27,14 +27,14 @@ class NutritionSetupDraft {
   final double? targetWeightKg;
   final EquationProfile? equationProfile;
 
-  // Step 3 — Normal activity
+  // Step 4 — Normal activity
   final ActivityLevel? normalActivityLevel;
 
-  // Step 4 — Training
+  // Step 5 — Training
   final int? weeklyTrainingDays;
   final GoalPace? goalPace;
 
-  // Step 5 — Food preferences (stored for later sprints, not used by EF-1)
+  // Step 6 — Food preferences (stored for later sprints, not used by EF-1)
   final String? dietType;
   final List<String> allergens;
   final List<String> dislikedFoods;
@@ -43,6 +43,7 @@ class NutritionSetupDraft {
   final String? cookingTimeBand;
 
   final double? bodyFatPercent;
+  // Step 3 — Health check
   final NutritionSafetyFlags safetyFlags;
   final NutritionScreeningStatus screeningStatus;
 

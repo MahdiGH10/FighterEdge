@@ -17,13 +17,14 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import '../widgets/app_scaffold.dart';
-import '../widgets/filter_chips.dart';
+import '../widgets/primary_button.dart';
+import '../widgets/segmented_tabs.dart';
 import '../widgets/stat_card.dart';
 import '../routing/app_navigation.dart';
 import '../routing/app_router.dart';
 import '../widgets/grouped_list.dart';
 import 'round_timer_screen.dart';
-import 'session_log_dialog.dart';
+import 'session_finish_sheet.dart';
 import 'drill_library_screen.dart';
 import 'reaction_drill_picker.dart';
 import '../theme/app_haptics.dart';
@@ -57,14 +58,14 @@ class _TrainingCampScreenState extends State<TrainingCampScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-            child: FilterChips(
-              options: [
+            child: SegmentedTabs(
+              labels: [
                 l.trainTabWeek,
                 l.trainTabHistory,
                 l.trainTabDrills,
                 l.trainTabReaction,
               ],
-              selectedIndex: _tab,
+              selected: _tab,
               onSelected: (i) => setState(() => _tab = i),
             ),
           ),
@@ -162,7 +163,7 @@ class _WeekView extends StatelessWidget {
                           )
                               ? AppColors.positive
                               : DateUtils.isSameDay(day.date, plan.today)
-                                  ? AppColors.primary
+                                  ? AppColors.textPrimary
                                   : AppColors.textSecondary,
                         ),
                       ],
@@ -192,7 +193,11 @@ class _WeekView extends StatelessWidget {
                     style: AppType.callout(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: Insets.lg),
-                  FilledButton.icon(
+                  PrimaryButton(
+                    l.trainStartSession,
+                    key: const ValueKey('train-start-session'),
+                    icon: AppIconsFill.play,
+                    expand: true,
                     onPressed: () {
                       if (!context.read<AppState>().requireWrite()) return;
                       Navigator.push(
@@ -203,8 +208,6 @@ class _WeekView extends StatelessWidget {
                         ),
                       );
                     },
-                    icon: const Icon(AppIconsFill.play),
-                    label: Text(l.trainStartSession),
                   ),
                 ],
               ),
@@ -235,7 +238,8 @@ class _WeekView extends StatelessWidget {
               row,
               isNext: row.session.id == next?.session.id &&
                   row.status != SessionStatus.moved,
-              onLog: () => logSessionWithRpe(context, plan, row.session),
+              onLog: () =>
+                  showSessionFinishSheet(context, session: row.session),
             ),
         ],
         const SizedBox(height: Insets.md),
@@ -465,10 +469,12 @@ class _LogIconButton extends StatelessWidget {
           haptic: AppHaptics.commit,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: primary ? AppColors.primaryFill : AppColors.surface,
-              border: primary
-                  ? null
-                  : Border.all(color: AppAccessibility.border(context)),
+              color: primary ? AppColors.surfaceElevated : AppColors.surface,
+              border: Border.all(
+                color: primary
+                    ? AppColors.textPrimary
+                    : AppAccessibility.border(context),
+              ),
               shape: BoxShape.circle,
             ),
             child: SizedBox.square(
@@ -547,8 +553,8 @@ class _HistoryRow extends StatelessWidget {
           children: [
             Icon(
               PlanLabels.logIcon(session),
-              color: AppColors.primary,
-              size: 24,
+              color: AppColors.textSecondary,
+              size: IconSizes.row,
             ),
             const SizedBox(width: Insets.md),
             Expanded(

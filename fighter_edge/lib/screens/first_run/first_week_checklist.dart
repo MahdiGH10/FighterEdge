@@ -74,8 +74,9 @@ class FirstWeekChecklist extends StatelessWidget {
     ];
     final doneCount = items.where((i) => i.done).length;
     final allDone = doneCount == items.length;
-    // The first unfinished item is the one to do now; it gets the accent so
-    // there is always exactly one obvious next step.
+    // The first unfinished item is the one to do now; it is the only one drawn
+    // in full white, with its hint, so there is always one obvious next step.
+    // Crimson stays with Today's action.
     final nextIndex = items.indexWhere((i) => !i.done);
 
     if (compact) {
@@ -249,7 +250,7 @@ class _ItemRow extends StatelessWidget {
                     color: item.done
                         ? AppColors.positive
                         : isNext
-                            ? AppColors.accentText
+                            ? AppColors.textPrimary
                             : muted,
                   ),
                 ),
@@ -283,7 +284,7 @@ class _ItemRow extends StatelessWidget {
                 if (tappable)
                   Icon(
                     AppIcons.caretRight,
-                    color: isNext ? AppColors.accentText : muted,
+                    color: isNext ? AppColors.textSecondary : muted,
                   ),
               ],
             ),

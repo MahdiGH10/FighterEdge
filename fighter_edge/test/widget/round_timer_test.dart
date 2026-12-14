@@ -6,6 +6,7 @@ import 'package:fighter_edge/features/training_plan/presentation/plan_controller
 import 'package:fighter_edge/screens/round_timer_screen.dart';
 import 'package:fighter_edge/state/app_state.dart';
 import 'package:fighter_edge/training/reaction/coach_voice.dart';
+import 'package:fighter_edge/widgets/primary_button.dart';
 
 import '../helpers/test_harness.dart';
 
@@ -116,19 +117,111 @@ void main() {
     expect(find.text('Start'), findsOneWidget);
   });
 
-  testWidgets('a finished session is logged and says Time', (tester) async {
-    final state = await pumpTimer(tester, withSession: true);
-    final before = state.trainingLog.length;
+  testWidgets('a finished standalone timer shows an inline done card',
+      (tester) async {
+    final state = await pumpTimer(tester);
     await tester.tap(find.text('Start'));
     await tester.pump();
 
     advance(const Duration(hours: 1));
     await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pump();
 
     expect(find.text('DONE'), findsOneWidget);
-    expect(find.text('Restart'), findsOneWidget);
     expect(voice.lines.last, 'Time');
-    expect(state.trainingLog.length, before + 1);
+    // Rounds done x round length, one primary, restart as a quiet action.
+    expect(find.byKey(const ValueKey('timer-done-card')), findsOneWidget);
+    expect(find.text('Session complete'), findsOneWidget);
+    expect(find.text('5 rounds × 05:00'), findsOneWidget);
+    expect(find.widgetWithText(PrimaryButton, 'Done'), findsOneWidget);
+    expect(find.byKey(const ValueKey('timer-restart')), findsOneWidget);
+    expect(find.text('How hard was it?'), findsNothing);
+    expect(state.trainingLog, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('timer-restart')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('timer-done-card')), findsNothing);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.text('1 / 5'), findsOneWidget);
+  });
+
+  testWidgets('a planned session opens the finish sheet and never auto-logs',
+      (tester) async {
+    final state = await pumpTimer(tester, withSession: true);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+
+    advance(const Duration(hours: 1));
+    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    expect(find.text('DONE'), findsOneWidget);
+    expect(voice.lines.last, 'Time');
+    // The sheet asks; nothing was saved on its own, and no effort is chosen.
+    expect(find.text('How hard was it?'), findsOneWidget);
+    expect(state.trainingLog, isEmpty);
+    expect(
+        tester
+            .widget<PrimaryButton>(
+                find.byKey(const ValueKey('session-finish-save')))
+            .onPressed,
+        isNull);
+
+    await tester.tap(find.text('8'));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    final entry = state.trainingLog.single;
+    expect(entry.rpe, 8);
+    expect(entry.note, '');
+    // The recap says what the timer did.
+    expect(find.text('5 rounds · 29 min · Effort 8 of 10'), findsOneWidget);
+  });
+
+  testWidgets('closing the finish sheet leaves the session unlogged but open',
+      (tester) async {
+    final state = await pumpTimer(tester, withSession: true);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    advance(const Duration(hours: 1));
+    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+    expect(state.trainingLog, isEmpty);
+    // The same sheet is one tap away on the finished timer.
+    expect(find.widgetWithText(PrimaryButton, 'Log session'), findsOneWidget);
+    await tester.tap(find.text('Log session'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('How hard was it?'), findsOneWidget);
+  });
+
+  testWidgets('Start is one full-width primary and Reset is a labelled icon',
+      (tester) async {
+    await pumpTimer(tester);
+    final start = find.widgetWithText(PrimaryButton, 'Start');
+    expect(start, findsOneWidget);
+    final screen = tester.getSize(find.byType(RoundTimerScreen)).width;
+    // Everything but the 48 pt icon and the gutters.
+    expect(tester.getSize(start).width, greaterThan(screen - 48 - 4 * 16));
+    // A button, not a block that fills the pinned area.
+    expect(tester.getSize(start).height, lessThan(64));
+
+    expect(find.byTooltip('Reset'), findsOneWidget);
+    expect(find.bySemanticsLabel('Reset the timer'), findsOneWidget);
+    final reset = find.byKey(const ValueKey('timer-reset'));
+    expect(tester.getSize(reset), const Size.square(48));
+    expect(find.text('Reset'), findsNothing);
+
+    await tester.tap(find.text('Start'));
+    advance(const Duration(minutes: 1));
+    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.tap(reset);
+    await tester.pump();
+    expect(find.text('05:00'), findsWidgets);
+    expect(find.text('Start'), findsOneWidget);
   });
 
   testWidgets('switching style resets to the new format', (tester) async {

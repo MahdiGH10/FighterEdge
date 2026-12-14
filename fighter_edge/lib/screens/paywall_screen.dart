@@ -24,6 +24,7 @@ import '../widgets/app_scaffold.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/press_scale.dart';
 import '../widgets/primary_button.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/stat_card.dart';
 
 /// Fixed, non-personal source codes for conversion analysis.
@@ -124,6 +125,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
   /// The plan the athlete picked; null means the default (annual first).
   BillingProductPeriod? _selectedPeriod;
 
+  /// The plan reveal's purchase is going through: when it lands the gate
+  /// closes at once, so the paid-status page never flashes in between.
+  bool _closingGate = false;
+
   @override
   void initState() {
     super.initState();
@@ -145,6 +150,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final auth = context.read<AuthController>();
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final gate = widget.trigger == PaywallTrigger.planReady;
+    if (gate) _closingGate = true;
     try {
       await auth.startProCheckout(product);
       if (!mounted) return;
@@ -155,12 +162,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
       ));
       // The store accepted the purchase. The onboarding gate carries on; the
       // account itself unlocks only when the server confirms.
-      if (widget.trigger == PaywallTrigger.planReady &&
-          (auth.billingState.isPro || auth.accessState.hasPaidAccess)) {
+      if (gate && (auth.billingState.isPro || auth.accessState.hasPaidAccess)) {
         navigator.maybePop(true);
+      } else if (_closingGate) {
+        setState(() => _closingGate = false);
       }
     } on AuthException catch (e) {
       if (!mounted) return;
+      if (_closingGate) setState(() => _closingGate = false);
       messenger.showSnackBar(SnackBar(
         content: Text(e.message),
         behavior: SnackBarBehavior.floating,
@@ -258,7 +267,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
           const SizedBox(height: Insets.xl),
           _Benefits(highlight: widget.highlight),
           const SizedBox(height: Insets.xl),
-          if (paid)
+          if (paid && _closingGate)
+            // Closing: the gate pops with true right after the purchase.
+            const SizedBox.shrink()
+          else if (paid)
             _PaidStatus(
               access: access,
               isBusy: auth.isBusy,
@@ -299,7 +311,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 purchase,
               ],
             ] else if (auth.billingAvailable && auth.isBusy) ...[
-              const _BillingLoadingNotice(),
+              const _PlanTilesSkeleton(),
             ] else ...[
               const _UnavailableCard(),
             ],
@@ -614,19 +626,19 @@ class _PlanTile extends StatelessWidget {
               const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
           padding: const EdgeInsets.all(Insets.md),
           decoration: BoxDecoration(
-            color: selected ? AppColors.premiumSoft : AppColors.surface,
+            color: selected ? AppColors.surfaceAlt : AppColors.surface,
             borderRadius: BorderRadius.circular(Radii.card),
             border: Border.all(
               color: selected
-                  ? AppColors.premium
+                  ? AppColors.textPrimary
                   : AppAccessibility.border(context),
             ),
           ),
           child: Row(
             children: [
               Icon(
-                selected ? AppIcons.radioButton : AppIcons.circle,
-                color: selected ? AppColors.premium : secondary,
+                selected ? AppIconsFill.checkCircle : AppIcons.circle,
+                color: selected ? AppColors.textPrimary : secondary,
                 size: IconSizes.row,
               ),
               const SizedBox(width: Insets.md),
@@ -650,13 +662,13 @@ class _PlanTile extends StatelessWidget {
                               vertical: Insets.xxs,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.premiumSoft,
+                              color: AppColors.surfaceElevated,
                               borderRadius: BorderRadius.circular(Radii.chip),
                             ),
                             child: Text(
                               l.paywallBestValue,
                               style: AppType.micro(
-                                color: AppColors.premium,
+                                color: AppColors.textPrimary,
                                 weight: FontWeight.w900,
                               ),
                             ),
@@ -686,7 +698,7 @@ class _PlanTile extends StatelessWidget {
                             Text(l.paywallSave(savings),
                                 style: AppType.subhead(
                                     weight: FontWeight.w700,
-                                    color: AppColors.premium)),
+                                    color: AppColors.textPrimary)),
                         ],
                       ),
                     ],
@@ -797,7 +809,9 @@ class _BenefitRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.premium, size: IconSizes.row),
+          Icon(icon,
+              color: AppAccessibility.textSecondary(context),
+              size: IconSizes.row),
           const SizedBox(width: Insets.md),
           Expanded(
             child: Column(
@@ -827,7 +841,6 @@ class _UnavailableCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = L.of(context);
     return AppCard(
-      accent: AppColors.premium,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -853,7 +866,8 @@ class _BillingSyncNotice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(AppIcons.arrowsClockwise, color: AppColors.primary),
+          Icon(AppIcons.arrowsClockwise,
+              color: AppAccessibility.textSecondary(context)),
           const SizedBox(width: Insets.md),
           Expanded(
             child: Text(
@@ -868,21 +882,51 @@ class _BillingSyncNotice extends StatelessWidget {
   }
 }
 
-class _BillingLoadingNotice extends StatelessWidget {
-  const _BillingLoadingNotice();
+/// Stands in for the plan tiles while the store answers: two blocks shaped
+/// like [_PlanTile] (radio mark, plan name, price, a detail line), so the page
+/// does not jump when the real plans land.
+class _PlanTilesSkeleton extends StatelessWidget {
+  const _PlanTilesSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Row(
+    return Skeleton(
+      child: Column(
+        key: const ValueKey('paywall-plans-skeleton'),
         children: [
-          const SizedBox(
-            width: IconSizes.inline,
-            height: IconSizes.inline,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-          const SizedBox(width: Insets.md),
-          Expanded(child: Text(L.of(context).paywallLoading)),
+          for (var i = 0; i < 2; i++) ...[
+            if (i > 0) const SizedBox(height: Insets.sm),
+            Container(
+              padding: const EdgeInsets.all(Insets.md),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(Radii.card),
+                border: Border.all(color: AppAccessibility.border(context)),
+              ),
+              child: const Row(
+                children: [
+                  SkeletonBox(
+                    width: IconSizes.row,
+                    height: IconSizes.row,
+                    radius: Radii.chip,
+                  ),
+                  SizedBox(width: Insets.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SkeletonBox.line(width: 140),
+                        SizedBox(height: Insets.xs),
+                        SkeletonBox.line(width: 96),
+                        SizedBox(height: Insets.xs),
+                        SkeletonBox.line(width: 180),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

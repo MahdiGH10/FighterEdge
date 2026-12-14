@@ -76,8 +76,10 @@ void main() {
     expect(find.text('Edit food'), findsOneWidget);
     expect(fuel(tester).consumedCalories, calories,
         reason: 'opening the row to edit it must not touch consumed state');
-    await tester.tap(find.text('Cancel'));
+    // Dismiss the sheet by tapping the scrim above it.
+    await tester.tapAt(const Offset(215, 20));
     await tester.pumpAndSettle();
+    expect(find.text('Edit food'), findsNothing);
   });
 
   testWidgets('the check toggles the meal, and says so with Undo',

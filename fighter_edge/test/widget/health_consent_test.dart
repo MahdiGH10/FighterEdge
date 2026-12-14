@@ -86,7 +86,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.currentUser, isNull);
-      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
     });
 
     testWidgets('an existing account can delete its data instead',
@@ -111,7 +111,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.currentUser, isNull);
-      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
     });
   });
 
@@ -154,7 +154,7 @@ void main() {
       await tester.tap(find.text('Delete forever'));
       await tester.pumpAndSettle();
       expect(repo.currentUser, isNull);
-      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
     });
   });
 }

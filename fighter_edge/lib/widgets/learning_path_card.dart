@@ -138,12 +138,22 @@ class LearningPathCard extends StatelessWidget {
           Text(l.learningLocked,
               style: AppType.subhead(color: AppColors.premium)),
           const SizedBox(height: Insets.sm),
-          Semantics(
-            container: true,
-            child: GhostButton(l.learningViewPro,
-                icon: AppIcons.lockSimple,
-                expand: true,
-                onPressed: () => onOpen(next)),
+          // Quiet on purpose: the card leads with one action, and a locked
+          // path is a way in, not a second button of equal weight.
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const ValueKey('learning-view-pro'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(AppAccessibility.minTouchTarget,
+                    AppAccessibility.minTouchTarget),
+                foregroundColor: AppColors.textPrimary,
+              ),
+              onPressed: () => onOpen(next),
+              icon: const Icon(AppIcons.lockSimple, size: IconSizes.inline),
+              label: Text(l.learningViewPro,
+                  style: AppType.callout(weight: FontWeight.w600)),
+            ),
           ),
         ] else
           Semantics(

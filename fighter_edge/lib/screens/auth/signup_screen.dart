@@ -5,6 +5,7 @@ import '../../theme/app_icons.dart';
 
 import '../../auth/password_policy.dart';
 import '../../controllers/auth_controller.dart';
+import '../../l10n/gen/app_localizations.dart';
 import '../../routing/app_router.dart';
 import '../../theme/app_accessibility.dart';
 import '../../theme/app_colors.dart';
@@ -16,6 +17,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/password_strength_meter.dart';
 import '../../widgets/primary_button.dart';
 import '../legal_screen.dart';
+import '../onboarding/setup_progress.dart';
 import 'auth_widgets.dart';
 import '../../legal/legal_links.dart';
 
@@ -89,8 +91,7 @@ class _SignupScreenState extends State<SignupScreen> {
     }
     if (!_agreed) {
       AppHaptics.warning();
-      showAuthMessage(
-          context, 'Please accept the terms to create your account.');
+      showAuthMessage(context, L.of(context).signupAcceptTerms);
       return;
     }
     final auth = context.read<AuthController>();
@@ -111,85 +112,121 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final auth = context.watch<AuthController>();
     return ScreenScaffold(
-      title: 'Create account',
+      title: l.authCreateAccount,
       showBack: true,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-            Insets.xl, Insets.none, Insets.xl, Insets.xxl),
-        child: AutofillGroup(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: Insets.sm),
-              Text('Start your camp', style: AppType.title1()),
-              const SizedBox(height: Insets.xs),
-              Text('Track training, weight, nutrition and more.',
-                  style: AppType.subhead(color: AppColors.textSecondary)),
-              const SizedBox(height: Insets.xl),
-              AppTextField(
-                controller: _name,
-                label: 'Name',
-                icon: AppIcons.user,
-                textCapitalization: TextCapitalization.words,
-                autofillHints: const [AutofillHints.name],
+      // The one primary action stays put above the keyboard; the form scrolls
+      // above it.
+      bottomNav: AuthActionBar(
+        child: PrimaryButton(
+          auth.isBusy ? l.signupCreating : l.authCreateAccount,
+          expand: true,
+          onPressed: auth.isBusy ? null : _signUp,
+        ),
+      ),
+      body: Column(
+        children: [
+          // Step 1 of the one setup bar (account, welcome, consent, then the
+          // questions), with a small starting fill.
+          Center(
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: LayoutTokens.authContentWidth),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Insets.xl, Insets.sm, Insets.xl, Insets.md),
+                child: SetupProgressHeader.account(),
               ),
-              const SizedBox(height: Insets.md),
-              AppTextField(
-                controller: _email,
-                focusNode: _emailFocus,
-                label: 'Email',
-                icon: AppIcons.envelopeSimple,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                errorText: _emailError,
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: Insets.md),
-              AppTextField(
-                controller: _password,
-                label: 'Password',
-                icon: AppIcons.lockSimple,
-                obscure: _obscure,
-                autofillHints: const [AutofillHints.newPassword],
-                errorText: _passwordError,
-                onChanged: (_) => setState(() {}),
-                suffix: IconButton(
-                  tooltip: _obscure ? 'Show password' : 'Hide password',
-                  icon: Icon(_obscure ? AppIcons.eyeSlash : AppIcons.eye,
-                      color: AppColors.textMuted, size: 20),
-                  onPressed: () => setState(() => _obscure = !_obscure),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(
+                  Insets.xl, Insets.none, Insets.xl, Insets.xl),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                      maxWidth: LayoutTokens.authContentWidth),
+                  child: AutofillGroup(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: Insets.sm),
+                        Text(l.signupTitle, style: AppType.title1()),
+                        const SizedBox(height: Insets.xs),
+                        Text(l.signupSubtitle,
+                            style: AppType.subhead(
+                                color: AppColors.textSecondary)),
+                        const SizedBox(height: Insets.xl),
+                        AppTextField(
+                          controller: _name,
+                          label: l.signupName,
+                          icon: AppIcons.user,
+                          textCapitalization: TextCapitalization.words,
+                          autofillHints: const [AutofillHints.name],
+                        ),
+                        const SizedBox(height: Insets.md),
+                        AppTextField(
+                          controller: _email,
+                          focusNode: _emailFocus,
+                          label: l.authEmail,
+                          icon: AppIcons.envelopeSimple,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          errorText: _emailError,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: Insets.md),
+                        AppTextField(
+                          controller: _password,
+                          label: l.authPassword,
+                          icon: AppIcons.lockSimple,
+                          obscure: _obscure,
+                          autofillHints: const [AutofillHints.newPassword],
+                          errorText: _passwordError,
+                          onChanged: (_) => setState(() {}),
+                          suffix: IconButton(
+                            tooltip: _obscure
+                                ? l.authShowPassword
+                                : l.authHidePassword,
+                            icon: Icon(
+                                _obscure ? AppIcons.eyeSlash : AppIcons.eye,
+                                color: AppColors.textMuted,
+                                size: IconSizes.row),
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
+                          ),
+                        ),
+                        PasswordStrengthMeter(password: _password.text),
+                        const SizedBox(height: Insets.md),
+                        AppTextField(
+                          controller: _confirm,
+                          label: l.signupConfirmPassword,
+                          icon: AppIcons.lockSimple,
+                          obscure: _obscure,
+                          autofillHints: const [AutofillHints.newPassword],
+                          textInputAction: TextInputAction.done,
+                          errorText: _confirmError,
+                          onChanged: (_) => setState(() {}),
+                          onSubmitted: (_) => _signUp(),
+                        ),
+                        const SizedBox(height: Insets.sm),
+                        _TermsAgreement(
+                          agreed: _agreed,
+                          onChanged: (v) => setState(() => _agreed = v),
+                          onOpen: _openLegal,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              PasswordStrengthMeter(password: _password.text),
-              const SizedBox(height: Insets.md),
-              AppTextField(
-                controller: _confirm,
-                label: 'Confirm password',
-                icon: AppIcons.lockSimple,
-                obscure: _obscure,
-                autofillHints: const [AutofillHints.newPassword],
-                textInputAction: TextInputAction.done,
-                errorText: _confirmError,
-                onChanged: (_) => setState(() {}),
-                onSubmitted: (_) => _signUp(),
-              ),
-              const SizedBox(height: Insets.sm),
-              _TermsAgreement(
-                agreed: _agreed,
-                onChanged: (v) => setState(() => _agreed = v),
-                onOpen: _openLegal,
-              ),
-              const SizedBox(height: Insets.md),
-              PrimaryButton(
-                auth.isBusy ? 'Creating…' : 'Create account',
-                expand: true,
-                onPressed: auth.isBusy ? null : _signUp,
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -213,6 +250,7 @@ class _TermsAgreement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final textStyle =
         AppType.subhead(color: AppAccessibility.textSecondary(context));
     return Row(
@@ -220,8 +258,12 @@ class _TermsAgreement extends StatelessWidget {
       children: [
         Checkbox(
           value: agreed,
-          activeColor: AppColors.primary,
-          semanticLabel: 'I agree to the Terms of Service and Privacy Policy',
+          // Neutral: ticking a box is not "the thing to do" on this screen,
+          // the button below is.
+          activeColor: AppColors.textPrimary,
+          checkColor: AppColors.background,
+          side: BorderSide(color: AppAccessibility.textSecondary(context)),
+          semanticLabel: l.signupAgreeLabel,
           onChanged: (v) {
             AppHaptics.selection();
             onChanged(v ?? false);
@@ -236,20 +278,23 @@ class _TermsAgreement extends StatelessWidget {
               ExcludeSemantics(
                 child: GestureDetector(
                   onTap: () => onChanged(!agreed),
-                  child: Text('I agree to the ', style: textStyle),
+                  child: Text(l.signupAgreePrefix, style: textStyle),
                 ),
               ),
               _LegalLink(
-                label: 'Terms',
+                label: l.signupTermsShort,
                 path: AppRoutes.legal(LegalDocument.terms),
                 onTap: () => onOpen(LegalDocument.terms),
               ),
-              ExcludeSemantics(child: Text(' & ', style: textStyle)),
+              ExcludeSemantics(child: Text(l.signupAnd, style: textStyle)),
               _LegalLink(
-                label: 'Privacy Policy',
+                label: l.legalPrivacyLink,
                 path: AppRoutes.legal(LegalDocument.privacy),
                 onTap: () => onOpen(LegalDocument.privacy),
               ),
+              if (l.signupAgreeSuffix.isNotEmpty)
+                ExcludeSemantics(
+                    child: Text(l.signupAgreeSuffix, style: textStyle)),
             ],
           ),
         ),
@@ -290,7 +335,7 @@ class _LegalLink extends StatelessWidget {
             child: Text(
               label,
               style: AppType.subhead(
-                color: AppAccessibility.accentText(context),
+                color: AppColors.textPrimary,
                 weight: FontWeight.w600,
               ).copyWith(decoration: TextDecoration.underline),
             ),

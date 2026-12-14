@@ -37,7 +37,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       expect(find.text('04:58'), findsWidgets); // frozen
 
-      await tester.tap(find.text('Reset'));
+      await tester.tap(find.byTooltip('Reset'));
       await tester.pump();
       expect(find.text('05:00'), findsWidgets);
     });

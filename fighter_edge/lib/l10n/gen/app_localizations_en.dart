@@ -163,25 +163,7 @@ class LEn extends L {
   String get dashboardNextSession => 'Next session';
 
   @override
-  String get dashboardRecentActivity => 'Recent activity';
-
-  @override
-  String get dashboardSeeAll => 'See all';
-
-  @override
-  String get dashboardStatWeight => 'Weight';
-
-  @override
-  String get dashboardStatSessions => 'Sessions';
-
-  @override
-  String get dashboardStatStreak => 'Streak';
-
-  @override
   String get dashboardStatCompleted => 'completed';
-
-  @override
-  String get dashboardAddWeighIn => 'Add weigh-in';
 
   @override
   String get fuelWeekTitle => 'Fuel this week';
@@ -481,14 +463,6 @@ class LEn extends L {
 
   @override
   String get firstWinContinue => 'Keep going';
-
-  @override
-  String sessionLogRpe(int value) {
-    return 'RPE $value / 10';
-  }
-
-  @override
-  String get sessionLogReflection => 'Quick reflection';
 
   @override
   String get timerTitle => 'Round Timer';
@@ -909,7 +883,7 @@ class LEn extends L {
   String get authPassword => 'Password';
 
   @override
-  String get authSignIn => 'Sign In';
+  String get authSignIn => 'Sign in';
 
   @override
   String get authSigningIn => 'Signing in...';
@@ -928,6 +902,125 @@ class LEn extends L {
 
   @override
   String get authHidePassword => 'Hide password';
+
+  @override
+  String get authGenericError => 'Something went wrong. Try again.';
+
+  @override
+  String get authOr => 'OR';
+
+  @override
+  String get authBack => 'Back';
+
+  @override
+  String get authSignInProgress => 'Signing in…';
+
+  @override
+  String get authContinueGoogle => 'Continue with Google';
+
+  @override
+  String get authContinueApple => 'Continue with Apple';
+
+  @override
+  String get authEmailCode => 'Email me a sign-in code';
+
+  @override
+  String get authMoreWays => 'More ways to sign in';
+
+  @override
+  String get startPromise => 'Training, food and fight week, built around you.';
+
+  @override
+  String get startGetStarted => 'Get started';
+
+  @override
+  String get startHaveAccount => 'I have an account';
+
+  @override
+  String get signupTitle => 'Start your camp';
+
+  @override
+  String get signupSubtitle => 'Track training, weight, nutrition and more.';
+
+  @override
+  String get signupName => 'Name';
+
+  @override
+  String get signupConfirmPassword => 'Confirm password';
+
+  @override
+  String get signupCreating => 'Creating…';
+
+  @override
+  String get signupAcceptTerms =>
+      'Please accept the terms to create your account.';
+
+  @override
+  String get signupAgreeLabel =>
+      'I agree to the Terms of Service and Privacy Policy';
+
+  @override
+  String get signupAgreePrefix => 'I agree to the ';
+
+  @override
+  String get signupTermsShort => 'Terms';
+
+  @override
+  String get signupAnd => ' & ';
+
+  @override
+  String get signupAgreeSuffix => '';
+
+  @override
+  String get verifyTitle => 'Check your inbox';
+
+  @override
+  String get verifyTitleBlocking => 'Confirm your email to continue';
+
+  @override
+  String get verifyBodyNoEmail =>
+      'We sent you a verification link. Open it and this screen will continue on its own.';
+
+  @override
+  String verifyBodyWithEmail(String email) {
+    return 'We sent a verification link to $email. Open it and this screen will continue on its own.';
+  }
+
+  @override
+  String get verifyBlockingNote =>
+      'Your training, weight and fuel logs are safe. Verifying keeps access to your account if you ever change device.';
+
+  @override
+  String get verifyWaiting => 'Waiting for confirmation…';
+
+  @override
+  String get verifyConfirmed => 'I\'ve confirmed';
+
+  @override
+  String get verifyResend => 'Resend email';
+
+  @override
+  String verifyResendIn(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get verifyEmailSent => 'Verification email sent.';
+
+  @override
+  String get verifySignOut => 'Sign out and use a different email';
+
+  @override
+  String get verifyNotNow => 'Not now';
+
+  @override
+  String get verifiedTitle => 'Email confirmed';
+
+  @override
+  String get verifiedBody => 'Your account is secured.';
+
+  @override
+  String get verifiedContinue => 'Continue';
 
   @override
   String get dashboardFighter => 'Fighter';
@@ -960,21 +1053,7 @@ class LEn extends L {
   String get dashboardLogSession => 'Log session';
 
   @override
-  String get dashboardTimerAction => 'Round timer';
-
-  @override
   String get dashboardOpenCamp => 'Open camp';
-
-  @override
-  String dashboardStatWeeks(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'weeks',
-      one: 'week',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get weeklyCardTitle => 'This week';
@@ -1135,22 +1214,10 @@ class LEn extends L {
   String get commonClose => 'Close';
 
   @override
-  String get dashboardNoActivity =>
-      'Complete your first session to start your history.';
-
-  @override
   String get dashboardVerifyEmail => 'Verify your email';
 
   @override
   String get dashboardConfirmEmail => 'Confirm your email';
-
-  @override
-  String get dashboardYesterday => 'Yesterday';
-
-  @override
-  String dashboardDaysAgo(int count) {
-    return '$count days ago';
-  }
 
   @override
   String dashboardChecklistProgress(int done, int total) {
@@ -1359,11 +1426,8 @@ class LEn extends L {
   String get welcomeBuildPlan => 'Build my plan';
 
   @override
-  String get welcomeDuration => 'About 2 minutes · 7 quick questions';
-
-  @override
-  String welcomePage(int current, int total) {
-    return 'Page $current of $total';
+  String welcomeDuration(int count) {
+    return 'About 2 minutes · $count quick questions';
   }
 
   @override
@@ -2061,11 +2125,6 @@ class LEn extends L {
   String get settingsFreePlan => 'Free';
 
   @override
-  String dashboardEffort(int rating) {
-    return 'Effort $rating/10';
-  }
-
-  @override
   String get paywallPlainTitle => 'Your camp, planned and fueled';
 
   @override
@@ -2114,9 +2173,6 @@ class LEn extends L {
 
   @override
   String get paywallOnProRefresh => 'Refresh status';
-
-  @override
-  String get paywallLoading => 'Loading store plans…';
 
   @override
   String get paywallSync =>
@@ -3158,4 +3214,411 @@ class LEn extends L {
   @override
   String get nutritionLoggedByName =>
       'Log what you eat. The numbers stay hidden.';
+
+  @override
+  String get dayOneTitle => 'Day 1 of your camp';
+
+  @override
+  String get dayOneIntro => 'Here is where your camp begins.';
+
+  @override
+  String get dayOneToday => 'Today';
+
+  @override
+  String get dayOneNextUp => 'Up next';
+
+  @override
+  String dayOneSessionLine(String day, String title) {
+    return '$day · $title';
+  }
+
+  @override
+  String get dayOneUnlocked => 'Now unlocked';
+
+  @override
+  String get dayOneUnlockSession =>
+      'Corner cues on every rest in the round timer';
+
+  @override
+  String get dayOneUnlockDrills =>
+      'Every drill in the library, with how to train it';
+
+  @override
+  String get dayOneUnlockReview =>
+      'A weekly review each Sunday. You decide what changes.';
+
+  @override
+  String get dayOneStart => 'Let\'s go';
+
+  @override
+  String get sessionPlayerClose => 'Close session';
+
+  @override
+  String get sessionPlayerFinish => 'Finish';
+
+  @override
+  String get sessionPlayerSkip => 'Skip';
+
+  @override
+  String get sessionPlayerPause => 'Pause';
+
+  @override
+  String get sessionPlayerResume => 'Resume';
+
+  @override
+  String get sessionPlayerRest => 'Rest';
+
+  @override
+  String get sessionPlayerWarmUp => 'Warm-up';
+
+  @override
+  String sessionPlayerRoundOf(int round, int rounds) {
+    return 'Round $round of $rounds';
+  }
+
+  @override
+  String get sessionPlayerConditioning => 'Conditioning';
+
+  @override
+  String get sessionPlayerStrength => 'Strength';
+
+  @override
+  String get sessionPlayerMain => 'Session';
+
+  @override
+  String get sessionPlayerCoolDown => 'Cool-down';
+
+  @override
+  String get sessionPlayerDone => 'Done';
+
+  @override
+  String get sessionPlayerStatusDone => 'Session timer finished';
+
+  @override
+  String get sessionPlayerStatusRunning => 'In progress';
+
+  @override
+  String get sessionPlayerStatusPaused => 'Paused';
+
+  @override
+  String get sessionPlayerComingUp => 'Coming up';
+
+  @override
+  String get sessionPlayerFinishHint => 'Finish and record your effort.';
+
+  @override
+  String sessionPlayerTimeLeft(String time) {
+    return 'Time left $time';
+  }
+
+  @override
+  String get sessionPlayerProgress => 'Session progress';
+
+  @override
+  String get sessionFinishTitle => 'How hard was it?';
+
+  @override
+  String get sessionFinishEffortHint => '6 steady · 10 all out';
+
+  @override
+  String sessionFinishEffortLabel(int value) {
+    return 'Effort $value of 10';
+  }
+
+  @override
+  String get sessionFinishNoteLabel => 'Note (optional)';
+
+  @override
+  String get sessionFinishNotNow => 'Not now';
+
+  @override
+  String get sessionFinishSavedTitle => 'Session logged';
+
+  @override
+  String sessionFinishRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sessionFinishWeekProgress(int completed, int target) {
+    return '$completed of $target this week';
+  }
+
+  @override
+  String get sessionFinishDone => 'Done';
+
+  @override
+  String get timerResetSemantics => 'Reset the timer';
+
+  @override
+  String get drillsFilterAll => 'All';
+
+  @override
+  String get drillsFilterSaved => 'Saved';
+
+  @override
+  String get drillsSearch => 'Search drills';
+
+  @override
+  String get drillsBrowse => 'Browse by path';
+
+  @override
+  String get drillsFilters => 'Filters';
+
+  @override
+  String get drillsExplorePaths => 'Explore technique paths';
+
+  @override
+  String get drillsNoSavedTitle => 'No saved drills yet';
+
+  @override
+  String get drillsNoSavedBody =>
+      'Tap the bookmark on any drill to keep it here for your next session.';
+
+  @override
+  String get drillsNoMatchTitle => 'No drills match';
+
+  @override
+  String get drillsNoMatchBody => 'Try a different word or clear the filter.';
+
+  @override
+  String drillsPathCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count technique paths',
+      one: '1 technique path',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String drillsTechniqueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count techniques',
+      one: '1 technique',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drillsCurriculumMapped => 'Curriculum mapped';
+
+  @override
+  String drillsWrittenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count written drills',
+      one: '1 written drill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String drillsWrittenInPath(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count written drills in this path.',
+      one: '1 written drill in this path.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drillsClear => 'Clear';
+
+  @override
+  String get drillsClearSemantics => 'Clear selected technique path';
+
+  @override
+  String get drillsCurriculumNote =>
+      'Coach-mapped curriculum. Written drills are coming.';
+
+  @override
+  String drillsMappedTitle(String path) {
+    return '$path is mapped';
+  }
+
+  @override
+  String get drillsMappedBody =>
+      'The coach\'s curriculum is here. Written drills are being added to this path.';
+
+  @override
+  String get drillsPartner => 'Partner';
+
+  @override
+  String get drillsSolo => 'Solo';
+
+  @override
+  String get drillsPro => 'Pro';
+
+  @override
+  String get drillsSave => 'Save drill';
+
+  @override
+  String get drillsKeyPoints => 'Key points';
+
+  @override
+  String get drillsMistakes => 'Common mistakes';
+
+  @override
+  String get drillsHowTo => 'How to drill it';
+
+  @override
+  String get drillsWhereAreYou => 'Where are you with it?';
+
+  @override
+  String drillsLockedBody(int count) {
+    return 'Pro unlocks all $count drills: key points, common mistakes and a round-by-round way to drill each one.';
+  }
+
+  @override
+  String get drillsUnlock => 'Unlock the full library';
+
+  @override
+  String get reactionChange => 'Change';
+
+  @override
+  String get reactionChangeSemantics => 'Change the drill setup';
+
+  @override
+  String get reactionSetupSport => 'Sport';
+
+  @override
+  String get reactionSetupLevel => 'Level';
+
+  @override
+  String get reactionSetupPace => 'Pace';
+
+  @override
+  String get fuelStepHealth => 'Health check';
+
+  @override
+  String get manualFoodAddTitle => 'Add food';
+
+  @override
+  String get manualFoodEditTitle => 'Edit food';
+
+  @override
+  String get manualFoodNameLabel => 'Food or meal name';
+
+  @override
+  String get manualFoodCaloriesLabel => 'Calories';
+
+  @override
+  String get manualFoodAddMacros => 'Add protein, carbs and fat';
+
+  @override
+  String get manualFoodNameError => 'Enter a name.';
+
+  @override
+  String manualFoodCaloriesError(int max) {
+    return 'Enter 0 to $max kcal.';
+  }
+
+  @override
+  String manualFoodMacroError(int max) {
+    return 'Enter 0 to $max g.';
+  }
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get fuelUnavailableTitle => 'Fuel unavailable';
+
+  @override
+  String get fuelUnavailableStale =>
+      'Fuel data may be out of date. Retry to refresh it.';
+
+  @override
+  String get fuelUnavailableBody =>
+      'Could not load Fuel data. Check your connection and retry.';
+
+  @override
+  String get fuelQuickStartTitle => 'Start with something simple';
+
+  @override
+  String get fuelQuickStartBody =>
+      'Log a realistic meal now and your target becomes useful immediately.';
+
+  @override
+  String get fuelBrowseRecipes => 'Browse recipes';
+
+  @override
+  String fuelQuickMealAdded(String name) {
+    return '$name added to today';
+  }
+
+  @override
+  String get weightTrackerTitle => 'Weight tracker';
+
+  @override
+  String weightRangeError(int low, int high, String unit) {
+    return 'Enter a weight from $low to $high $unit.';
+  }
+
+  @override
+  String get weightSevenDayAvg => '7-day avg';
+
+  @override
+  String get weightGoalLabel => 'Goal';
+
+  @override
+  String get weightGoalGap => 'Goal gap';
+
+  @override
+  String get weightSetInFuel => 'Set in EdgeFuel';
+
+  @override
+  String get weightAtGoal => 'At goal';
+
+  @override
+  String weightToGoal(String value, String unit) {
+    return 'To $value $unit';
+  }
+
+  @override
+  String weightVsLast(String value, String unit) {
+    return '$value $unit vs last weigh-in';
+  }
+
+  @override
+  String get weightAddMore => 'Add more weigh-ins to see a trend';
+
+  @override
+  String weightChartGoal(String value) {
+    return 'Goal $value';
+  }
+
+  @override
+  String get reviewUnavailableTitle => 'Weekly review unavailable';
+
+  @override
+  String get reviewUnavailableBody =>
+      'Could not load this week’s data. Check your connection and retry.';
+
+  @override
+  String get reviewTargetsDisclaimer =>
+      'Targets are estimates, not medical advice.';
+
+  @override
+  String get reviewCannotAdjust =>
+      'This target cannot be adjusted safely. Keep the current plan.';
+
+  @override
+  String get reviewSaveFailed => 'Could not save the review. Try again.';
+
+  @override
+  String get fuelWeekLoadError => 'Could not load this fuel week. Retry';
 }

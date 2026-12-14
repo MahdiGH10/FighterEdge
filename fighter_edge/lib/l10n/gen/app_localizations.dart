@@ -385,47 +385,11 @@ abstract class L {
   /// **'Next session'**
   String get dashboardNextSession;
 
-  /// No description provided for @dashboardRecentActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent activity'**
-  String get dashboardRecentActivity;
-
-  /// No description provided for @dashboardSeeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get dashboardSeeAll;
-
-  /// No description provided for @dashboardStatWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Weight'**
-  String get dashboardStatWeight;
-
-  /// No description provided for @dashboardStatSessions.
-  ///
-  /// In en, this message translates to:
-  /// **'Sessions'**
-  String get dashboardStatSessions;
-
-  /// No description provided for @dashboardStatStreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Streak'**
-  String get dashboardStatStreak;
-
   /// No description provided for @dashboardStatCompleted.
   ///
   /// In en, this message translates to:
   /// **'completed'**
   String get dashboardStatCompleted;
-
-  /// No description provided for @dashboardAddWeighIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Add weigh-in'**
-  String get dashboardAddWeighIn;
 
   /// No description provided for @fuelWeekTitle.
   ///
@@ -936,18 +900,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Keep going'**
   String get firstWinContinue;
-
-  /// No description provided for @sessionLogRpe.
-  ///
-  /// In en, this message translates to:
-  /// **'RPE {value} / 10'**
-  String sessionLogRpe(int value);
-
-  /// No description provided for @sessionLogReflection.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick reflection'**
-  String get sessionLogReflection;
 
   /// No description provided for @timerTitle.
   ///
@@ -1666,7 +1618,7 @@ abstract class L {
   /// No description provided for @authSignIn.
   ///
   /// In en, this message translates to:
-  /// **'Sign In'**
+  /// **'Sign in'**
   String get authSignIn;
 
   /// No description provided for @authSigningIn.
@@ -1704,6 +1656,228 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get authHidePassword;
+
+  /// No description provided for @authGenericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get authGenericError;
+
+  /// No description provided for @authOr.
+  ///
+  /// In en, this message translates to:
+  /// **'OR'**
+  String get authOr;
+
+  /// No description provided for @authBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get authBack;
+
+  /// No description provided for @authSignInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get authSignInProgress;
+
+  /// No description provided for @authContinueGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get authContinueGoogle;
+
+  /// No description provided for @authContinueApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get authContinueApple;
+
+  /// No description provided for @authEmailCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me a sign-in code'**
+  String get authEmailCode;
+
+  /// No description provided for @authMoreWays.
+  ///
+  /// In en, this message translates to:
+  /// **'More ways to sign in'**
+  String get authMoreWays;
+
+  /// No description provided for @startPromise.
+  ///
+  /// In en, this message translates to:
+  /// **'Training, food and fight week, built around you.'**
+  String get startPromise;
+
+  /// No description provided for @startGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get startGetStarted;
+
+  /// No description provided for @startHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I have an account'**
+  String get startHaveAccount;
+
+  /// No description provided for @signupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your camp'**
+  String get signupTitle;
+
+  /// No description provided for @signupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track training, weight, nutrition and more.'**
+  String get signupSubtitle;
+
+  /// No description provided for @signupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get signupName;
+
+  /// No description provided for @signupConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get signupConfirmPassword;
+
+  /// No description provided for @signupCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating…'**
+  String get signupCreating;
+
+  /// No description provided for @signupAcceptTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the terms to create your account.'**
+  String get signupAcceptTerms;
+
+  /// No description provided for @signupAgreeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the Terms of Service and Privacy Policy'**
+  String get signupAgreeLabel;
+
+  /// No description provided for @signupAgreePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the '**
+  String get signupAgreePrefix;
+
+  /// No description provided for @signupTermsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get signupTermsShort;
+
+  /// No description provided for @signupAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' & '**
+  String get signupAnd;
+
+  /// No description provided for @signupAgreeSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get signupAgreeSuffix;
+
+  /// No description provided for @verifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox'**
+  String get verifyTitle;
+
+  /// No description provided for @verifyTitleBlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email to continue'**
+  String get verifyTitleBlocking;
+
+  /// No description provided for @verifyBodyNoEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent you a verification link. Open it and this screen will continue on its own.'**
+  String get verifyBodyNoEmail;
+
+  /// No description provided for @verifyBodyWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a verification link to {email}. Open it and this screen will continue on its own.'**
+  String verifyBodyWithEmail(String email);
+
+  /// No description provided for @verifyBlockingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your training, weight and fuel logs are safe. Verifying keeps access to your account if you ever change device.'**
+  String get verifyBlockingNote;
+
+  /// No description provided for @verifyWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation…'**
+  String get verifyWaiting;
+
+  /// No description provided for @verifyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve confirmed'**
+  String get verifyConfirmed;
+
+  /// No description provided for @verifyResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get verifyResend;
+
+  /// No description provided for @verifyResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String verifyResendIn(int seconds);
+
+  /// No description provided for @verifyEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email sent.'**
+  String get verifyEmailSent;
+
+  /// No description provided for @verifySignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and use a different email'**
+  String get verifySignOut;
+
+  /// No description provided for @verifyNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get verifyNotNow;
+
+  /// No description provided for @verifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed'**
+  String get verifiedTitle;
+
+  /// No description provided for @verifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is secured.'**
+  String get verifiedBody;
+
+  /// No description provided for @verifiedContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get verifiedContinue;
 
   /// No description provided for @dashboardFighter.
   ///
@@ -1759,23 +1933,11 @@ abstract class L {
   /// **'Log session'**
   String get dashboardLogSession;
 
-  /// No description provided for @dashboardTimerAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Round timer'**
-  String get dashboardTimerAction;
-
   /// No description provided for @dashboardOpenCamp.
   ///
   /// In en, this message translates to:
   /// **'Open camp'**
   String get dashboardOpenCamp;
-
-  /// No description provided for @dashboardStatWeeks.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{week} other{weeks}}'**
-  String dashboardStatWeeks(int count);
 
   /// No description provided for @weeklyCardTitle.
   ///
@@ -2023,12 +2185,6 @@ abstract class L {
   /// **'Close'**
   String get commonClose;
 
-  /// No description provided for @dashboardNoActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete your first session to start your history.'**
-  String get dashboardNoActivity;
-
   /// No description provided for @dashboardVerifyEmail.
   ///
   /// In en, this message translates to:
@@ -2040,18 +2196,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Confirm your email'**
   String get dashboardConfirmEmail;
-
-  /// No description provided for @dashboardYesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get dashboardYesterday;
-
-  /// No description provided for @dashboardDaysAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} days ago'**
-  String dashboardDaysAgo(int count);
 
   /// No description provided for @dashboardChecklistProgress.
   ///
@@ -2416,14 +2560,8 @@ abstract class L {
   /// No description provided for @welcomeDuration.
   ///
   /// In en, this message translates to:
-  /// **'About 2 minutes · 7 quick questions'**
-  String get welcomeDuration;
-
-  /// No description provided for @welcomePage.
-  ///
-  /// In en, this message translates to:
-  /// **'Page {current} of {total}'**
-  String welcomePage(int current, int total);
+  /// **'About 2 minutes · {count} quick questions'**
+  String welcomeDuration(int count);
 
   /// No description provided for @setupCampEyebrow.
   ///
@@ -3637,12 +3775,6 @@ abstract class L {
   /// **'Free'**
   String get settingsFreePlan;
 
-  /// No description provided for @dashboardEffort.
-  ///
-  /// In en, this message translates to:
-  /// **'Effort {rating}/10'**
-  String dashboardEffort(int rating);
-
   /// No description provided for @paywallPlainTitle.
   ///
   /// In en, this message translates to:
@@ -3738,12 +3870,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Refresh status'**
   String get paywallOnProRefresh;
-
-  /// No description provided for @paywallLoading.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading store plans…'**
-  String get paywallLoading;
 
   /// No description provided for @paywallSync.
   ///
@@ -5400,6 +5526,660 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Log what you eat. The numbers stay hidden.'**
   String get nutritionLoggedByName;
+
+  /// No description provided for @dayOneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 1 of your camp'**
+  String get dayOneTitle;
+
+  /// No description provided for @dayOneIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is where your camp begins.'**
+  String get dayOneIntro;
+
+  /// No description provided for @dayOneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayOneToday;
+
+  /// No description provided for @dayOneNextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get dayOneNextUp;
+
+  /// No description provided for @dayOneSessionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} · {title}'**
+  String dayOneSessionLine(String day, String title);
+
+  /// No description provided for @dayOneUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Now unlocked'**
+  String get dayOneUnlocked;
+
+  /// No description provided for @dayOneUnlockSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Corner cues on every rest in the round timer'**
+  String get dayOneUnlockSession;
+
+  /// No description provided for @dayOneUnlockDrills.
+  ///
+  /// In en, this message translates to:
+  /// **'Every drill in the library, with how to train it'**
+  String get dayOneUnlockDrills;
+
+  /// No description provided for @dayOneUnlockReview.
+  ///
+  /// In en, this message translates to:
+  /// **'A weekly review each Sunday. You decide what changes.'**
+  String get dayOneUnlockReview;
+
+  /// No description provided for @dayOneStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go'**
+  String get dayOneStart;
+
+  /// No description provided for @sessionPlayerClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close session'**
+  String get sessionPlayerClose;
+
+  /// No description provided for @sessionPlayerFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get sessionPlayerFinish;
+
+  /// No description provided for @sessionPlayerSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get sessionPlayerSkip;
+
+  /// No description provided for @sessionPlayerPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get sessionPlayerPause;
+
+  /// No description provided for @sessionPlayerResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get sessionPlayerResume;
+
+  /// No description provided for @sessionPlayerRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get sessionPlayerRest;
+
+  /// No description provided for @sessionPlayerWarmUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up'**
+  String get sessionPlayerWarmUp;
+
+  /// No description provided for @sessionPlayerRoundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} of {rounds}'**
+  String sessionPlayerRoundOf(int round, int rounds);
+
+  /// No description provided for @sessionPlayerConditioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditioning'**
+  String get sessionPlayerConditioning;
+
+  /// No description provided for @sessionPlayerStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get sessionPlayerStrength;
+
+  /// No description provided for @sessionPlayerMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get sessionPlayerMain;
+
+  /// No description provided for @sessionPlayerCoolDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool-down'**
+  String get sessionPlayerCoolDown;
+
+  /// No description provided for @sessionPlayerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get sessionPlayerDone;
+
+  /// No description provided for @sessionPlayerStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Session timer finished'**
+  String get sessionPlayerStatusDone;
+
+  /// No description provided for @sessionPlayerStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get sessionPlayerStatusRunning;
+
+  /// No description provided for @sessionPlayerStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get sessionPlayerStatusPaused;
+
+  /// No description provided for @sessionPlayerComingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get sessionPlayerComingUp;
+
+  /// No description provided for @sessionPlayerFinishHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish and record your effort.'**
+  String get sessionPlayerFinishHint;
+
+  /// No description provided for @sessionPlayerTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Time left {time}'**
+  String sessionPlayerTimeLeft(String time);
+
+  /// No description provided for @sessionPlayerProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Session progress'**
+  String get sessionPlayerProgress;
+
+  /// No description provided for @sessionFinishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How hard was it?'**
+  String get sessionFinishTitle;
+
+  /// No description provided for @sessionFinishEffortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6 steady · 10 all out'**
+  String get sessionFinishEffortHint;
+
+  /// No description provided for @sessionFinishEffortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {value} of 10'**
+  String sessionFinishEffortLabel(int value);
+
+  /// No description provided for @sessionFinishNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get sessionFinishNoteLabel;
+
+  /// No description provided for @sessionFinishNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get sessionFinishNotNow;
+
+  /// No description provided for @sessionFinishSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session logged'**
+  String get sessionFinishSavedTitle;
+
+  /// No description provided for @sessionFinishRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 round} other{{count} rounds}}'**
+  String sessionFinishRounds(int count);
+
+  /// No description provided for @sessionFinishWeekProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {target} this week'**
+  String sessionFinishWeekProgress(int completed, int target);
+
+  /// No description provided for @sessionFinishDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get sessionFinishDone;
+
+  /// No description provided for @timerResetSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the timer'**
+  String get timerResetSemantics;
+
+  /// No description provided for @drillsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get drillsFilterAll;
+
+  /// No description provided for @drillsFilterSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get drillsFilterSaved;
+
+  /// No description provided for @drillsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search drills'**
+  String get drillsSearch;
+
+  /// No description provided for @drillsBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse by path'**
+  String get drillsBrowse;
+
+  /// No description provided for @drillsFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get drillsFilters;
+
+  /// No description provided for @drillsExplorePaths.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore technique paths'**
+  String get drillsExplorePaths;
+
+  /// No description provided for @drillsNoSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved drills yet'**
+  String get drillsNoSavedTitle;
+
+  /// No description provided for @drillsNoSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the bookmark on any drill to keep it here for your next session.'**
+  String get drillsNoSavedBody;
+
+  /// No description provided for @drillsNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No drills match'**
+  String get drillsNoMatchTitle;
+
+  /// No description provided for @drillsNoMatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different word or clear the filter.'**
+  String get drillsNoMatchBody;
+
+  /// No description provided for @drillsPathCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 technique path} other{{count} technique paths}}'**
+  String drillsPathCount(int count);
+
+  /// No description provided for @drillsTechniqueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 technique} other{{count} techniques}}'**
+  String drillsTechniqueCount(int count);
+
+  /// No description provided for @drillsCurriculumMapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Curriculum mapped'**
+  String get drillsCurriculumMapped;
+
+  /// No description provided for @drillsWrittenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 written drill} other{{count} written drills}}'**
+  String drillsWrittenCount(int count);
+
+  /// No description provided for @drillsWrittenInPath.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 written drill in this path.} other{{count} written drills in this path.}}'**
+  String drillsWrittenInPath(int count);
+
+  /// No description provided for @drillsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get drillsClear;
+
+  /// No description provided for @drillsClearSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selected technique path'**
+  String get drillsClearSemantics;
+
+  /// No description provided for @drillsCurriculumNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach-mapped curriculum. Written drills are coming.'**
+  String get drillsCurriculumNote;
+
+  /// No description provided for @drillsMappedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{path} is mapped'**
+  String drillsMappedTitle(String path);
+
+  /// No description provided for @drillsMappedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The coach\'s curriculum is here. Written drills are being added to this path.'**
+  String get drillsMappedBody;
+
+  /// No description provided for @drillsPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get drillsPartner;
+
+  /// No description provided for @drillsSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Solo'**
+  String get drillsSolo;
+
+  /// No description provided for @drillsPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get drillsPro;
+
+  /// No description provided for @drillsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save drill'**
+  String get drillsSave;
+
+  /// No description provided for @drillsKeyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Key points'**
+  String get drillsKeyPoints;
+
+  /// No description provided for @drillsMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Common mistakes'**
+  String get drillsMistakes;
+
+  /// No description provided for @drillsHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'How to drill it'**
+  String get drillsHowTo;
+
+  /// No description provided for @drillsWhereAreYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you with it?'**
+  String get drillsWhereAreYou;
+
+  /// No description provided for @drillsLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro unlocks all {count} drills: key points, common mistakes and a round-by-round way to drill each one.'**
+  String drillsLockedBody(int count);
+
+  /// No description provided for @drillsUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the full library'**
+  String get drillsUnlock;
+
+  /// No description provided for @reactionChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get reactionChange;
+
+  /// No description provided for @reactionChangeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the drill setup'**
+  String get reactionChangeSemantics;
+
+  /// No description provided for @reactionSetupSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get reactionSetupSport;
+
+  /// No description provided for @reactionSetupLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get reactionSetupLevel;
+
+  /// No description provided for @reactionSetupPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace'**
+  String get reactionSetupPace;
+
+  /// No description provided for @fuelStepHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health check'**
+  String get fuelStepHealth;
+
+  /// No description provided for @manualFoodAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get manualFoodAddTitle;
+
+  /// No description provided for @manualFoodEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit food'**
+  String get manualFoodEditTitle;
+
+  /// No description provided for @manualFoodNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Food or meal name'**
+  String get manualFoodNameLabel;
+
+  /// No description provided for @manualFoodCaloriesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get manualFoodCaloriesLabel;
+
+  /// No description provided for @manualFoodAddMacros.
+  ///
+  /// In en, this message translates to:
+  /// **'Add protein, carbs and fat'**
+  String get manualFoodAddMacros;
+
+  /// No description provided for @manualFoodNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get manualFoodNameError;
+
+  /// No description provided for @manualFoodCaloriesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to {max} kcal.'**
+  String manualFoodCaloriesError(int max);
+
+  /// No description provided for @manualFoodMacroError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to {max} g.'**
+  String manualFoodMacroError(int max);
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// No description provided for @fuelUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel unavailable'**
+  String get fuelUnavailableTitle;
+
+  /// No description provided for @fuelUnavailableStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel data may be out of date. Retry to refresh it.'**
+  String get fuelUnavailableStale;
+
+  /// No description provided for @fuelUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load Fuel data. Check your connection and retry.'**
+  String get fuelUnavailableBody;
+
+  /// No description provided for @fuelQuickStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with something simple'**
+  String get fuelQuickStartTitle;
+
+  /// No description provided for @fuelQuickStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a realistic meal now and your target becomes useful immediately.'**
+  String get fuelQuickStartBody;
+
+  /// No description provided for @fuelBrowseRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse recipes'**
+  String get fuelBrowseRecipes;
+
+  /// No description provided for @fuelQuickMealAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added to today'**
+  String fuelQuickMealAdded(String name);
+
+  /// No description provided for @weightTrackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight tracker'**
+  String get weightTrackerTitle;
+
+  /// No description provided for @weightRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a weight from {low} to {high} {unit}.'**
+  String weightRangeError(int low, int high, String unit);
+
+  /// No description provided for @weightSevenDayAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'7-day avg'**
+  String get weightSevenDayAvg;
+
+  /// No description provided for @weightGoalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get weightGoalLabel;
+
+  /// No description provided for @weightGoalGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal gap'**
+  String get weightGoalGap;
+
+  /// No description provided for @weightSetInFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Set in EdgeFuel'**
+  String get weightSetInFuel;
+
+  /// No description provided for @weightAtGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'At goal'**
+  String get weightAtGoal;
+
+  /// No description provided for @weightToGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'To {value} {unit}'**
+  String weightToGoal(String value, String unit);
+
+  /// No description provided for @weightVsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} {unit} vs last weigh-in'**
+  String weightVsLast(String value, String unit);
+
+  /// No description provided for @weightAddMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more weigh-ins to see a trend'**
+  String get weightAddMore;
+
+  /// No description provided for @weightChartGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {value}'**
+  String weightChartGoal(String value);
+
+  /// No description provided for @reviewUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review unavailable'**
+  String get reviewUnavailableTitle;
+
+  /// No description provided for @reviewUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this week’s data. Check your connection and retry.'**
+  String get reviewUnavailableBody;
+
+  /// No description provided for @reviewTargetsDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets are estimates, not medical advice.'**
+  String get reviewTargetsDisclaimer;
+
+  /// No description provided for @reviewCannotAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'This target cannot be adjusted safely. Keep the current plan.'**
+  String get reviewCannotAdjust;
+
+  /// No description provided for @reviewSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the review. Try again.'**
+  String get reviewSaveFailed;
+
+  /// No description provided for @fuelWeekLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this fuel week. Retry'**
+  String get fuelWeekLoadError;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

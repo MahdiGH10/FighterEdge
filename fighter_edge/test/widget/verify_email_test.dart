@@ -4,6 +4,7 @@ import 'package:fighter_edge/auth/auth_repository.dart';
 import 'package:fighter_edge/auth/verification_gate.dart';
 import 'package:fighter_edge/controllers/auth_controller.dart';
 import 'package:fighter_edge/screens/auth/verify_email_screen.dart';
+import 'package:fighter_edge/widgets/primary_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -108,6 +109,108 @@ void main() {
       expect(find.text('Email confirmed'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('the primary action is "I\'ve confirmed"; resend is a link',
+        (tester) async {
+      final repo = await _unverifiedRepo();
+
+      await tester.pumpWidget(
+        wrapApp(const VerifyEmailScreen(), repo: repo),
+      );
+      await tester.pump();
+
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      expect(
+          find.widgetWithText(PrimaryButton, "I've confirmed"), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Resend email'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Not now'), findsOneWidget);
+      expect(
+        find.widgetWithText(TextButton, 'Sign out and use a different email'),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('resend shows the cooldown on the link', (tester) async {
+      final repo = await _unverifiedRepo();
+
+      await tester.pumpWidget(
+        wrapApp(const VerifyEmailScreen(), repo: repo),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('Resend email'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.textContaining('Resend in '), findsOneWidget);
+      expect(find.text('Resend email'), findsNothing);
+      final link = tester.widget<TextButton>(find.ancestor(
+        of: find.textContaining('Resend in '),
+        matching: find.byType(TextButton),
+      ));
+      expect(link.onPressed, isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('the confirmed view secures the account without a Pro pitch',
+        (tester) async {
+      final repo = await _unverifiedRepo();
+
+      await tester.pumpWidget(
+        wrapApp(const VerifyEmailScreen(), repo: repo),
+      );
+      await tester.pump();
+      await repo.debugMarkEmailVerified();
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+
+      expect(find.text('Your account is secured.'), findsOneWidget);
+      expect(find.textContaining('Pro'), findsNothing);
+      expect(find.widgetWithText(PrimaryButton, 'Continue'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('Continue returns to where the user was', (tester) async {
+      final repo = await _unverifiedRepo();
+
+      await tester.pumpWidget(
+        wrapApp(
+          Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                        builder: (_) => const VerifyEmailScreen()),
+                  ),
+                  child: const Text('Open verify'),
+                ),
+              ),
+            ),
+          ),
+          repo: repo,
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.text('Open verify'));
+      // The screen's poll timer never lets the tree settle: pump by hand.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await repo.debugMarkEmailVerified();
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+
+      await tester.tap(find.text('Continue'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Open verify'), findsOneWidget);
+      expect(find.byType(VerifyEmailScreen), findsNothing);
     });
 
     testWidgets('blocking mode hides the dismiss affordance', (tester) async {

@@ -6,6 +6,7 @@ import '../../theme/app_icons.dart';
 
 import '../../auth/verification_gate.dart';
 import '../../controllers/auth_controller.dart';
+import '../../l10n/gen/app_localizations.dart';
 import '../../theme/app_accessibility.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_haptics.dart';
@@ -117,7 +118,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
     try {
       await auth.sendEmailVerification();
       if (!mounted) return;
-      showAuthMessage(context, 'Verification email sent.');
+      showAuthMessage(context, L.of(context).verifyEmailSent);
       setState(() {});
     } catch (e) {
       if (!mounted) return;
@@ -137,28 +138,20 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
         backgroundColor: AppColors.background,
         body: AppBackground(
           child: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(Insets.xl),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: _verified
-                      ? _VerifiedView(onContinue: _leave)
-                      : _WaitingView(
-                          email: email,
-                          blocking: widget.blocking,
-                          isBusy: auth.isBusy,
-                          cooldownSeconds: auth.resendCooldownSeconds,
-                          onResend: auth.canResendVerification && !auth.isBusy
-                              ? _resend
-                              : null,
-                          onCheckNow: _check,
-                          onSignOut: () => auth.signOut(),
-                          onNotNow: widget.blocking ? null : () => _leave(),
-                        ),
-                ),
-              ),
-            ),
+            child: _verified
+                ? _VerifiedView(onContinue: _leave)
+                : _WaitingView(
+                    email: email,
+                    blocking: widget.blocking,
+                    isBusy: auth.isBusy,
+                    cooldownSeconds: auth.resendCooldownSeconds,
+                    onResend: auth.canResendVerification && !auth.isBusy
+                        ? _resend
+                        : null,
+                    onCheckNow: _check,
+                    onSignOut: () => auth.signOut(),
+                    onNotNow: widget.blocking ? null : () => _leave(),
+                  ),
           ),
         ),
       ),
@@ -197,37 +190,29 @@ class _WaitingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: const BoxDecoration(
-            color: AppColors.primarySoft,
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(AppIcons.envelopeSimple,
-              color: AppColors.primaryBright, size: 28),
+    final l = L.of(context);
+    return AuthPinnedColumn(
+      content: [
+        const _StatusCircle(
+          fill: AppColors.surfaceElevated,
+          icon: AppIcons.envelopeSimple,
+          iconColor: AppColors.textPrimary,
         ),
         const SizedBox(height: Insets.xl),
         Text(
-          blocking ? 'Confirm your email to continue' : 'Check your inbox',
+          blocking ? l.verifyTitleBlocking : l.verifyTitle,
           style: AppType.title1(),
         ),
         const SizedBox(height: Insets.sm),
         Text(
-          email.isEmpty
-              ? 'We sent you a verification link. Open it and this screen will continue on its own.'
-              : 'We sent a verification link to $email. Open it and this screen will continue on its own.',
+          email.isEmpty ? l.verifyBodyNoEmail : l.verifyBodyWithEmail(email),
           style:
               AppType.callout(color: AppAccessibility.textSecondary(context)),
         ),
         if (blocking) ...[
           const SizedBox(height: Insets.md),
           Text(
-            'Your training, weight and fuel logs are safe. Verifying keeps '
-            'access to your account if you ever change device.',
+            l.verifyBlockingNote,
             style: AppType.subhead(color: AppAccessibility.textMuted(context)),
           ),
         ],
@@ -244,49 +229,43 @@ class _WaitingView extends StatelessWidget {
             ),
             const SizedBox(width: Insets.md),
             Expanded(
-              child: Text('Waiting for confirmation…',
+              child: Text(l.verifyWaiting,
                   style: AppType.subhead(
                       color: AppAccessibility.textMuted(context))),
             ),
           ],
         ),
-        const SizedBox(height: Insets.xl),
+      ],
+      actions: [
         PrimaryButton(
-          cooldownSeconds > 0
-              ? 'Resend in ${cooldownSeconds}s'
-              : 'Resend email',
-          expand: true,
-          onPressed: onResend,
-        ),
-        const SizedBox(height: Insets.sm),
-        GhostButton(
-          'I already confirmed',
+          l.verifyConfirmed,
           expand: true,
           onPressed: isBusy ? null : onCheckNow,
         ),
-        const SizedBox(height: Insets.xl),
+        const SizedBox(height: Insets.xs),
+        // A link, not a button: resending is the exception, not the way
+        // forward. While the cooldown runs it shows the time left instead.
+        _QuietLink(
+          label: cooldownSeconds > 0
+              ? l.verifyResendIn(cooldownSeconds)
+              : l.verifyResend,
+          color: onResend == null
+              ? AppAccessibility.textMuted(context)
+              : AppAccessibility.textSecondary(context),
+          onPressed: onResend,
+        ),
         // Always available. Someone who mistyped their address needs a way
         // out that is not "delete the app".
-        Center(
-          child: TextButton(
-            onPressed: onSignOut,
-            child: Text(
-              'Sign out and use a different email',
-              style: AppType.subhead(
-                  weight: FontWeight.w600,
-                  color: AppAccessibility.textSecondary(context)),
-            ),
-          ),
+        _QuietLink(
+          label: l.verifySignOut,
+          color: AppAccessibility.textSecondary(context),
+          onPressed: onSignOut,
         ),
         if (onNotNow != null)
-          Center(
-            child: TextButton(
-              onPressed: onNotNow,
-              child: Text('Not now',
-                  style: AppType.subhead(
-                      weight: FontWeight.w600,
-                      color: AppAccessibility.textMuted(context))),
-            ),
+          _QuietLink(
+            label: l.verifyNotNow,
+            color: AppAccessibility.textMuted(context),
+            onPressed: onNotNow,
           ),
       ],
     );
@@ -300,35 +279,87 @@ class _VerifiedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: const BoxDecoration(
-            color: AppColors.positiveSoft,
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(AppIcons.check,
-              color: AppColors.positiveStrong, size: 30),
+    final l = L.of(context);
+    return AuthPinnedColumn(
+      content: [
+        const _StatusCircle(
+          fill: AppColors.positiveSoft,
+          icon: AppIcons.check,
+          iconColor: AppColors.positiveStrong,
         ),
         const SizedBox(height: Insets.xl),
-        Text('Email confirmed', style: AppType.title1()),
+        Text(l.verifiedTitle, style: AppType.title1()),
         const SizedBox(height: Insets.sm),
         Text(
-          'Your account is secured. You can upgrade to Pro now.',
+          l.verifiedBody,
           style:
               AppType.callout(color: AppAccessibility.textSecondary(context)),
         ),
-        const SizedBox(height: Insets.xl),
+      ],
+      actions: [
         PrimaryButton(
-          'Back to training',
-          icon: AppIcons.arrowRight,
+          l.verifiedContinue,
           expand: true,
           onPressed: onContinue,
         ),
       ],
+    );
+  }
+}
+
+/// The round badge at the head of a full-screen message.
+class _StatusCircle extends StatelessWidget {
+  final Color fill;
+  final IconData icon;
+  final Color iconColor;
+
+  const _StatusCircle({
+    required this.fill,
+    required this.icon,
+    required this.iconColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        width: IconSizes.statusCircle,
+        height: IconSizes.statusCircle,
+        decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
+        child: Icon(icon, color: iconColor, size: IconSizes.statusGlyph),
+      ),
+    );
+  }
+}
+
+/// A text-only action under the primary button: full 48 pt target, no fill.
+class _QuietLink extends StatelessWidget {
+  final String label;
+  final Color color;
+  final VoidCallback? onPressed;
+
+  const _QuietLink({
+    required this.label,
+    required this.color,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          minimumSize: const Size(
+              AppAccessibility.minTouchTarget, AppAccessibility.minTouchTarget),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: AppType.subhead(weight: FontWeight.w600, color: color),
+        ),
+      ),
     );
   }
 }

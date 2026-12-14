@@ -9,37 +9,6 @@ import '../../theme/app_theme.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/press_scale.dart';
 
-class OnboardingProgressHeader extends StatelessWidget {
-  final int step;
-  final int stepCount;
-  const OnboardingProgressHeader(
-      {super.key, required this.step, required this.stepCount});
-
-  @override
-  Widget build(BuildContext context) {
-    final current = step + 1;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          L.of(context).onboardingStep(current, stepCount),
-          style: AppType.micro(color: AppColors.textMuted),
-        ),
-        const SizedBox(height: Insets.sm),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(Radii.chip),
-          child: LinearProgressIndicator(
-            value: current / stepCount,
-            minHeight: Insets.xs,
-            backgroundColor: AppColors.surfaceElevated,
-            color: AppColors.primary,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class QuestionStep extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -99,10 +68,13 @@ class ChoiceWrap extends StatelessWidget {
             ),
             selected: value == selected,
             onSelected: (_) => onSelected(value),
-            selectedColor: AppColors.primarySoft,
+            // Selected is white on a lifted fill, not crimson: crimson is
+            // reserved for the one primary action on the screen.
+            selectedColor: AppColors.surfaceElevated,
             backgroundColor: AppColors.backgroundRaised,
             side: BorderSide(
-              color: value == selected ? AppColors.primary : AppColors.border,
+              color:
+                  value == selected ? AppColors.textPrimary : AppColors.border,
             ),
             labelStyle: AppType.subhead(
               weight: FontWeight.w800,
@@ -167,7 +139,7 @@ class SelectCard<T> extends StatelessWidget {
               )),
               const SizedBox(width: Insets.sm),
               Icon(active ? AppIconsFill.checkCircle : AppIcons.circle,
-                  color: active ? AppColors.accentText : AppColors.textMuted),
+                  color: active ? AppColors.textPrimary : AppColors.textMuted),
             ],
           ),
         ),

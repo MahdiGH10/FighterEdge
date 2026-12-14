@@ -5,6 +5,7 @@ import '../../../../theme/app_accessibility.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../theme/app_typography.dart';
+import '../../../../widgets/skeleton.dart';
 import '../../../../widgets/stat_card.dart';
 import '../../domain/calculators/weekly_fuel_calculator.dart';
 import '../../domain/models/nutrition_day.dart';
@@ -49,18 +50,52 @@ class _FuelWeekCardState extends State<FuelWeekCard> {
             onPressed: () => setState(
               () => _week = widget.edgeFuel.loadThisWeek(now: widget.now),
             ),
-            child: const Text('Could not load this fuel week. Retry'),
+            child: Text(L.of(context).fuelWeekLoadError),
           );
         }
         final days = snapshot.data;
         if (days == null) {
-          return const Center(child: CircularProgressIndicator());
+          return widget.embedded
+              ? const _FuelWeekSkeleton()
+              : const AppCard(child: _FuelWeekSkeleton());
         }
         final summary =
             WeeklyFuelCalculator.summarise(days: days, target: target);
         final body = _FuelWeekBody(summary: summary);
         return widget.embedded ? body : AppCard(child: body);
       },
+    );
+  }
+}
+
+/// The week card while its seven days load: the title row, seven day bars and
+/// the three figures, where the real ones land.
+class _FuelWeekSkeleton extends StatelessWidget {
+  const _FuelWeekSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeleton(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SkeletonBox.line(width: 120),
+          const SizedBox(height: Insets.md),
+          Row(
+            children: [
+              for (var i = 0; i < 7; i++) ...[
+                const Expanded(
+                  child: SkeletonBox(
+                      height: _FuelWeekBody._barHeight, radius: Insets.xs),
+                ),
+                if (i < 6) const SizedBox(width: Insets.sm),
+              ],
+            ],
+          ),
+          const SizedBox(height: Insets.lg),
+          const SkeletonBox.line(),
+        ],
+      ),
     );
   }
 }
@@ -231,8 +266,9 @@ class _DayBar extends StatelessWidget {
           letter,
           style: AppType.micro(
             weight: FontWeight.w700,
+            // Today reads brighter, not crimson: crimson means "do this".
             color: isToday
-                ? AppColors.accentText
+                ? AppColors.textPrimary
                 : AppAccessibility.textMuted(context),
           ),
         ),

@@ -182,13 +182,16 @@ void main() {
     void go(WidgetTester tester, String route) =>
         GoRouter.of(tester.element(find.byType(HomeShell))).push(route);
 
-    testWidgets('Home: no weigh-in, no weight card; Fuel stays',
+    testWidgets('Home: no corner line, no fight row; Fuel stays',
         (tester) async {
       await boot(tester, NutritionDisplayMode.hideNumbers);
-      expect(find.text('Add weigh-in'), findsNothing);
-      expect(find.text('Weight'), findsNothing);
-      expect(find.widgetWithText(TextButton, 'Fuel'), findsOneWidget);
-      expect(find.text('Sessions'), findsOneWidget);
+      expect(find.textContaining('Set up EdgeFuel'), findsNothing);
+      expect(find.text('Add your next fight'), findsNothing);
+      expect(
+          find.descendant(
+              of: find.byType(AppBottomNav), matching: find.text('Fuel')),
+          findsOneWidget);
+      expect(find.text('THIS WEEK'), findsOneWidget);
     });
 
     testWidgets('the numeric screens are a note with a way back',
@@ -263,8 +266,10 @@ void main() {
       await tester.pumpWidget(FighterEdgeApp(authRepo: repo));
       for (var i = 0; i < 40; i++) {
         await tester.pump(const Duration(milliseconds: 50));
-        expect(find.text('Weight'), findsNothing, reason: 'frame $i');
-        expect(find.text('Add weigh-in'), findsNothing, reason: 'frame $i');
+        expect(find.textContaining('Set up EdgeFuel'), findsNothing,
+            reason: 'frame $i');
+        expect(find.text('Add your next fight'), findsNothing,
+            reason: 'frame $i');
       }
     });
   });

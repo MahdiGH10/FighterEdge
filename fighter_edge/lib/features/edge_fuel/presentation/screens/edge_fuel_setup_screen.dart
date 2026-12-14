@@ -23,10 +23,11 @@ import 'setup_steps/activity_step.dart';
 import 'setup_steps/body_step.dart';
 import 'setup_steps/food_step.dart';
 import 'setup_steps/goal_step.dart';
+import 'setup_steps/health_step.dart';
 import 'setup_steps/review_step.dart';
 import 'setup_steps/training_step.dart';
 
-/// The resumable, autosaved six-step EdgeFuel setup wizard (master prompt
+/// The resumable, autosaved seven-step EdgeFuel setup wizard (master prompt
 /// §6). Owns its own [EdgeFuelSetupController] scoped to the signed-in user
 /// so the controller's lifecycle matches the screen's, not the app's.
 class EdgeFuelSetupScreen extends StatelessWidget {
@@ -69,7 +70,7 @@ class _EdgeFuelSetupBody extends StatefulWidget {
 }
 
 class _EdgeFuelSetupBodyState extends State<_EdgeFuelSetupBody> {
-  static const _stepCount = 6;
+  static const _stepCount = 7;
   int? _step;
   int _lastPreviewedStep = -1;
   bool _confirming = false;
@@ -81,6 +82,7 @@ class _EdgeFuelSetupBodyState extends State<_EdgeFuelSetupBody> {
     final stepTitles = [
       l.fuelStepGoal,
       l.fuelStepBody,
+      l.fuelStepHealth,
       l.fuelStepActivity,
       l.fuelStepTraining,
       l.fuelStepFood,
@@ -91,7 +93,7 @@ class _EdgeFuelSetupBodyState extends State<_EdgeFuelSetupBody> {
       return ScreenScaffold(
         title: l.fuelSetupTitle,
         showBack: true,
-        body: const _SetupSkeleton(),
+        body: const SetupStepSkeleton(),
       );
     }
 
@@ -127,6 +129,7 @@ class _EdgeFuelSetupBodyState extends State<_EdgeFuelSetupBody> {
                       controller: controller,
                       prefillWeightKg: prefillWeight > 0 ? prefillWeight : null,
                     ),
+                    HealthStep(controller: controller),
                     ActivityStep(controller: controller),
                     TrainingStep(controller: controller),
                     FoodStep(controller: controller),
@@ -160,16 +163,17 @@ class _EdgeFuelSetupBodyState extends State<_EdgeFuelSetupBody> {
             draft.heightCm != null &&
             draft.currentWeightKg != null &&
             draft.equationProfile != null &&
-            draft.screeningStatus != NutritionScreeningStatus.unanswered &&
             (!needsTarget || draft.targetWeightKg != null);
       case 2:
-        return draft.normalActivityLevel != null;
+        return draft.screeningStatus != NutritionScreeningStatus.unanswered;
       case 3:
+        return draft.normalActivityLevel != null;
+      case 4:
         final needsPace =
             draft.goal != null && draft.goal != NutritionGoal.maintain;
         return draft.weeklyTrainingDays != null &&
             (!needsPace || draft.goalPace != null);
-      case 4:
+      case 5:
         return true;
       default:
         return true;
@@ -228,9 +232,12 @@ class _StepProgress extends StatelessWidget {
                         ? Duration.zero
                         : MotionTokens.standard,
                     curve: MotionTokens.settle,
-                    height: 4,
+                    height: Insets.xs,
                     decoration: BoxDecoration(
-                      color: i <= step ? AppColors.primary : AppColors.border,
+                      // Filled steps use the progress ramp, not the
+                      // crimson that means "do this".
+                      gradient: i <= step ? AppColors.progressRamp : null,
+                      color: i <= step ? null : AppColors.border,
                       borderRadius: BorderRadius.circular(Radii.chip),
                     ),
                   ),
@@ -285,40 +292,6 @@ class _NavBar extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Stands in for a setup step while the saved draft loads: progress, a
-/// question, and a column of choices.
-class _SetupSkeleton extends StatelessWidget {
-  const _SetupSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Skeleton(
-      child: Padding(
-        padding:
-            EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.none),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SkeletonBox.line(width: 120),
-            SizedBox(height: Insets.sm),
-            SkeletonBox(height: Insets.xs + Insets.xxs, radius: Radii.chip),
-            SizedBox(height: Insets.xxl),
-            SkeletonBox(width: 240, height: Insets.xxl),
-            SizedBox(height: Insets.md),
-            SkeletonBox.line(),
-            SizedBox(height: Insets.xl),
-            SkeletonBox(height: 72, radius: Radii.card),
-            SizedBox(height: Insets.sm),
-            SkeletonBox(height: 72, radius: Radii.card),
-            SizedBox(height: Insets.sm),
-            SkeletonBox(height: 72, radius: Radii.card),
-          ],
-        ),
       ),
     );
   }

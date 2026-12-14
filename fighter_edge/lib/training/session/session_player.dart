@@ -112,6 +112,12 @@ class SessionPlayer {
     return value > totalLength ? totalLength : value;
   }
 
+  /// Time actually spent running, without any skipped stage.
+  Duration get activeElapsed {
+    final value = _engine.elapsed;
+    return value > totalLength ? totalLength : value;
+  }
+
   bool get isDone => elapsed >= totalLength;
   bool get isRunning => _engine.isRunning && !isDone;
 

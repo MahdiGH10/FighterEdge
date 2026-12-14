@@ -34,8 +34,10 @@ class AppIcons {
   static const IconData calendarBlank = IconData(0xe10a, fontFamily: _family);
   static const IconData calendarCheck = IconData(0xe712, fontFamily: _family);
   static const IconData camera = IconData(0xe10e, fontFamily: _family);
+  static const IconData caretDown = IconData(0xe136, fontFamily: _family);
   static const IconData caretLeft = IconData(0xe138, fontFamily: _family);
   static const IconData caretRight = IconData(0xe13a, fontFamily: _family);
+  static const IconData caretUp = IconData(0xe13c, fontFamily: _family);
   static const IconData chartLineUp = IconData(0xe156, fontFamily: _family);
   static const IconData chatTeardropText =
       IconData(0xe178, fontFamily: _family);

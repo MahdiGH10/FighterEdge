@@ -84,6 +84,9 @@ class LayoutTokens {
   static const double googleMark = 20;
   static const double googleMarkWell = 28;
   static const double authButton = 52;
+
+  /// Widest the auth and verification columns grow on a tablet.
+  static const double authContentWidth = 420;
 }
 
 /// Line-chart marks, shared by every weight chart so they read the same.
@@ -120,6 +123,11 @@ class IconSizes {
 
   /// The tinted circle a [row] glyph sits in.
   static const double badge = 36;
+
+  /// The status circle at the head of a full-screen message (check your
+  /// inbox, email confirmed), and the glyph inside it.
+  static const double statusCircle = 56;
+  static const double statusGlyph = 28;
 }
 
 /// A [Curve] driven by a real spring simulation.

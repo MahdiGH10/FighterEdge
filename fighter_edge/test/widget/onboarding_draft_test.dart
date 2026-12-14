@@ -44,8 +44,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Skip'), findsNothing);
-    expect(find.byTooltip('Back'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
+    expect(find.text('Back'), findsOneWidget);
+    await tester.tap(find.text('Back'));
     await tester.pumpAndSettle();
     final chip = tester.widget<ChoiceChip>(find.ancestor(
       of: find.text('Improve technique'),

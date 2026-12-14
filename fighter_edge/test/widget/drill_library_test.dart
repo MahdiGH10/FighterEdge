@@ -5,10 +5,24 @@ import 'package:fighter_edge/billing/subscription.dart';
 import 'package:fighter_edge/screens/drill_library_screen.dart';
 import 'package:fighter_edge/screens/paywall_screen.dart';
 import 'package:fighter_edge/screens/round_timer_screen.dart';
+import 'package:fighter_edge/theme/app_colors.dart';
 import 'package:fighter_edge/training/drills/drill.dart';
+import 'package:fighter_edge/training/drills/drill_catalog.dart';
+import 'package:fighter_edge/widgets/glass_surface.dart';
+import 'package:fighter_edge/widgets/primary_button.dart';
 import 'package:fighter_edge/training/drills/drill_progress_store.dart';
 
 import '../helpers/test_harness.dart';
+
+/// The path rail and filter chips sit behind this row.
+Future<void> _openBrowse(WidgetTester tester) async {
+  final toggle = find.byKey(const ValueKey('drills-browse-toggle'));
+  await tester.scrollUntilVisible(toggle, 200,
+      scrollable: find.byType(Scrollable).first);
+  await tester.pumpAndSettle();
+  await tester.tap(toggle);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   Future<void> pumpLibrary(WidgetTester tester, Plan plan) async {
@@ -64,6 +78,101 @@ void main() {
       expect(find.text('Unlock the full library'), findsOneWidget);
     });
 
+    testWidgets('the path rail and filters are collapsed until asked for',
+        (tester) async {
+      await pumpLibrary(tester, Plan.free);
+
+      // The learning card leads; the browse row is the only extra control.
+      expect(find.text('Learn: The Jab'), findsOneWidget);
+      expect(find.text('Browse by path'), findsOneWidget);
+      expect(find.text('Search drills'), findsOneWidget);
+      expect(find.text('Explore technique paths'), findsNothing);
+      expect(find.text('Saved'), findsNothing);
+      expect(
+          find.byKey(const ValueKey('training-system-striking')), findsNothing);
+
+      await _openBrowse(tester);
+      expect(find.text('Filters'), findsOneWidget);
+      expect(find.text('Explore technique paths'), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
+      expect(find.byKey(const ValueKey('training-system-striking')),
+          findsOneWidget);
+
+      await _openBrowse(tester);
+      expect(find.text('Explore technique paths'), findsNothing);
+    });
+
+    testWidgets('a chosen path still shows its summary while collapsed',
+        (tester) async {
+      await pumpLibrary(tester, Plan.pro);
+      await _openBrowse(tester);
+      await tester.tap(find.byKey(const ValueKey('training-system-striking')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+          find.byKey(const ValueKey('training-category-striking.punches')));
+      await tester.pumpAndSettle();
+      await _openBrowse(tester);
+
+      expect(find.text('Explore technique paths'), findsNothing);
+      expect(find.byKey(const ValueKey('selected-technique-path')),
+          findsOneWidget);
+      expect(find.text('Browse by path · Striking'), findsOneWidget,
+          reason: 'a hidden filter is still named');
+    });
+
+    testWidgets('a free account still sees the starter drills first',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 7000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await pumpLibrary(tester, Plan.free);
+
+      double top(Drill d) => tester.getTopLeft(find.text(d.title).last).dy;
+      final starters = DrillCatalog.all.where((d) => d.starter).toList();
+      final locked = DrillCatalog.all.where((d) => !d.starter).toList();
+      expect(starters, isNotEmpty);
+      final firstLocked = locked.map(top).reduce((a, b) => a < b ? a : b);
+      for (final d in starters) {
+        expect(top(d), lessThan(firstLocked), reason: d.title);
+      }
+    });
+
+    testWidgets('a drill opens in a glass sheet', (tester) async {
+      await pumpLibrary(tester, Plan.free);
+      bool glassSheet() => find
+          .byWidgetPredicate(
+              (w) => w is GlassSurface && w.kind == GlassKind.sheet)
+          .evaluate()
+          .isNotEmpty;
+      expect(glassSheet(), isFalse);
+      await tester.tap(find.text('Learn: The Jab'));
+      await tester.pumpAndSettle();
+      expect(find.text('Key points'), findsOneWidget);
+      expect(glassSheet(), isTrue);
+    });
+
+    testWidgets('the learning card has one lead action; View Pro is a link',
+        (tester) async {
+      final repo = await makeRepo(signedIn: true, plan: Plan.free);
+      final store = DrillProgressStore(userId: repo.currentUser!.id);
+      await store.selectDiscipline(DrillDiscipline.striking);
+      await store.setProgress('jab', DrillProgress.sharp);
+      await tester.pumpWidget(wrapApp(
+        const Scaffold(body: DrillLibraryScreen()),
+        repo: repo,
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('View Pro options'), findsOneWidget);
+      expect(find.byType(PrimaryButton), findsNothing);
+      expect(find.byType(GhostButton), findsNothing);
+      expect(
+          find.widgetWithText(TextButton, 'View Pro options'), findsOneWidget);
+    });
+
     testWidgets('Pro opens every drill', (tester) async {
       await pumpLibrary(tester, Plan.pro);
 
@@ -77,6 +186,7 @@ void main() {
     testWidgets('the Saved filter explains itself when empty', (tester) async {
       await pumpLibrary(tester, Plan.free);
 
+      await _openBrowse(tester);
       await tester.ensureVisible(find.text('Saved'));
       await tester.tap(find.text('Saved'));
       await tester.pumpAndSettle();
@@ -87,6 +197,7 @@ void main() {
         (tester) async {
       await pumpLibrary(tester, Plan.pro);
 
+      await _openBrowse(tester);
       expect(find.text('Explore technique paths'), findsOneWidget);
       await tester.scrollUntilVisible(
           find.byKey(const ValueKey('training-system-striking')), 200,
@@ -120,6 +231,7 @@ void main() {
       });
 
       await pumpLibrary(tester, Plan.pro);
+      await _openBrowse(tester);
       await tester.scrollUntilVisible(
           find.byKey(const ValueKey('training-system-striking')), 200,
           scrollable: find.byType(Scrollable).first);

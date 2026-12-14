@@ -174,10 +174,11 @@ class _ChipRow extends StatelessWidget {
             label: Text(_optionLabel(l, value)),
             selected: value == selected,
             onSelected: (_) => onSelected(value),
-            selectedColor: AppColors.primarySoft,
+            selectedColor: AppColors.surfaceElevated,
             backgroundColor: AppColors.backgroundRaised,
             side: BorderSide(
-              color: value == selected ? AppColors.primary : AppColors.border,
+              color:
+                  value == selected ? AppColors.textPrimary : AppColors.border,
             ),
             labelStyle: AppType.subhead(
               weight: FontWeight.w800,

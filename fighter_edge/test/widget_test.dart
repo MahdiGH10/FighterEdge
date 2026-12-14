@@ -9,13 +9,15 @@ import 'helpers/test_harness.dart';
 
 /// Smoke tests for the top-level app routing (AuthGate).
 void main() {
-  testWidgets('boots to the login screen when signed out', (tester) async {
+  testWidgets('boots to the start screen when signed out', (tester) async {
     final repo = await makeRepo();
     await tester.pumpWidget(FighterEdgeApp(authRepo: repo));
     await tester.pump();
 
-    expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('Create account'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
+    expect(find.text('I have an account'), findsOneWidget);
+    // Sign-in is one tap away, not the first thing shown.
+    expect(find.text('Welcome back'), findsNothing);
   });
 
   testWidgets('boots straight to the dashboard when a session exists',

@@ -1,8 +1,13 @@
+import 'dart:async';
+
+import 'package:fighter_edge/auth/local_auth_repository.dart';
 import 'package:fighter_edge/billing/billing_gateway.dart';
 import 'package:fighter_edge/billing/fake_billing_gateway.dart';
 import 'package:fighter_edge/billing/subscription.dart';
 import 'package:fighter_edge/screens/paywall_screen.dart';
+import 'package:fighter_edge/theme/app_colors.dart';
 import 'package:fighter_edge/theme/app_icons.dart';
+import 'package:fighter_edge/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,6 +29,38 @@ const _monthly = BillingProduct(
   price: 7.99,
   freeTrial: BillingFreeTrial(days: 7),
 );
+
+/// A store that never answers, so the paywall stays on "loading plans".
+class _HangingBilling extends FakeBillingGateway {
+  _HangingBilling() : super(products: [_annual, _monthly]);
+
+  @override
+  Future<List<BillingProduct>> loadProducts() =>
+      Completer<List<BillingProduct>>().future;
+}
+
+/// A store whose purchase lands together with the server's trial record, as
+/// the webhook would write it a moment later in real life.
+class _TrialLandsBilling extends FakeBillingGateway {
+  _TrialLandsBilling(this.repo)
+      : super(
+          products: [_annual, _monthly],
+          purchaseState: const BillingCustomerState(
+              isPro: true, inTrial: true, willRenew: true),
+        );
+
+  final LocalAuthRepository repo;
+
+  @override
+  Future<BillingCustomerState> purchase(BillingProduct product) async {
+    await repo.debugSetPlan(
+      Plan.pro,
+      expiresAt: DateTime.now().add(const Duration(days: 7)),
+      period: ProPeriod.trial,
+    );
+    return super.purchase(product);
+  }
+}
 
 /// A tall phone, so the whole list is built and nothing is lazily dropped.
 void _tallScreen(WidgetTester tester) {
@@ -310,6 +347,160 @@ void main() {
       await tester.tap(find.byIcon(AppIcons.caretLeft));
       await tester.pumpAndSettle();
       expect(result, isNull);
+    });
+  });
+
+  group('loading and plan tiles', () {
+    testWidgets('loading shows plan-shaped skeletons, not a spinner',
+        (tester) async {
+      _tallScreen(tester);
+      final repo = await makeRepo(signedIn: true);
+      await tester.pumpWidget(wrapApp(
+        const PaywallScreen(trigger: PaywallTrigger.planReady),
+        repo: repo,
+        billingGateway: _HangingBilling(),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+          find.byKey(const ValueKey('paywall-plans-skeleton')), findsOneWidget);
+      expect(find.byType(Skeleton), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Loading store plans…'), findsNothing);
+      expect(find.text('Annual plan'), findsNothing);
+    });
+
+    testWidgets('the selected tile is white with a check, never gold',
+        (tester) async {
+      _tallScreen(tester);
+      final repo = await makeRepo(signedIn: true);
+      await tester.pumpWidget(wrapApp(
+        const PaywallScreen(),
+        repo: repo,
+        billingGateway: FakeBillingGateway(products: [_annual, _monthly]),
+      ));
+      await tester.pumpAndSettle();
+
+      BoxDecoration tileOf(String plan) {
+        final box = find
+            .ancestor(
+                of: find.text(plan), matching: find.byType(AnimatedContainer))
+            .first;
+        return (tester.widget<AnimatedContainer>(box).decoration!
+            as BoxDecoration);
+      }
+
+      Color borderOf(BoxDecoration d) => (d.border! as Border).top.color;
+
+      // Annual is preselected.
+      final annual = tileOf('Annual plan');
+      expect(borderOf(annual), AppColors.textPrimary);
+      expect(annual.color, isNot(AppColors.premiumSoft));
+      final monthly = tileOf('Monthly plan');
+      expect(borderOf(monthly), isNot(AppColors.textPrimary));
+      expect(borderOf(monthly), isNot(AppColors.premium));
+      expect(find.byIcon(AppIconsFill.checkCircle), findsOneWidget);
+
+      await tester.tap(find.text('Monthly plan'));
+      await tester.pumpAndSettle();
+      expect(borderOf(tileOf('Monthly plan')), AppColors.textPrimary);
+      expect(borderOf(tileOf('Annual plan')), isNot(AppColors.textPrimary));
+
+      // No gold on the screen except trial status marks (none before buying).
+      for (final text in tester.widgetList<Text>(find.byType(Text))) {
+        expect(text.style?.color, isNot(AppColors.premium),
+            reason: '"${text.data}" must not be gold');
+      }
+      for (final icon in tester.widgetList<Icon>(find.byType(Icon))) {
+        expect(icon.color, isNot(AppColors.premium));
+      }
+    });
+  });
+
+  group('the ending of a purchase', () {
+    Future<void> openGateAndBuy(
+      WidgetTester tester,
+      LocalAuthRepository repo,
+      PaywallTrigger trigger,
+    ) async {
+      _tallScreen(tester);
+      await tester.pumpWidget(wrapApp(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async {
+                await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(
+                    builder: (_) => PaywallScreen(trigger: trigger),
+                  ),
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        repo: repo,
+        billingGateway: _TrialLandsBilling(repo),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await _scrollTo(tester, find.text('Start free trial'));
+      await tester.tap(find.text('Start free trial'));
+    }
+
+    testWidgets('from the plan reveal it closes at once, no status page',
+        (tester) async {
+      final repo = await makeRepo(signedIn: true);
+      bool? result;
+      _tallScreen(tester);
+      await tester.pumpWidget(wrapApp(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async {
+                result = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const PaywallScreen(trigger: PaywallTrigger.planReady),
+                  ),
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        repo: repo,
+        billingGateway: _TrialLandsBilling(repo),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await _scrollTo(tester, find.text('Start free trial'));
+      await tester.tap(find.text('Start free trial'));
+
+      // Frame by frame: the status page never appears on the way out.
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.text('Your free trial is running'), findsNothing);
+        expect(find.text('Continue'), findsNothing);
+      }
+      await tester.pumpAndSettle();
+      expect(result, isTrue);
+      expect(find.byType(PaywallScreen), findsNothing);
+    });
+
+    testWidgets('from the profile the paid status stays on screen',
+        (tester) async {
+      final repo = await makeRepo(signedIn: true);
+      await openGateAndBuy(tester, repo, PaywallTrigger.profile);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PaywallScreen), findsOneWidget);
+      expect(find.text('Your free trial is running'), findsOneWidget);
+      // Only the plan reveal gets a Continue; the profile just shows status.
+      expect(find.text('Continue'), findsNothing);
     });
   });
 }

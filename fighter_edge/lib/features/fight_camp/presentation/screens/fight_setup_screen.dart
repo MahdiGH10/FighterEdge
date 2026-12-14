@@ -46,6 +46,7 @@ class _FightSetupScreenState extends State<FightSetupScreen> {
   CompetitionCategory? _category;
   int _campWeeks = FightCamp.defaultCampWeeks;
   final _limit = TextEditingController();
+  final _date = TextEditingController();
   bool _limitTouched = false;
   FightCamp? _existing;
   double? _existingLimitDisplay;
@@ -78,11 +79,28 @@ class _FightSetupScreenState extends State<FightSetupScreen> {
       _limit.text =
           formatFixedDecimal(limit, Localizations.localeOf(context).toString());
     }
+    _syncDateText();
+  }
+
+  /// The date field shows the chosen day in the athlete's own format. Set
+  /// here and after a pick, never during build: a controller must not notify
+  /// its field mid-build.
+  void _syncDateText() {
+    final date = _fightDate;
+    if (date == null) return;
+    final copy = FightCampCopy(
+      L.of(context),
+      context.read<AppState>(),
+      Localizations.localeOf(context).toString(),
+    );
+    final text = copy.date(date);
+    if (_date.text != text) _date.text = text;
   }
 
   @override
   void dispose() {
     _limit.dispose();
+    _date.dispose();
     super.dispose();
   }
 
@@ -124,6 +142,7 @@ class _FightSetupScreenState extends State<FightSetupScreen> {
     if (picked == null || !mounted) return;
     AppHaptics.selection();
     setState(() => _fightDate = calendarDay(picked));
+    _syncDateText();
   }
 
   void _save(FightCamp camp) {
@@ -189,96 +208,122 @@ class _FightSetupScreenState extends State<FightSetupScreen> {
     return ScreenScaffold(
       title: l.fightSetupTitle,
       showBack: true,
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-            Insets.lg, Insets.none, Insets.lg, Insets.xxl),
+      body: Column(
         children: [
-          _Label(l.fightDateLabel),
-          _DateField(
-            label:
-                _fightDate == null ? l.fightDatePick : copy.date(_fightDate!),
-            chosen: _fightDate != null,
-            onTap: _pickDate,
-          ),
-          const SizedBox(height: Insets.xl),
-          _Label(l.fightWeighInLabel),
-          FilterChips(
-            options: [
-              l.fightWeighInSameDay,
-              l.fightWeighInDayBefore,
-              l.fightWeighInTwoDays,
-            ],
-            selectedIndex: _weighInLeads.indexOf(_weighInLead),
-            onSelected: (i) => setState(() => _weighInLead = _weighInLeads[i]),
-            columns: 2,
-          ),
-          const SizedBox(height: Insets.xl),
-          AppTextField(
-            controller: _limit,
-            label: l.fightLimitLabel(copy.unit),
-            icon: AppIcons.scales,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.done,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-              LengthLimitingTextInputFormatter(6),
-            ],
-            errorText: limitError,
-            onChanged: (_) => setState(() => _limitTouched = true),
-          ),
-          const SizedBox(height: Insets.xl),
-          _Label(l.fightCategoryLabel),
-          Text(
-            l.fightCategoryWhy,
-            style:
-                AppType.subhead(color: AppAccessibility.textSecondary(context)),
-          ),
-          const SizedBox(height: Insets.sm),
-          for (final category in CompetitionCategory.values)
-            Semantics(
-              inMutuallyExclusiveGroup: true,
-              selected: _category == category,
-              child: ChoiceCard(
-                title: copy.category(category),
-                description: copy.categoryHint(category),
-                selected: _category == category,
-                onTap: () {
-                  AppHaptics.selection();
-                  setState(() => _category = category);
-                },
-              ),
-            ),
-          const SizedBox(height: Insets.lg),
-          _Label(l.fightCampLabel),
-          FilterChips(
-            options: [for (final w in _campLengths) l.fightCampWeeks(w)],
-            selectedIndex: _campLengths.indexOf(_campWeeks),
-            onSelected: (i) => setState(() => _campWeeks = _campLengths[i]),
-            columns: 2,
-          ),
-          if (status != null) ...[
-            const SizedBox(height: Insets.xl),
-            WeightPathSummary(status: status, copy: copy),
-          ],
-          const SizedBox(height: Insets.xl),
-          PrimaryButton(
-            l.fightSave,
-            onPressed: draft == null ? null : () => _save(draft),
-          ),
-          if (_existing != null) ...[
-            const SizedBox(height: Insets.sm),
-            Center(
-              child: TextButton(
-                onPressed: _remove,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.negative,
-                  minimumSize:
-                      const Size.fromHeight(AppAccessibility.minTouchTarget),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                  Insets.lg, Insets.none, Insets.lg, Insets.xxl),
+              children: [
+                AppTextField(
+                  key: const ValueKey('fight-date'),
+                  controller: _date,
+                  label: l.fightDateLabel,
+                  icon: AppIcons.calendarBlank,
+                  readOnly: true,
+                  onTap: _pickDate,
                 ),
-                child: Text(l.fightRemove),
+                const SizedBox(height: Insets.xl),
+                _Label(l.fightWeighInLabel),
+                FilterChips(
+                  options: [
+                    l.fightWeighInSameDay,
+                    l.fightWeighInDayBefore,
+                    l.fightWeighInTwoDays,
+                  ],
+                  selectedIndex: _weighInLeads.indexOf(_weighInLead),
+                  onSelected: (i) =>
+                      setState(() => _weighInLead = _weighInLeads[i]),
+                  columns: 2,
+                ),
+                const SizedBox(height: Insets.xl),
+                AppTextField(
+                  key: const ValueKey('fight-limit'),
+                  controller: _limit,
+                  label: l.fightLimitLabel(copy.unit),
+                  icon: AppIcons.scales,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  errorText: limitError,
+                  onChanged: (_) => setState(() => _limitTouched = true),
+                ),
+                const SizedBox(height: Insets.xl),
+                _Label(l.fightCategoryLabel),
+                Text(
+                  l.fightCategoryWhy,
+                  style: AppType.subhead(
+                      color: AppAccessibility.textSecondary(context)),
+                ),
+                const SizedBox(height: Insets.sm),
+                for (final category in CompetitionCategory.values)
+                  Semantics(
+                    inMutuallyExclusiveGroup: true,
+                    selected: _category == category,
+                    child: ChoiceCard(
+                      title: copy.category(category),
+                      description: copy.categoryHint(category),
+                      selected: _category == category,
+                      onTap: () {
+                        AppHaptics.selection();
+                        setState(() => _category = category);
+                      },
+                    ),
+                  ),
+                const SizedBox(height: Insets.lg),
+                _Label(l.fightCampLabel),
+                FilterChips(
+                  options: [for (final w in _campLengths) l.fightCampWeeks(w)],
+                  selectedIndex: _campLengths.indexOf(_campWeeks),
+                  onSelected: (i) =>
+                      setState(() => _campWeeks = _campLengths[i]),
+                  columns: 2,
+                ),
+                if (status != null) ...[
+                  const SizedBox(height: Insets.xl),
+                  WeightPathSummary(status: status, copy: copy),
+                ],
+                if (_existing != null) ...[
+                  const SizedBox(height: Insets.xl),
+                  // A quiet link, not a button: it is the way out, never the
+                  // thing to do. The confirm dialog carries the warning.
+                  Center(
+                    child: TextButton(
+                      key: const ValueKey('fight-remove'),
+                      onPressed: _remove,
+                      style: TextButton.styleFrom(
+                        foregroundColor:
+                            AppAccessibility.textSecondary(context),
+                        minimumSize: const Size.fromHeight(
+                            AppAccessibility.minTouchTarget),
+                      ),
+                      child: Text(l.fightRemove,
+                          style: AppType.callout(
+                              color: AppAccessibility.textSecondary(context))),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          // Pinned like Fuel's Log food: the one crimson control, in reach.
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  Insets.lg, Insets.sm, Insets.lg, Insets.md),
+              child: PrimaryButton(
+                l.fightSave,
+                key: const ValueKey('fight-save'),
+                expand: true,
+                onPressed: draft == null ? null : () => _save(draft),
               ),
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -294,56 +339,4 @@ class _Label extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: Insets.sm),
         child: Text(text, style: AppType.headline()),
       );
-}
-
-class _DateField extends StatelessWidget {
-  final String label;
-  final bool chosen;
-  final VoidCallback onTap;
-  const _DateField(
-      {required this.label, required this.chosen, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: Material(
-        color: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.button),
-          side: BorderSide(color: AppAccessibility.border(context)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-                minHeight: AppAccessibility.minTouchTarget),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: Insets.lg, vertical: Insets.md),
-              child: Row(
-                children: [
-                  Icon(AppIcons.calendarBlank,
-                      size: IconSizes.row,
-                      color: AppAccessibility.textSecondary(context)),
-                  const SizedBox(width: Insets.md),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: AppType.body(
-                        color: chosen
-                            ? AppColors.textPrimary
-                            : AppAccessibility.textSecondary(context),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

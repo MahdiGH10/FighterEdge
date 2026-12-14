@@ -24,11 +24,10 @@ import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import '../widgets/animated_count.dart';
 import '../widgets/app_scaffold.dart';
-import '../widgets/number_hero.dart';
+import '../widgets/app_text_field.dart';
+import '../widgets/glass_sheet.dart';
+import '../widgets/primary_button.dart';
 import '../widgets/stat_card.dart';
-
-/// Shared with the dashboard's weight card, so the current weight flies here.
-const weightHeroTag = 'weight-current';
 
 class WeightTrackerScreen extends StatefulWidget {
   const WeightTrackerScreen({super.key});
@@ -40,44 +39,52 @@ class WeightTrackerScreen extends StatefulWidget {
 class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     if (!context.watch<NutritionModeController>().numbersVisible) {
-      return const NutritionPausedScreen(title: 'Weight tracker');
+      return NutritionPausedScreen(title: l.weightTrackerTitle);
     }
     final state = context.watch<AppState>();
     // The goal is the target weight the user set in EdgeFuel. There is no
     // other source of truth for it, so without one there is no goal to show.
     final goalKg = context.watch<EdgeFuelController>().draft?.targetWeightKg;
     final delta = state.weeklyDelta;
-    final losing = delta <= 0;
 
     return ScreenScaffold(
-      title: 'Weight tracker',
+      title: l.weightTrackerTitle,
       showBack: true,
-      // A header action, like Nutrition's "Add food", rather than a stock
-      // floating button hovering over the history list.
-      actions: [
-        HeaderIcon(
-          AppIcons.plus,
-          label: L.of(context).weightAddWeighIn,
-          onTap: () => _addWeighIn(context, state),
-        ),
-      ],
-      body: _WeightView(
-        state: state,
-        delta: delta,
-        losing: losing,
-        goalKg: goalKg,
-        onEdit: (entry) => _editWeighIn(context, state, entry),
-        onDelete: (entry) => _deleteWeighIn(context, state, entry),
+      body: Column(
+        children: [
+          Expanded(
+            child: _WeightView(
+              state: state,
+              delta: delta,
+              goalKg: goalKg,
+              onEdit: (entry) => _editWeighIn(context, state, entry),
+              onDelete: (entry) => _deleteWeighIn(context, state, entry),
+            ),
+          ),
+          // Pinned like Fuel's Log food: the one crimson control, in reach.
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  Insets.lg, Insets.sm, Insets.lg, Insets.md),
+              child: PrimaryButton(
+                l.weightAddWeighIn,
+                key: const ValueKey('weight-add'),
+                icon: AppIcons.plus,
+                expand: true,
+                onPressed: () => _addWeighIn(context, state),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Future<void> _addWeighIn(BuildContext context, AppState state) async {
-    final value = await showDialog<double>(
-      context: context,
-      builder: (_) => _WeighInDialog(state: state),
-    );
+    final value = await _showWeighInSheet(context, state);
     if (value != null) {
       state.addWeight(DateTime.now(), state.weightToKg(value));
       AppHaptics.commit();
@@ -86,10 +93,7 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
 
   Future<void> _editWeighIn(
       BuildContext context, AppState state, WeightEntry entry) async {
-    final value = await showDialog<double>(
-      context: context,
-      builder: (_) => _WeighInDialog(state: state, initialKg: entry.kg),
-    );
+    final value = await _showWeighInSheet(context, state, initialKg: entry.kg);
     if (value != null) {
       state.updateWeight(entry, state.weightToKg(value));
       AppHaptics.commit();
@@ -124,18 +128,34 @@ class _WeightTrackerScreenState extends State<WeightTrackerScreen> {
 const double _minWeighInKg = 35;
 const double _maxWeighInKg = 220;
 
-/// Owns its controller, so it is disposed with the dialog, after the exit
-/// animation. Typed in the user's unit; the caller converts to kg.
-class _WeighInDialog extends StatefulWidget {
-  final AppState state;
-  final double? initialKg;
-  const _WeighInDialog({required this.state, this.initialKg});
-
-  @override
-  State<_WeighInDialog> createState() => _WeighInDialogState();
+/// Opens the add / edit weigh-in sheet. Resolves to the weight as typed, in
+/// the user's unit (the caller converts to kg), or null when dismissed.
+Future<double?> _showWeighInSheet(
+  BuildContext context,
+  AppState state, {
+  double? initialKg,
+}) {
+  return showGlassSheet<double>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    useSafeArea: true,
+    builder: (_) => _WeighInSheet(state: state, initialKg: initialKg),
+  );
 }
 
-class _WeighInDialogState extends State<_WeighInDialog> {
+/// One weight field and a pinned Save. Owns its controller, so it is disposed
+/// with the sheet, after the exit animation.
+class _WeighInSheet extends StatefulWidget {
+  final AppState state;
+  final double? initialKg;
+  const _WeighInSheet({required this.state, this.initialKg});
+
+  @override
+  State<_WeighInSheet> createState() => _WeighInSheetState();
+}
+
+class _WeighInSheetState extends State<_WeighInSheet> {
   final _controller = TextEditingController();
   String? _error;
   bool _prefilled = false;
@@ -169,7 +189,7 @@ class _WeighInDialogState extends State<_WeighInDialog> {
       final lo = s.displayWeight(_minWeighInKg).round();
       final hi = s.displayWeight(_maxWeighInKg).round();
       setState(() =>
-          _error = 'Enter a weight from $lo to $hi ${s.weightUnitLabel}.');
+          _error = L.of(context).weightRangeError(lo, hi, s.weightUnitLabel));
       return;
     }
     Navigator.pop(context, value);
@@ -178,63 +198,91 @@ class _WeighInDialogState extends State<_WeighInDialog> {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    return AlertDialog(
-      title: Text(
-          widget.initialKg == null ? 'Add Weigh-In' : l.weightEditWeighIn,
-          style: AppType.title2()),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-          LengthLimitingTextInputFormatter(6),
-        ],
-        onChanged: (_) {
-          if (_error != null) setState(() => _error = null);
-        },
-        onSubmitted: (_) => _save(),
-        style: AppType.body(),
-        cursorColor: AppColors.primary,
-        decoration: InputDecoration(
-          labelText: l.weightFieldLabel,
-          suffixText: widget.state.weightUnitLabel,
-          errorText: _error,
-          errorMaxLines: 2,
-          focusedBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: AppColors.primary),
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+              Insets.xl, Insets.sm, Insets.xl, Insets.md),
+          child: Column(
+            key: const ValueKey('weigh-in-sheet'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                widget.initialKg == null
+                    ? l.weightAddWeighIn
+                    : l.weightEditWeighIn,
+                style: AppType.title1(),
+              ),
+              const SizedBox(height: Insets.lg),
+              AppTextField(
+                controller: _controller,
+                label: l.weightFieldLabel,
+                icon: AppIcons.scales,
+                autofocus: true,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                textInputAction: TextInputAction.done,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  LengthLimitingTextInputFormatter(6),
+                ],
+                suffix: Padding(
+                  padding: const EdgeInsets.only(right: Insets.md),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(widget.state.weightUnitLabel,
+                        style: AppType.callout(
+                            color: AppAccessibility.textSecondary(context))),
+                  ),
+                ),
+                errorText: _error,
+                multilineError: true,
+                onChanged: (_) {
+                  if (_error != null) setState(() => _error = null);
+                },
+                onSubmitted: (_) => _save(),
+              ),
+              const SizedBox(height: Insets.lg),
+              PrimaryButton(
+                l.commonSave,
+                key: const ValueKey('weigh-in-save'),
+                expand: true,
+                onPressed: _save,
+              ),
+            ],
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text('Cancel',
-              style: AppType.callout(color: AppColors.textSecondary)),
-        ),
-        TextButton(
-          onPressed: _save,
-          child: Text('Save',
-              style: AppType.callout(
-                  weight: FontWeight.w700, color: AppColors.accentText)),
-        ),
-      ],
     );
   }
+}
+
+/// Whether the latest change moved the weight closer to [goalKg]. With no
+/// goal, or no change, nothing is "toward": the change then stays neutral
+/// instead of being judged. [deltaKg] is latest minus previous.
+bool weightMovedTowardGoal({
+  required double latestKg,
+  required double deltaKg,
+  required double? goalKg,
+}) {
+  if (goalKg == null || deltaKg == 0) return false;
+  final previousKg = latestKg - deltaKg;
+  return (latestKg - goalKg).abs() < (previousKg - goalKg).abs();
 }
 
 /// Current weight, trend chart, and editable weigh-in history.
 class _WeightView extends StatelessWidget {
   final AppState state;
   final double delta;
-  final bool losing;
   final double? goalKg;
   final ValueChanged<WeightEntry> onEdit;
   final ValueChanged<WeightEntry> onDelete;
   const _WeightView({
     required this.state,
     required this.delta,
-    required this.losing,
     required this.goalKg,
     required this.onEdit,
     required this.onDelete,
@@ -251,7 +299,7 @@ class _WeightView extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-          Insets.lg, Insets.none, Insets.lg, Insets.bottomClearance),
+          Insets.lg, Insets.none, Insets.lg, Insets.xxl),
       children: [
         Center(
           child: Column(
@@ -268,16 +316,11 @@ class _WeightView extends StatelessWidget {
                     if (state.latestWeight == 0)
                       Text('—', style: AppType.display())
                     else
-                      NumberHero(
-                        tag: weightHeroTag,
-                        text: _fmt(state.latestWeight, locale),
+                      // Counts when a new weigh-in lands; static otherwise.
+                      AnimatedCount(
+                        value: state.displayWeight(state.latestWeight),
+                        formatter: (v) => formatFixedDecimal(v, locale),
                         style: AppType.display(),
-                        // Counts when a new weigh-in lands; static otherwise.
-                        child: AnimatedCount(
-                          value: state.displayWeight(state.latestWeight),
-                          formatter: (v) => formatFixedDecimal(v, locale),
-                          style: AppType.display(),
-                        ),
                       ),
                     const SizedBox(width: Insets.xs),
                     Padding(
@@ -294,26 +337,42 @@ class _WeightView extends StatelessWidget {
               // weigh-ins, never a fabricated 0.0.
               if (state.weights.length >= 2) ...[
                 const SizedBox(height: Insets.xs),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(losing ? AppIcons.arrowDown : AppIcons.arrowUp,
-                        size: 14,
-                        color: losing ? AppColors.positive : AppColors.primary),
-                    const SizedBox(width: Insets.xs),
-                    Flexible(
-                      child: Text(
-                          '${_fmt(delta.abs(), locale)} ${state.weightUnitLabel} '
-                          'vs last weigh-in',
-                          textAlign: TextAlign.center,
-                          style: AppType.subhead(
-                              weight: FontWeight.w600,
-                              color: losing
-                                  ? AppColors.positive
-                                  : AppColors.primary)),
-                    ),
-                  ],
-                ),
+                // Neutral by default: a weight going up or down is not good
+                // or bad in itself. Green only when the change moved toward
+                // the goal the athlete set; never crimson.
+                Builder(builder: (context) {
+                  final toward = weightMovedTowardGoal(
+                    latestKg: state.latestWeight,
+                    deltaKg: delta,
+                    goalKg: goalKg,
+                  );
+                  final color = toward
+                      ? AppColors.positive
+                      : AppAccessibility.textSecondary(context);
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                          delta == 0
+                              ? AppIcons.minus
+                              : delta < 0
+                                  ? AppIcons.arrowDown
+                                  : AppIcons.arrowUp,
+                          size: IconSizes.small,
+                          color: color),
+                      const SizedBox(width: Insets.xs),
+                      Flexible(
+                        child: Text(
+                            L.of(context).weightVsLast(
+                                _fmt(delta.abs(), locale),
+                                state.weightUnitLabel),
+                            textAlign: TextAlign.center,
+                            style: AppType.subhead(
+                                weight: FontWeight.w600, color: color)),
+                      ),
+                    ],
+                  );
+                }),
               ],
             ],
           ),
@@ -321,7 +380,7 @@ class _WeightView extends StatelessWidget {
         const SizedBox(height: Insets.xl),
         _StatPair(
           first: StatCard(
-            label: '7-day avg',
+            label: L.of(context).weightSevenDayAvg,
             value: state.weights.isEmpty
                 ? '—'
                 : _fmt(state.sevenDayAverage, locale),
@@ -399,7 +458,7 @@ class _WeightChart extends StatelessWidget {
     final goal = goalKg == null ? null : state.displayWeight(goalKg!);
     if (entries.length < 2) {
       return Center(
-        child: Text('Add more weigh-ins to see a trend',
+        child: Text(L.of(context).weightAddMore,
             style: AppType.subhead(color: AppAccessibility.textMuted(context))),
       );
     }
@@ -482,13 +541,13 @@ class _WeightChart extends StatelessWidget {
             spots: spots,
             isCurved: true,
             curveSmoothness: 0.2,
-            color: AppColors.primary,
+            color: AppColors.textPrimary,
             barWidth: ChartTokens.line,
             dotData: FlDotData(
               show: true,
               getDotPainter: (spot, _, __, ___) => FlDotCirclePainter(
                 radius: ChartTokens.dot,
-                color: AppColors.primary,
+                color: AppColors.textPrimary,
                 strokeWidth: 0,
               ),
             ),
@@ -507,7 +566,8 @@ class _WeightChart extends StatelessWidget {
                   alignment: Alignment.topRight,
                   style: AppType.micro(
                       weight: FontWeight.w700, color: AppColors.warning),
-                  labelResolver: (_) => 'Goal ${goal.toStringAsFixed(0)}',
+                  labelResolver: (_) =>
+                      L.of(context).weightChartGoal(goal.toStringAsFixed(0)),
                 ),
               ),
           ],
@@ -606,11 +666,12 @@ class _GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final goal = goalKg;
     if (goal == null || state.latestWeight == 0) {
+      final l = L.of(context);
       return StatCard(
-        label: 'Goal',
+        label: l.weightGoalLabel,
         value: '—',
-        delta: 'Set in EdgeFuel',
-        deltaColor: AppColors.accentText,
+        delta: l.weightSetInFuel,
+        deltaColor: AppAccessibility.textSecondary(context),
         deltaIcon: AppIcons.flag,
         onTap: () => AppNavigation.push(
           context,
@@ -624,14 +685,17 @@ class _GoalCard extends StatelessWidget {
     final atGoal = state.displayWeight(gap.abs()) < 0.1;
     final unit = state.weightUnitLabel;
     final locale = Localizations.localeOf(context).toString();
+    final l = L.of(context);
     return StatCard(
-      label: 'Goal gap',
+      label: l.weightGoalGap,
       value: formatFixedDecimal(state.displayWeight(gap.abs()), locale),
       unit: unit,
       delta: atGoal
-          ? 'At goal'
-          : 'To ${formatFixedDecimal(state.displayWeight(goal), locale)} $unit',
-      deltaColor: atGoal ? AppColors.positive : AppColors.warning,
+          ? l.weightAtGoal
+          : l.weightToGoal(
+              formatFixedDecimal(state.displayWeight(goal), locale), unit),
+      deltaColor:
+          atGoal ? AppColors.positive : AppAccessibility.textSecondary(context),
       deltaIcon: atGoal ? AppIconsFill.checkCircle : AppIcons.flag,
     );
   }

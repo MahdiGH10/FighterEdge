@@ -5,20 +5,25 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fighter_edge/auth/local_auth_repository.dart';
 import 'package:fighter_edge/billing/subscription.dart';
 import 'package:fighter_edge/data/in_memory_data_repository.dart';
+import 'package:fighter_edge/features/edge_fuel/data/in_memory_edge_fuel_repository.dart';
+import 'package:fighter_edge/features/edge_fuel/domain/models/nutrition_enums.dart';
+import 'package:fighter_edge/features/edge_fuel/domain/models/nutrition_setup_draft.dart';
+import 'package:fighter_edge/features/edge_fuel/domain/models/nutrition_target.dart';
 import 'package:fighter_edge/features/training_plan/domain/models/session_status.dart';
 import 'package:fighter_edge/features/training_plan/presentation/plan_controller.dart';
 import 'package:fighter_edge/features/weekly_review/domain/weekly_review.dart';
 import 'package:fighter_edge/screens/dashboard_screen.dart';
 import 'package:fighter_edge/screens/round_timer_screen.dart';
+import 'package:fighter_edge/widgets/glass_surface.dart';
 import 'package:fighter_edge/widgets/primary_button.dart';
 import 'package:fighter_edge/state/app_state.dart';
-import 'package:fighter_edge/theme/app_theme.dart';
+import 'package:fighter_edge/theme/app_icons.dart';
 
 import '../helpers/test_harness.dart';
 
 void main() {
   final wednesday = DateTime(2026, 9, 23, 20);
-  testWidgets('shows the fighter, sections and live weight', (tester) async {
+  testWidgets('shows the fighter, the day and this week', (tester) async {
     final repo = await makeRepo(signedIn: true);
     final state = AppState(clock: () => wednesday);
     await tester.pumpWidget(wrapApp(
@@ -29,14 +34,14 @@ void main() {
     await tester.pump();
 
     expect(find.text('Ayoub'), findsOneWidget);
-    expect(find.text('Ayoub'), findsOneWidget);
+    expect(find.text('Wed, Sep 23'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('THIS WEEK'), 300);
     expect(find.text('THIS WEEK'), findsOneWidget);
-    expect(find.text('77.2'), findsWidgets); // weight stat from AppState
   });
 
-  testWidgets('weight card reacts to AppState changes', (tester) async {
-    tester.view.physicalSize = const Size(430, 1600);
+  testWidgets('Home keeps one daily decision: no shortcuts, stats or history',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final repo = await makeRepo(signedIn: true);
@@ -46,11 +51,95 @@ void main() {
       repo: repo,
       state: state,
     ));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    state.addWeight(state.weights.last.date.add(const Duration(days: 1)), 75.0);
-    await tester.pumpAndSettle(MotionTokens.standard);
-    expect(find.text('75.0'), findsWidgets);
+    // The shortcut row, the stats card and recent activity are gone; each
+    // destination is still reachable from its own tab.
+    expect(find.text('Add weigh-in'), findsNothing);
+    expect(find.text('Round timer'), findsNothing);
+    expect(find.widgetWithText(TextButton, 'Fuel'), findsNothing);
+    expect(find.text('Weight'), findsNothing);
+    expect(find.text('Sessions'), findsNothing);
+    expect(find.text('Streak'), findsNothing);
+    expect(find.text('Recent activity'), findsNothing);
+    expect(find.text('See all'), findsNothing);
+    expect(find.text('THIS WEEK'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Today action is pinned below the list and is the only crimson '
+      'control', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = await makeRepo(signedIn: true);
+    final data = InMemoryDataRepository();
+    final userId = repo.currentUser!.id;
+    final state = AppState(dataRepository: data, clock: () => wednesday)
+      ..setUser(userId);
+    final plan = PlanController(log: state, repository: data)
+      ..configure(userId: userId)
+      ..startFresh(
+          weeklyTrainingDays: 3,
+          goal: 'Build fight-camp structure',
+          level: 'Beginner');
+    await tester.pumpWidget(wrapApp(DashboardScreen(onNavigate: (_) {}),
+        repo: repo, state: state, planController: plan));
+    await tester.pumpAndSettle();
+
+    final action = find.byKey(const ValueKey('home-today-action'));
+    expect(action, findsOneWidget);
+    // Pinned: it stays on screen however far the list is scrolled, and the
+    // Today card itself has no button of its own.
+    final bottom = tester.getBottomLeft(action).dy;
+    expect(bottom, lessThanOrEqualTo(844));
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(action).dy, bottom);
+    expect(find.byType(PrimaryButton), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(GlassCard), matching: find.byType(PrimaryButton)),
+        findsNothing);
+    expect(find.text('Log session'), findsOneWidget);
+  });
+
+  testWidgets('with a fuel target the Today card says what is left and why',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = await makeRepo(signedIn: true);
+    final edgeFuelRepo = InMemoryEdgeFuelRepository();
+    await edgeFuelRepo.saveTarget(
+        repo.currentUser!.id,
+        NutritionTarget(
+          status: NutritionTargetStatus.success,
+          policyVersion: 1,
+          calculatedAt: DateTime(2026, 1, 1),
+          targetCalories: 2400,
+          proteinGrams: 180,
+          carbGrams: 280,
+          fatGrams: 70,
+        ));
+    await edgeFuelRepo.saveProfileDraft(
+        repo.currentUser!.id,
+        const NutritionSetupDraft(
+            confirmed: true,
+            screeningStatus: NutritionScreeningStatus.completed));
+    await tester.pumpWidget(wrapApp(DashboardScreen(onNavigate: (_) {}),
+        repo: repo,
+        state: AppState(clock: () => wednesday),
+        edgeFuelRepo: edgeFuelRepo));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('kcal left today'), findsWidgets);
+    expect(find.text('Why this target matters'), findsNothing);
+    await tester.tap(find.byTooltip('Why this target matters'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Calories support'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('one hero starts the exact session planned for today',
@@ -76,21 +165,33 @@ void main() {
     expect(find.byType(PrimaryButton), findsOneWidget);
     expect(find.text('Skill session'), findsOneWidget);
     expect(find.text('45 min'), findsOneWidget);
-    expect(find.text('Streak'), findsOneWidget);
-    expect(find.text('Why this target matters'), findsNothing);
-    await tester.tap(find.byTooltip('Why this target matters'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Calories support'), findsOneWidget);
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
+    // No fuel target yet: the one quiet line in the card asks for it, and
+    // there is no target to explain.
+    expect(find.textContaining('Set up EdgeFuel'), findsOneWidget);
+    expect(find.byTooltip('Why this target matters'), findsNothing);
     // Logging is the main action. It opens the RPE sheet, never the timer,
     // and nothing is logged until the athlete saves.
     await tester.tap(find.text('Log session'));
     await tester.pumpAndSettle();
     expect(find.byType(RoundTimerScreen), findsNothing);
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('How hard was it?'), findsOneWidget);
     expect(plan.todaySession, isNotNull);
+    // Nothing is chosen for the athlete: Save waits for an effort.
+    expect(
+        tester
+            .widget<PrimaryButton>(
+                find.byKey(const ValueKey('session-finish-save')))
+            .onPressed,
+        isNull);
+    await tester.tap(find.descendant(
+        of: find.byKey(const ValueKey('session-finish-effort')),
+        matching: find.text('7')));
+    await tester.pump();
     await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Session logged'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('session-finish-done')));
     await tester.pumpAndSettle();
     expect(plan.todaySession, isNull);
     expect(plan.todayRow!.status, SessionStatus.completed);
@@ -98,19 +199,6 @@ void main() {
     expect(state.trainingLog.single.planSlotId, plan.todayRow!.session.id);
     expect(find.text('Skill session done'), findsOneWidget);
     expect(find.text('Log session'), findsNothing);
-  });
-
-  testWidgets('Home has a quick action that opens the round timer',
-      (tester) async {
-    final repo = await makeRepo(signedIn: true);
-    await tester.pumpWidget(wrapApp(DashboardScreen(onNavigate: (_) {}),
-        repo: repo,
-        state: AppState(
-            dataRepository: InMemoryDataRepository(), clock: () => wednesday)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Round timer'));
-    await tester.pumpAndSettle();
-    expect(find.byType(RoundTimerScreen), findsOneWidget);
   });
 
   testWidgets('read-only Home never opens the session log sheet',
@@ -139,7 +227,7 @@ void main() {
     await tester.tap(find.text('Log session'));
     await tester.pumpAndSettle();
     expect(blocked, isTrue);
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('How hard was it?'), findsNothing);
     expect(state.trainingLog, isEmpty);
   });
 
@@ -159,10 +247,15 @@ void main() {
               dataRepository: InMemoryDataRepository(),
               clock: () => wednesday)));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Add weigh-in'), 150);
-      final label = tester.widget<Text>(find.text('Add weigh-in'));
+      final action = find.byKey(const ValueKey('home-today-action'));
+      expect(action, findsOneWidget);
+      // The pinned action stays on screen and its label is never cut.
+      expect(tester.getBottomLeft(action).dy, lessThanOrEqualTo(568));
+      final label = tester.widget<Text>(
+          find.descendant(of: action, matching: find.byType(Text)));
       expect(label.maxLines, isNull);
       expect(label.overflow, isNot(TextOverflow.ellipsis));
+      await tester.scrollUntilVisible(find.text('THIS WEEK'), 150);
       expect(tester.takeException(), isNull);
     });
   }
@@ -185,6 +278,7 @@ void main() {
     ));
     await tester.pump();
 
+    expect(find.byIcon(AppIcons.warning), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Verify your email'), 300);
     await tester.ensureVisible(find.text('Verify your email'));
     await tester.pump();
@@ -265,6 +359,17 @@ void main() {
       await tester.scrollUntilVisible(find.text('THIS WEEK'), 300);
       await tester.tap(find.text('0 of 3 done'));
       await tester.pump();
+      expect(navigatedTo, 1);
+    });
+
+    testWidgets('on a rest day the pinned action opens camp', (tester) async {
+      var navigatedTo = -1;
+      await pumpHome(tester, DateTime(2026, 10, 20, 9),
+          onNavigate: (i) => navigatedTo = i);
+      expect(find.text('Rest day'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('home-today-action')));
+      await tester.pump();
+      expect(find.text('Open camp'), findsOneWidget);
       expect(navigatedTo, 1);
     });
 

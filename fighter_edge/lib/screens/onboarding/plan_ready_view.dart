@@ -11,6 +11,7 @@ import '../../theme/app_typography.dart';
 import '../../widgets/premium_effects.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/stat_card.dart';
+import '../auth/auth_widgets.dart';
 import '../paywall_screen.dart';
 import 'onboarding_widgets.dart';
 import 'plan_week_preview.dart';
@@ -70,14 +71,49 @@ class PlanReadyView extends StatelessWidget {
     ];
     return Scaffold(
       backgroundColor: AppColors.background,
+      // The way in is docked at the bottom; the week and the macros scroll
+      // above it.
+      bottomNavigationBar: AuthActionBar(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PrimaryButton(
+              TrialGate.ctaLabel(l, trialDays),
+              expand: true,
+              onPressed: isBusy
+                  ? null
+                  : () {
+                      Telemetry.fromContext(context).track(
+                        TelemetryEvent.premiumCtaTapped,
+                        parameters: {
+                          'surface': 'plan_ready',
+                          'access': 'free',
+                        },
+                      );
+                      onStartTrial();
+                    },
+            ),
+            if (onContinueReadOnly case final continueReadOnly?) ...[
+              const SizedBox(height: Insets.sm),
+              GhostButton(
+                l.planReadyReadOnly,
+                expand: true,
+                onPressed: isBusy ? null : continueReadOnly,
+              ),
+            ],
+          ],
+        ),
+      ),
       body: AppBackground(
         child: SafeArea(
+          bottom: false,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
               Insets.lg,
               Insets.xxl,
               Insets.lg,
-              Insets.xxxl,
+              Insets.xl,
             ),
             children: [
               Text(
@@ -134,32 +170,6 @@ class PlanReadyView extends StatelessWidget {
                   style: AppType.callout(color: AppColors.textSecondary),
                 ),
               const SizedBox(height: Insets.xl),
-              PrimaryButton(
-                TrialGate.ctaLabel(l, trialDays),
-                expand: true,
-                onPressed: isBusy
-                    ? null
-                    : () {
-                        Telemetry.fromContext(context).track(
-                          TelemetryEvent.premiumCtaTapped,
-                          parameters: {
-                            'surface': 'plan_ready',
-                            'access': 'free',
-                          },
-                        );
-                        onStartTrial();
-                      },
-              ),
-              const SizedBox(height: Insets.sm),
-              if (onContinueReadOnly case final continueReadOnly?) ...[
-                const SizedBox(height: Insets.sm),
-                GhostButton(
-                  l.planReadyReadOnly,
-                  expand: true,
-                  onPressed: isBusy ? null : continueReadOnly,
-                ),
-              ],
-              const SizedBox(height: Insets.md),
               Text(
                 l.planReadyDisclaimer,
                 style: AppType.micro(color: AppColors.textMuted),

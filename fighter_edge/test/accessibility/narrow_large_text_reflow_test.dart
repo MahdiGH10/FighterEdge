@@ -116,6 +116,9 @@ void main() {
         repo: repo,
       ));
       await tester.pumpAndSettle();
+      // The chips live in the setup sheet.
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
 
       final paragraph =
           tester.renderObject<RenderParagraph>(find.text('Wrestling'));
@@ -135,6 +138,8 @@ void main() {
         ),
         repo: repo,
       ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change'));
       await tester.pumpAndSettle();
 
       final tops = [
@@ -371,10 +376,6 @@ void main() {
               targetWeight: target,
               nutritionGoal: NutritionGoal.maintain,
               error: null,
-              safetyFlags: const NutritionSafetyFlags(),
-              screeningStatus: NutritionScreeningStatus.unanswered,
-              onSafetyFlags: (_) {},
-              onScreeningReviewed: (_) {},
             ),
           ),
         ),
@@ -403,6 +404,36 @@ void main() {
       final height = tester.getRect(find.byType(AppTextField).at(1));
       expect(height.top, closeTo(age.top, 1));
       expect(height.left, greaterThan(age.right));
+    });
+  });
+
+  group('onboarding health check', () {
+    testWidgets('six flags and the review box reflow at 200% on 320',
+        (tester) async {
+      _phone(tester, width: 320, text: 2);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.dark(),
+        localizationsDelegates: L.localizationsDelegates,
+        supportedLocales: L.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: HealthCheckInputs(
+              error: 'Review every health question before creating a target.',
+              safetyFlags: const NutritionSafetyFlags(),
+              screeningStatus: NutritionScreeningStatus.unanswered,
+              onSafetyFlags: (_) {},
+              onScreeningReviewed: (_) {},
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CheckboxListTile), findsNWidgets(7));
+      expect(find.text('Quick health check'), findsNothing,
+          reason: 'the step carries the title, not the fields');
+      expectNoFlutterException(tester);
     });
   });
 }

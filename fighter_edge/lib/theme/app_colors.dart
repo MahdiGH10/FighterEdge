@@ -106,10 +106,12 @@ class AppColors {
   static const Color maskOpaque = Color(0xFFFFFFFF);
   static const Color transparent = Color(0x00000000);
 
-  /// Google's approved light sign-in button palette.
-  static const Color googleSurface = Color(0xFFFFFFFF);
-  static const Color googleText = Color(0xFF1F1F1F);
-  static const Color googleBorder = Color(0xFF747775);
+  /// Google's approved dark-theme sign-in button palette: dark fill, grey
+  /// outline, light text. The app is dark, so the light button would be the
+  /// brightest thing on the screen and fight the one crimson action.
+  static const Color googleDarkSurface = Color(0xFF131314);
+  static const Color googleDarkBorder = Color(0xFF8E918F);
+  static const Color googleDarkText = Color(0xFFE3E3E3);
 
   static const Color textPrimary = Color(0xFFF7F5FA);
   static const Color textSecondary = Color(0xFFBDB8C7);

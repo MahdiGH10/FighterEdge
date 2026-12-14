@@ -56,9 +56,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Land on login, go to signup.
-      expect(find.text('Welcome back'), findsOneWidget);
-      await _tapVisible(tester, find.text('Create account'));
+      // 1. Land on the start screen, go to signup.
+      expect(find.text('Get started'), findsOneWidget);
+      await _tapVisible(tester, find.text('Get started'));
 
       // 2. Create an account.
       await _enterTextVisible(tester, find.byType(TextField).at(0), 'Ayoub');
@@ -108,6 +108,9 @@ void main() {
       await _enterTextVisible(tester, find.byType(TextField).at(1), '178');
       await _enterTextVisible(tester, find.byType(TextField).at(2), '77.2');
       await _tapVisible(tester, find.text('Continue'));
+      // The health check is its own step after the body details.
+      expect(find.text('Quick health check'), findsOneWidget);
+      await _tapVisible(tester, find.text('Continue'));
       expect(
         find.text('Review every health question before creating a target.'),
         findsOneWidget,
@@ -142,6 +145,10 @@ void main() {
       // is built. Wait for it.
       await _pumpUntilFound(tester, find.text('Ayoub'));
       expect(find.text('Ayoub'), findsOneWidget);
+      // The paywall closed at once (no paid-status page); Home opens with the
+      // one-time Day 1 welcome, which has to be closed before the tabs.
+      expect(find.text('Day 1 of your camp'), findsOneWidget);
+      await _tapVisible(tester, find.text("Let's go"));
 
       // 7. Profile -> the paid upgrade entry point. Computed from the nav
       // bar's own rect, so it needs no scrolling regardless of screen size.
@@ -162,7 +169,7 @@ void main() {
       await _ensureVisible(tester, find.text("You're on Pro"));
       expect(find.text("You're on Pro"), findsOneWidget);
 
-      // 9. Sign out from Profile -> back to login.
+      // 9. Sign out from Profile -> back to the start screen.
       await _tapVisible(
         tester,
         find.byIcon(AppIcons.caretLeft),
@@ -175,7 +182,7 @@ void main() {
       await tester.pumpAndSettle();
       await _tapVisible(tester, find.widgetWithText(GhostButton, 'Sign out'));
 
-      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
     },
   );
 }

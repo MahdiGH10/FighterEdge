@@ -221,7 +221,7 @@ class _Clock extends StatelessWidget {
           child: LinearProgressIndicator(
             value: fresh ? 0 : drill.progress,
             minHeight: Insets.xs,
-            color: AppColors.primary,
+            color: AppAccessibility.textSecondary(context),
             backgroundColor: AppColors.track,
           ),
         ),
@@ -246,9 +246,8 @@ class _Stage extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final secondary = AppAccessibility.textSecondary(context);
     final Widget child = switch (drill.phase) {
-      ReactionDrillPhase.ready => Column(
+      ReactionDrillPhase.ready => _CenteredScroll(
           key: const ValueKey('ready'),
-          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               l.reactionHeadline.toUpperCase(),
@@ -303,9 +302,8 @@ class _Stage extends StatelessWidget {
             Text(l.reactionRest, style: AppType.display()),
           ],
         ),
-      ReactionDrillPhase.paused => Column(
+      ReactionDrillPhase.paused => _CenteredScroll(
           key: const ValueKey('paused'),
-          mainAxisSize: MainAxisSize.min,
           children: [
             Text(l.reactionPaused, style: AppType.display()),
             const SizedBox(height: Insets.xs),
@@ -323,6 +321,27 @@ class _Stage extends StatelessWidget {
     return AnimatedSwitcher(
       duration: reduceMotion ? Duration.zero : MotionTokens.fast,
       child: child,
+    );
+  }
+}
+
+/// Centred when it fits; scrolls instead of overflowing at the largest text
+/// sizes now that the controls below it are taller.
+class _CenteredScroll extends StatelessWidget {
+  final List<Widget> children;
+  const _CenteredScroll({super.key, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: children),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -463,7 +482,7 @@ class _Finished extends StatelessWidget {
                     l.reactionNextLevel(reactionLevelLabel(l, next)),
                     textAlign: TextAlign.center,
                     style: AppType.callout(
-                        color: AppAccessibility.accentText(context)),
+                        color: AppAccessibility.textSecondary(context)),
                   ),
                 ],
               ],
@@ -475,6 +494,9 @@ class _Finished extends StatelessWidget {
   }
 }
 
+/// The live controls. One large primary-weight control leads (Pause while
+/// running, Resume while paused, Start when ready, Go again when finished);
+/// the way out (Stop, Done) is a smaller quiet text control under it.
 class _Actions extends StatelessWidget {
   final ReactionDrillController drill;
   const _Actions({required this.drill});
@@ -486,50 +508,51 @@ class _Actions extends StatelessWidget {
       ReactionDrillPhase.countdown ||
       ReactionDrillPhase.live ||
       ReactionDrillPhase.rest =>
-        _Pair(
-          first: GhostButton(
+        _ControlStack(
+          primary: PrimaryButton(
             l.reactionPause,
+            key: const ValueKey('reaction-pause'),
             icon: AppIconsFill.pause,
             expand: true,
             onPressed: drill.pause,
           ),
-          second: GhostButton(
-            l.reactionStop,
+          quiet: _QuietControl(
+            label: l.reactionStop,
             icon: AppIconsFill.stop,
-            expand: true,
             onPressed: drill.stop,
           ),
         ),
-      ReactionDrillPhase.paused => _Pair(
-          first: PrimaryButton(
+      ReactionDrillPhase.paused => _ControlStack(
+          primary: PrimaryButton(
             l.reactionResume,
+            key: const ValueKey('reaction-resume'),
             icon: AppIconsFill.play,
             expand: true,
             onPressed: drill.resume,
           ),
-          second: GhostButton(
-            l.reactionStop,
+          quiet: _QuietControl(
+            label: l.reactionStop,
             icon: AppIconsFill.stop,
-            expand: true,
             onPressed: drill.stop,
           ),
         ),
-      ReactionDrillPhase.ready => PrimaryButton(
-          l.reactionStart,
-          icon: AppIconsFill.play,
-          expand: true,
-          onPressed: drill.start,
+      ReactionDrillPhase.ready => _ControlStack(
+          primary: PrimaryButton(
+            l.reactionStart,
+            icon: AppIconsFill.play,
+            expand: true,
+            onPressed: drill.start,
+          ),
         ),
-      ReactionDrillPhase.finished => _Pair(
-          first: PrimaryButton(
+      ReactionDrillPhase.finished => _ControlStack(
+          primary: PrimaryButton(
             l.reactionAgain,
             icon: AppIcons.arrowClockwise,
             expand: true,
             onPressed: drill.start,
           ),
-          second: GhostButton(
-            l.reactionDone,
-            expand: true,
+          quiet: _QuietControl(
+            label: l.reactionDone,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ),
@@ -537,27 +560,55 @@ class _Actions extends StatelessWidget {
   }
 }
 
-/// Two buttons side by side, stacked once large text would truncate them.
-class _Pair extends StatelessWidget {
-  final Widget first;
-  final Widget second;
-  const _Pair({required this.first, required this.second});
+/// A large primary control with a smaller quiet one beneath it. The primary
+/// is taller than a normal button: it is pressed from a stance, at arm's
+/// length, without looking.
+class _ControlStack extends StatelessWidget {
+  final Widget primary;
+  final Widget? quiet;
+  const _ControlStack({required this.primary, this.quiet});
+
+  /// Taller than the 48 pt minimum target.
+  static const _primaryHeight = AppAccessibility.minTouchTarget + Insets.lg;
 
   @override
   Widget build(BuildContext context) {
-    if (AppAccessibility.isLargeText(context)) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [first, const SizedBox(height: Insets.sm), second],
-      );
-    }
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: first),
-        const SizedBox(width: Insets.md),
-        Expanded(child: second),
+        SizedBox(height: _primaryHeight, child: primary),
+        if (quiet != null) ...[
+          const SizedBox(height: Insets.xs),
+          quiet!,
+        ],
       ],
     );
+  }
+}
+
+/// A text-only control: full 48 pt target, no fill, no border.
+class _QuietControl extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback onPressed;
+  const _QuietControl(
+      {required this.label, this.icon, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextButton.styleFrom(
+      minimumSize: const Size.fromHeight(AppAccessibility.minTouchTarget),
+      foregroundColor: AppAccessibility.textSecondary(context),
+    );
+    final text = Text(label, style: AppType.callout(weight: FontWeight.w600));
+    return icon == null
+        ? TextButton(onPressed: onPressed, style: style, child: text)
+        : TextButton.icon(
+            onPressed: onPressed,
+            style: style,
+            icon: Icon(icon, size: IconSizes.inline),
+            label: text,
+          );
   }
 }

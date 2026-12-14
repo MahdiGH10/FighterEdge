@@ -71,13 +71,28 @@ class WeeklyTargetCard extends StatelessWidget {
           Text(next, style: AppType.callout(color: secondary)),
           if (planned > 0) ...[
             const SizedBox(height: Insets.md),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(Insets.xs),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: Insets.sm,
-                backgroundColor: AppColors.track,
-                color: AppColors.primary,
+            // The fill is the crimson-to-ember progress ramp; the card itself
+            // stays neutral so Today's action is the one crimson control.
+            ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(Radii.chip),
+                child: SizedBox(
+                  height: Insets.sm,
+                  child: ColoredBox(
+                    color: AppColors.track,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FractionallySizedBox(
+                        widthFactor: progress,
+                        heightFactor: 1,
+                        child: const DecoratedBox(
+                          decoration:
+                              BoxDecoration(gradient: AppColors.progressRamp),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ],

@@ -26,6 +26,7 @@ void main() {
     test('lets a signed-out user reach the auth and legal screens', () {
       for (final route in [
         AppRoutes.root,
+        AppRoutes.login,
         AppRoutes.signup,
         AppRoutes.forgotPassword,
         AppRoutes.magicLink,
@@ -39,6 +40,8 @@ void main() {
 
     test('moves a user who just signed in off the signed-out screens', () {
       expect(authRedirect(AuthStatus.authenticated, AppRoutes.signup),
+          AppRoutes.root);
+      expect(authRedirect(AuthStatus.authenticated, AppRoutes.login),
           AppRoutes.root);
       expect(authRedirect(AuthStatus.authenticated, AppRoutes.magicLink),
           AppRoutes.root);
