@@ -2254,9 +2254,6 @@ class LDe extends L {
   String get paywallOnProRefresh => 'Status aktualisieren';
 
   @override
-  String get paywallLoading => 'Store-Preise werden geladen…';
-
-  @override
   String get paywallSync =>
       'Dein Store-Kauf ist erkannt. Pro wird freigeschaltet, sobald der sichere Kontoabgleich fertig ist.';
 
@@ -3307,4 +3304,39 @@ class LDe extends L {
   @override
   String get nutritionLoggedByName =>
       'Trag ein, was du isst. Die Zahlen bleiben ausgeblendet.';
+
+  @override
+  String get dayOneTitle => 'Tag 1 deines Camps';
+
+  @override
+  String get dayOneIntro => 'Hier beginnt dein Camp.';
+
+  @override
+  String get dayOneToday => 'Heute';
+
+  @override
+  String get dayOneNextUp => 'Als Nächstes';
+
+  @override
+  String dayOneSessionLine(String day, String title) {
+    return '$day · $title';
+  }
+
+  @override
+  String get dayOneUnlocked => 'Jetzt freigeschaltet';
+
+  @override
+  String get dayOneUnlockSession =>
+      'Session-Modus, mit einem Hinweis in jeder Pause';
+
+  @override
+  String get dayOneUnlockDrills =>
+      'Alle Drills der Bibliothek, mit Anleitung zum Üben';
+
+  @override
+  String get dayOneUnlockReview =>
+      'Jeden Sonntag ein Wochenrückblick. Du entscheidest, was sich ändert.';
+
+  @override
+  String get dayOneStart => 'Los geht\'s';
 }

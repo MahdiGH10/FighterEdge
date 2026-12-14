@@ -133,6 +133,14 @@ void main() {
     expect(store.purchaseCount, 1);
     expect(find.text('Ayoub'), findsOneWidget);
     expect(repo.currentUser!.isPro, isFalse);
+    // The paywall closed at once (no paid-status page) and Home opens with
+    // the one-time Day 1 welcome. It is only a welcome: nothing is unlocked
+    // by it, and the profile above is still free.
+    expect(find.text('Your free trial is running'), findsNothing);
+    expect(find.text('Day 1 of your camp'), findsOneWidget);
+    await tester.tap(find.text("Let's go"));
+    await tester.pumpAndSettle();
+    expect(find.text('Day 1 of your camp'), findsNothing);
     expect(find.text('Trial · 5 days left'), findsNothing);
 
     // The webhook writes the trial: the chip appears, the reminder is set.

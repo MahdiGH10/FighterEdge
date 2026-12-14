@@ -992,19 +992,15 @@ void main() {
     await snap();
   });
 
-  _shot('s13_paywall_trial_running', 'Paywall, trial running',
+  // The new ending of the trial start: the paywall closed at once, setup
+  // finished, and Home opens with the one-time Day 1 welcome.
+  _shot('s13_day_one', 'Home, Day 1 welcome after the trial starts',
       (tester, snap) async {
-    final repo = await makeRepo(signedIn: true, onboarded: true);
-    await repo.debugSetPlan(
-      Plan.pro,
-      expiresAt: DateTime.now().add(const Duration(days: 6, hours: 2)),
-      period: ProPeriod.trial,
-    );
-    await _mount(
-      tester,
-      _app(const PaywallScreen(trigger: PaywallTrigger.planReady),
-          repo: repo, billingGateway: _store()),
-    );
+    final w =
+        await _World.build(scenario: _Scenario.firstWeek, foodToday: false);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('fe_first_run.${w.uid}.dayOnePending', true);
+    await _openShell(tester, world: w);
     await snap();
   });
 

@@ -2232,9 +2232,6 @@ class LEn extends L {
   String get paywallOnProRefresh => 'Refresh status';
 
   @override
-  String get paywallLoading => 'Loading store plans…';
-
-  @override
   String get paywallSync =>
       'Your store purchase is recognized. Pro unlocks after the secure account sync completes.';
 
@@ -3274,4 +3271,38 @@ class LEn extends L {
   @override
   String get nutritionLoggedByName =>
       'Log what you eat. The numbers stay hidden.';
+
+  @override
+  String get dayOneTitle => 'Day 1 of your camp';
+
+  @override
+  String get dayOneIntro => 'Here is where your camp begins.';
+
+  @override
+  String get dayOneToday => 'Today';
+
+  @override
+  String get dayOneNextUp => 'Up next';
+
+  @override
+  String dayOneSessionLine(String day, String title) {
+    return '$day · $title';
+  }
+
+  @override
+  String get dayOneUnlocked => 'Now unlocked';
+
+  @override
+  String get dayOneUnlockSession => 'Session mode, with a cue on every rest';
+
+  @override
+  String get dayOneUnlockDrills =>
+      'Every drill in the library, with how to train it';
+
+  @override
+  String get dayOneUnlockReview =>
+      'A weekly review each Sunday. You decide what changes.';
+
+  @override
+  String get dayOneStart => 'Let\'s go';
 }

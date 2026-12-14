@@ -604,13 +604,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       await _draftWrites;
       if (!mounted) return;
       final started = await TrialGate.open(context);
-      if (started && mounted) await _finishOnboarding();
+      if (started && mounted) await _finishOnboarding(trialStarted: true);
     } finally {
       if (mounted) setState(() => _trialOpening = false);
     }
   }
 
-  Future<void> _finishOnboarding() async {
+  /// [trialStarted]: the athlete got here through the store trial, so Home
+  /// opens with the one-time "Day 1" welcome.
+  Future<void> _finishOnboarding({bool trialStarted = false}) async {
     if (_finishing) return;
     final plan = _completedPlan;
     if (plan == null) return;
@@ -626,7 +628,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     try {
       // Before completing: completing swaps this screen for the app, and the
       // first-week layer must already be on when the dashboard first builds.
-      await firstRun.begin();
+      await firstRun.begin(dayOne: trialStarted);
       await auth.completeOnboarding(
         goal: plan.campGoal,
         experienceLevel: plan.level,

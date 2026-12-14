@@ -16,6 +16,7 @@ import '../widgets/bottom_nav.dart';
 import '../widgets/coach_marks.dart';
 import '../widgets/fade_through.dart';
 import 'dashboard_screen.dart';
+import 'first_run/day_one_sheet.dart';
 import 'first_run/first_win_sheet.dart';
 import 'notifications/notification_host.dart';
 import 'nutrition_screen.dart';
@@ -73,22 +74,54 @@ class _HomeShellState extends State<HomeShell> {
     _notifications = context.read<NotificationController>()
       ..addListener(_openTappedNotification);
     _fuel = context.read<EdgeFuelController>()..addListener(_checkFirstWin);
-    _firstRun = context.read<FirstRunController>()..addListener(_checkFirstWin);
+    _firstRun = context.read<FirstRunController>()
+      ..addListener(_checkFirstWin)
+      ..addListener(_checkStartupSheets);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _openTappedNotification();
-      _askForConsentOnce();
+      _showStartupSheets();
       // The shell is the first screen that draws glass, so this is where the
       // device finds out whether it can afford the blur. Runs once per install.
       if (mounted) context.read<GlassPolicyController>().startProbe();
     });
   }
 
-  /// First time in the app: ask about analytics and crash reports before
-  /// anything is collected (audit M-2).
-  void _askForConsentOnce() {
-    if (!mounted) return;
-    final consent = context.read<ConsentController>();
-    if (consent.needsDecision) showConsentSheet(context, consent);
+  /// True while a startup sheet is open, so two never stack.
+  bool _startupSheetOpen = false;
+  bool _startupSheetsDone = false;
+
+  void _checkStartupSheets() {
+    // After the frame: the notice can arrive while providers are updating.
+    if (_firstRun.loaded && !_startupSheetsDone) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showStartupSheets());
+    }
+  }
+
+  /// The sheets Home may open on arrival, one at a time and in this order:
+  /// the "Day 1" welcome after a started trial (the moment the athlete just
+  /// chose), then the analytics and crash-report question, which is asked
+  /// before anything is collected (audit M-2). It waits until the account's
+  /// first-run flags are read, so the order holds on a cold start too. Later
+  /// moments follow on their own: the first-win sheet and the reminder primer
+  /// after the first logged meal, and the tour only when the athlete starts
+  /// it from the checklist.
+  Future<void> _showStartupSheets() async {
+    if (!mounted || _startupSheetOpen || _startupSheetsDone) return;
+    if (!_firstRun.loaded) return;
+    _startupSheetOpen = true;
+    try {
+      if (_firstRun.dayOnePending) {
+        // Cleared first: whatever happens to the sheet, it is not offered again.
+        _firstRun.markDayOneShown();
+        await showDayOneSheet(context);
+        if (!mounted) return;
+      }
+      final consent = context.read<ConsentController>();
+      if (consent.needsDecision) await showConsentSheet(context, consent);
+      _startupSheetsDone = true;
+    } finally {
+      _startupSheetOpen = false;
+    }
   }
 
   @override
@@ -96,6 +129,7 @@ class _HomeShellState extends State<HomeShell> {
     _notifications.removeListener(_openTappedNotification);
     _fuel.removeListener(_checkFirstWin);
     _firstRun.removeListener(_checkFirstWin);
+    _firstRun.removeListener(_checkStartupSheets);
     super.dispose();
   }
 

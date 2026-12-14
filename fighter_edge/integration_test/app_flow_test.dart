@@ -145,6 +145,10 @@ void main() {
       // is built. Wait for it.
       await _pumpUntilFound(tester, find.text('Ayoub'));
       expect(find.text('Ayoub'), findsOneWidget);
+      // The paywall closed at once (no paid-status page); Home opens with the
+      // one-time Day 1 welcome, which has to be closed before the tabs.
+      expect(find.text('Day 1 of your camp'), findsOneWidget);
+      await _tapVisible(tester, find.text("Let's go"));
 
       // 7. Profile -> the paid upgrade entry point. Computed from the nav
       // bar's own rect, so it needs no scrolling regardless of screen size.

@@ -796,7 +796,6 @@
   "paywallManage": "Abo verwalten oder kündigen",
   "paywallOnPro": "Du hast Pro",
   "paywallOnProRefresh": "Status aktualisieren",
-  "paywallLoading": "Store-Preise werden geladen…",
   "paywallSync": "Dein Store-Kauf ist erkannt. Pro wird freigeschaltet, sobald der sichere Kontoabgleich fertig ist.",
   "paywallPurchaseActive": "Pro ist in deinem Konto aktiv.",
   "paywallPurchasePending": "Kauf erhalten. Wir bestätigen deinen Pro-Zugang sicher.",
@@ -1100,5 +1099,16 @@
   "settingsNutritionDisplayHidden": "Zahlen ausgeblendet",
   "nutritionAddedSnackNoNumbers": "{name} hinzugefügt",
   "@nutritionAddedSnackNoNumbers": {"placeholders": {"name": {"type": "String"}}},
-  "nutritionLoggedByName": "Trag ein, was du isst. Die Zahlen bleiben ausgeblendet."
+  "nutritionLoggedByName": "Trag ein, was du isst. Die Zahlen bleiben ausgeblendet.",
+  "dayOneTitle": "Tag 1 deines Camps",
+  "dayOneIntro": "Hier beginnt dein Camp.",
+  "dayOneToday": "Heute",
+  "dayOneNextUp": "Als Nächstes",
+  "dayOneSessionLine": "{day} · {title}",
+  "@dayOneSessionLine": {"placeholders": {"day": {"type": "String"}, "title": {"type": "String"}}},
+  "dayOneUnlocked": "Jetzt freigeschaltet",
+  "dayOneUnlockSession": "Session-Modus, mit einem Hinweis in jeder Pause",
+  "dayOneUnlockDrills": "Alle Drills der Bibliothek, mit Anleitung zum Üben",
+  "dayOneUnlockReview": "Jeden Sonntag ein Wochenrückblick. Du entscheidest, was sich ändert.",
+  "dayOneStart": "Los geht's"
 }

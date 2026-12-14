@@ -3955,12 +3955,6 @@ abstract class L {
   /// **'Refresh status'**
   String get paywallOnProRefresh;
 
-  /// No description provided for @paywallLoading.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading store plans…'**
-  String get paywallLoading;
-
   /// No description provided for @paywallSync.
   ///
   /// In en, this message translates to:
@@ -5616,6 +5610,66 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Log what you eat. The numbers stay hidden.'**
   String get nutritionLoggedByName;
+
+  /// No description provided for @dayOneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 1 of your camp'**
+  String get dayOneTitle;
+
+  /// No description provided for @dayOneIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is where your camp begins.'**
+  String get dayOneIntro;
+
+  /// No description provided for @dayOneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayOneToday;
+
+  /// No description provided for @dayOneNextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get dayOneNextUp;
+
+  /// No description provided for @dayOneSessionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} · {title}'**
+  String dayOneSessionLine(String day, String title);
+
+  /// No description provided for @dayOneUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Now unlocked'**
+  String get dayOneUnlocked;
+
+  /// No description provided for @dayOneUnlockSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session mode, with a cue on every rest'**
+  String get dayOneUnlockSession;
+
+  /// No description provided for @dayOneUnlockDrills.
+  ///
+  /// In en, this message translates to:
+  /// **'Every drill in the library, with how to train it'**
+  String get dayOneUnlockDrills;
+
+  /// No description provided for @dayOneUnlockReview.
+  ///
+  /// In en, this message translates to:
+  /// **'A weekly review each Sunday. You decide what changes.'**
+  String get dayOneUnlockReview;
+
+  /// No description provided for @dayOneStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go'**
+  String get dayOneStart;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

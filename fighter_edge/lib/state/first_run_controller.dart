@@ -16,6 +16,11 @@ class FirstRunController extends ChangeNotifier {
   bool _firstMealLogged = false;
   bool _remindersAsked = false;
   bool _checklistDismissed = false;
+  bool _dayOnePending = false;
+
+  /// Setup finished in this session: what [begin] set is newer than anything
+  /// a slow load reads from storage.
+  bool _began = false;
 
   /// Guards against a slow load for a previous user landing after a switch.
   int _generation = 0;
@@ -27,9 +32,18 @@ class FirstRunController extends ChangeNotifier {
   /// account that finished setup before this existed, so an app update never
   /// greets a veteran with a beginner's checklist.
   bool get isActive => _loaded && _active && !_checklistDismissed;
+
+  /// True once this account's saved flags have been read.
+  bool get loaded => _loaded;
   bool get tourDone => _tourDone;
   bool get firstMealLogged => _firstMealLogged;
   bool get remindersAsked => _remindersAsked;
+
+  /// True from the moment setup finished through a started store trial until
+  /// Home has shown the "Day 1" welcome once. It is cleared the moment the
+  /// sheet opens, so it never shows twice for an account. Only a hint for the
+  /// UI: it grants nothing.
+  bool get dayOnePending => _loaded && _dayOnePending;
 
   void setUser(String? userId) {
     if (_userId == userId) return;
@@ -40,6 +54,8 @@ class FirstRunController extends ChangeNotifier {
     _firstMealLogged = false;
     _remindersAsked = false;
     _checklistDismissed = false;
+    _dayOnePending = false;
+    _began = false;
     final generation = ++_generation;
     notifyListeners();
     if (userId != null) _load(userId, generation);
@@ -49,11 +65,15 @@ class FirstRunController extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (generation != _generation) return;
-      _active = prefs.getBool(_key(userId, 'active')) ?? false;
-      _tourDone = prefs.getBool(_key(userId, 'tourDone')) ?? false;
-      _firstMealLogged = prefs.getBool(_key(userId, 'firstMeal')) ?? false;
-      _remindersAsked = prefs.getBool(_key(userId, 'remindersAsked')) ?? false;
-      _checklistDismissed = prefs.getBool(_key(userId, 'dismissed')) ?? false;
+      if (!_began) {
+        _active = prefs.getBool(_key(userId, 'active')) ?? false;
+        _tourDone = prefs.getBool(_key(userId, 'tourDone')) ?? false;
+        _firstMealLogged = prefs.getBool(_key(userId, 'firstMeal')) ?? false;
+        _remindersAsked =
+            prefs.getBool(_key(userId, 'remindersAsked')) ?? false;
+        _checklistDismissed = prefs.getBool(_key(userId, 'dismissed')) ?? false;
+        _dayOnePending = prefs.getBool(_key(userId, 'dayOnePending')) ?? false;
+      }
     } catch (_) {
       // Storage unavailable: behave as a finished user rather than risk
       // showing the first-run layer on every launch.
@@ -75,11 +95,25 @@ class FirstRunController extends ChangeNotifier {
   }
 
   /// Turns the first-week experience on. Called once, as setup completes.
-  Future<void> begin() async {
+  /// [dayOne] is true when setup finished through a started store trial, so
+  /// Home shows the one-time "Day 1" welcome.
+  Future<void> begin({bool dayOne = false}) async {
+    _began = true;
     _loaded = true;
     _active = true;
+    if (dayOne) _dayOnePending = true;
     notifyListeners();
+    // The Day 1 flag first: a slow load that sees `active` must see it too.
+    if (dayOne) await _set('dayOnePending', true);
     await _set('active', true);
+  }
+
+  /// The "Day 1" welcome is on screen: it will not be offered again.
+  void markDayOneShown() {
+    if (!_dayOnePending) return;
+    _dayOnePending = false;
+    notifyListeners();
+    _set('dayOnePending', false);
   }
 
   Future<void> markTourDone() async {
