@@ -44,3 +44,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 l10n_missing.json
+
+# Screenshot tool output (tool/screenshots/screens_capture_test.dart)
+/tool/screenshots/out/
