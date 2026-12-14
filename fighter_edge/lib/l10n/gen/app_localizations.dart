@@ -5766,6 +5766,216 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Reset the timer'**
   String get timerResetSemantics;
+
+  /// No description provided for @drillsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get drillsFilterAll;
+
+  /// No description provided for @drillsFilterSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get drillsFilterSaved;
+
+  /// No description provided for @drillsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search drills'**
+  String get drillsSearch;
+
+  /// No description provided for @drillsBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse by path'**
+  String get drillsBrowse;
+
+  /// No description provided for @drillsFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get drillsFilters;
+
+  /// No description provided for @drillsExplorePaths.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore technique paths'**
+  String get drillsExplorePaths;
+
+  /// No description provided for @drillsNoSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved drills yet'**
+  String get drillsNoSavedTitle;
+
+  /// No description provided for @drillsNoSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the bookmark on any drill to keep it here for your next session.'**
+  String get drillsNoSavedBody;
+
+  /// No description provided for @drillsNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No drills match'**
+  String get drillsNoMatchTitle;
+
+  /// No description provided for @drillsNoMatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different word or clear the filter.'**
+  String get drillsNoMatchBody;
+
+  /// No description provided for @drillsPathCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 technique path} other{{count} technique paths}}'**
+  String drillsPathCount(int count);
+
+  /// No description provided for @drillsTechniqueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 technique} other{{count} techniques}}'**
+  String drillsTechniqueCount(int count);
+
+  /// No description provided for @drillsCurriculumMapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Curriculum mapped'**
+  String get drillsCurriculumMapped;
+
+  /// No description provided for @drillsWrittenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 written drill} other{{count} written drills}}'**
+  String drillsWrittenCount(int count);
+
+  /// No description provided for @drillsWrittenInPath.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 written drill in this path.} other{{count} written drills in this path.}}'**
+  String drillsWrittenInPath(int count);
+
+  /// No description provided for @drillsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get drillsClear;
+
+  /// No description provided for @drillsClearSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selected technique path'**
+  String get drillsClearSemantics;
+
+  /// No description provided for @drillsCurriculumNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Coach-mapped curriculum. Written drills are coming.'**
+  String get drillsCurriculumNote;
+
+  /// No description provided for @drillsMappedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{path} is mapped'**
+  String drillsMappedTitle(String path);
+
+  /// No description provided for @drillsMappedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The coach\'s curriculum is here. Written drills are being added to this path.'**
+  String get drillsMappedBody;
+
+  /// No description provided for @drillsPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get drillsPartner;
+
+  /// No description provided for @drillsSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Solo'**
+  String get drillsSolo;
+
+  /// No description provided for @drillsPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get drillsPro;
+
+  /// No description provided for @drillsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save drill'**
+  String get drillsSave;
+
+  /// No description provided for @drillsKeyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Key points'**
+  String get drillsKeyPoints;
+
+  /// No description provided for @drillsMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Common mistakes'**
+  String get drillsMistakes;
+
+  /// No description provided for @drillsHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'How to drill it'**
+  String get drillsHowTo;
+
+  /// No description provided for @drillsWhereAreYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you with it?'**
+  String get drillsWhereAreYou;
+
+  /// No description provided for @drillsLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro unlocks all {count} drills: key points, common mistakes and a round-by-round way to drill each one.'**
+  String drillsLockedBody(int count);
+
+  /// No description provided for @drillsUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the full library'**
+  String get drillsUnlock;
+
+  /// No description provided for @reactionChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get reactionChange;
+
+  /// No description provided for @reactionChangeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the drill setup'**
+  String get reactionChangeSemantics;
+
+  /// No description provided for @reactionSetupSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get reactionSetupSport;
+
+  /// No description provided for @reactionSetupLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get reactionSetupLevel;
+
+  /// No description provided for @reactionSetupPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace'**
+  String get reactionSetupPace;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

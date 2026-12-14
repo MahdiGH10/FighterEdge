@@ -19,6 +19,7 @@ import '../training/drills/drill_progress_store.dart';
 import '../training/drills/learning_path.dart';
 import '../training/taxonomy/technique_taxonomy.dart';
 import '../widgets/app_scaffold.dart';
+import '../widgets/app_text_field.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/filter_chips.dart';
 import '../widgets/primary_button.dart';
@@ -39,13 +40,12 @@ class DrillLibraryScreen extends StatefulWidget {
 }
 
 class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
-  static const _savedFilter = 'Saved';
-
   late final DrillProgressStore _store;
   String? _selectedSystemId;
   String? _selectedCategoryId;
   bool _savedOnly = false;
   bool _choosingPath = false;
+  bool _browsing = false;
   String _query = '';
 
   @override
@@ -62,14 +62,14 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
     super.dispose();
   }
 
-  List<String> get _options => [
-        'All',
+  List<String> _options(L l) => [
+        l.drillsFilterAll,
         ...TechniqueTaxonomy.systems.map((system) => system.title),
-        _savedFilter,
+        l.drillsFilterSaved,
       ];
 
   int get _selectedOptionIndex {
-    if (_savedOnly) return _options.length - 1;
+    if (_savedOnly) return TechniqueTaxonomy.systems.length + 1;
     if (_selectedSystemId == null) return 0;
     final systemIndex =
         TechniqueTaxonomy.systems.indexWhere((s) => s.id == _selectedSystemId);
@@ -108,7 +108,7 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
         _savedOnly = false;
         return;
       }
-      if (index == _options.length - 1) {
+      if (index == TechniqueTaxonomy.systems.length + 1) {
         _selectedSystemId = null;
         _selectedCategoryId = null;
         _savedOnly = true;
@@ -150,8 +150,17 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
         ),
       );
 
+  /// What the collapsed "Browse by path" row says is active, so a hidden
+  /// filter never looks like a missing drill.
+  String? _activeFilterLabel(L l) {
+    if (_savedOnly) return l.drillsFilterSaved;
+    if (_selectedSystem case final system?) return system.title;
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final isPro =
         context.watch<AuthController>().allows(Feature.fullTechniqueLibrary);
     return ListenableBuilder(
@@ -189,28 +198,38 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
               padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
               child: _SearchField(onChanged: (v) => setState(() => _query = v)),
             ),
-            const SizedBox(height: Insets.md),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-              child: FilterChips(
-                  options: _options,
-                  selectedIndex: _selectedOptionIndex,
-                  onSelected: _selectPrimaryFilter),
+            _BrowseToggle(
+              open: _browsing,
+              activeFilter: _activeFilterLabel(l),
+              onToggle: () => setState(() => _browsing = !_browsing),
             ),
-            const SizedBox(height: Insets.md),
-            if (!_savedOnly) ...[
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: Insets.lg),
-                child: _SectionLabel('Explore technique paths'),
+            if (_browsing) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+                child: _SectionLabel(l.drillsFilters),
               ),
-              _TechniquePathRail(
-                selectedSystem: _selectedSystem,
-                selectedCategoryId: _selectedCategoryId,
-                onSelectSystem: _selectSystem,
-                onSelectCategory: _selectCategory,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+                child: FilterChips(
+                    options: _options(l),
+                    selectedIndex: _selectedOptionIndex,
+                    onSelected: _selectPrimaryFilter),
               ),
               const SizedBox(height: Insets.md),
+              if (!_savedOnly) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+                  child: _SectionLabel(l.drillsExplorePaths),
+                ),
+                _TechniquePathRail(
+                  selectedSystem: _selectedSystem,
+                  selectedCategoryId: _selectedCategoryId,
+                  onSelectSystem: _selectSystem,
+                  onSelectCategory: _selectCategory,
+                ),
+              ],
             ],
+            const SizedBox(height: Insets.md),
             if (_selectedCategory case final category?) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
@@ -223,7 +242,7 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
               child: Text(
-                  '${_store.sharpCount} of ${DrillCatalog.all.length} drills sharp',
+                  l.learningCount(_store.sharpCount, DrillCatalog.all.length),
                   style: AppType.subhead(
                       weight: FontWeight.w600,
                       color: AppAccessibility.textSecondary(context))),
@@ -233,18 +252,16 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
               Padding(
                   padding: const EdgeInsets.all(Insets.lg),
                   child: _savedOnly && _query.trim().isEmpty
-                      ? const EmptyState(
+                      ? EmptyState(
                           icon: AppIcons.bookmarkSimple,
-                          title: 'No saved drills yet',
-                          message:
-                              'Tap the bookmark on any drill to keep it here for your next session.')
+                          title: l.drillsNoSavedTitle,
+                          message: l.drillsNoSavedBody)
                       : _selectedCategory != null && _query.trim().isEmpty
                           ? _CurriculumOnlyState(category: _selectedCategory!)
-                          : const EmptyState(
+                          : EmptyState(
                               icon: AppIcons.magnifyingGlass,
-                              title: 'No drills match',
-                              message:
-                                  'Try a different word or clear the filter.')),
+                              title: l.drillsNoMatchTitle,
+                              message: l.drillsNoMatchBody)),
             for (final drill in visible)
               Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
@@ -268,21 +285,18 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
   }
 
   Future<void> _showDrill(Drill drill) {
-    return showModalBottomSheet<void>(
+    return showGlassSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surfaceElevated,
-      shape: sheetShape,
       showDragHandle: true,
-      builder: (_) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: .85,
-        maxChildSize: .95,
-        builder: (context, controller) => ListenableBuilder(
+      isScrollControlled: true,
+      builder: (sheetContext) => ConstrainedBox(
+        // Tall, but never the whole screen: the glass stays a sheet.
+        constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * .85),
+        child: ListenableBuilder(
           listenable: _store,
           builder: (context, _) => _DrillDetail(
             drill: drill,
-            controller: controller,
             progress: _store.progressOf(drill.id),
             nextInPath: _nextForDetail(drill),
             onProgress: (p) {
@@ -309,6 +323,7 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
   }
 
   Future<void> _showLocked(Drill drill) {
+    final l = L.of(context);
     return showGlassSheet<void>(
       context: context,
       showDragHandle: true,
@@ -333,15 +348,13 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
               ),
               const SizedBox(height: Insets.lg),
               Text(
-                'Pro unlocks all ${DrillCatalog.all.length} drills — key '
-                'points, common mistakes, and a round-by-round way to drill '
-                'each one.',
+                l.drillsLockedBody(DrillCatalog.all.length),
                 style: AppType.callout(
                     color: AppAccessibility.textSecondary(sheetContext)),
               ),
               const SizedBox(height: Insets.lg),
               PrimaryButton(
-                'Unlock the full library',
+                l.drillsUnlock,
                 icon: AppIcons.lockSimpleOpen,
                 expand: true,
                 onPressed: () {
@@ -420,6 +433,7 @@ class _TechniqueSystemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final categoryCount =
         TechniqueTaxonomy.categoriesForSystem(system.id).length;
     final secondary = AppAccessibility.textSecondary(context);
@@ -430,7 +444,7 @@ class _TechniqueSystemCard extends StatelessWidget {
       width: LayoutTokens.featuredDrillCard,
       child: Semantics(
         button: true,
-        label: '${system.title}, $categoryCount technique paths',
+        label: '${system.title}, ${l.drillsPathCount(categoryCount)}',
         child: ExcludeSemantics(
           child: AppCard(
             key: ValueKey('training-system-${system.id}'),
@@ -439,7 +453,7 @@ class _TechniqueSystemCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, color: AppColors.primary, size: IconSizes.row),
+                Icon(icon, color: secondary, size: IconSizes.row),
                 const SizedBox(height: Insets.sm),
                 Text(system.title, style: AppType.headline()),
                 const SizedBox(height: Insets.xxs),
@@ -452,10 +466,10 @@ class _TechniqueSystemCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '$categoryCount technique paths',
+                  l.drillsPathCount(categoryCount),
                   style: AppType.micro(
                     weight: FontWeight.w700,
-                    color: AppColors.accentText,
+                    color: AppAccessibility.textMuted(context),
                   ),
                 ),
               ],
@@ -480,11 +494,12 @@ class _TechniqueCategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final writtenDrillCount =
         DrillCatalog.byTaxonomyCategory(category.id).length;
     final availability = writtenDrillCount == 0
-        ? 'Curriculum mapped'
-        : '$writtenDrillCount written ${writtenDrillCount == 1 ? 'drill' : 'drills'}';
+        ? l.drillsCurriculumMapped
+        : l.drillsWrittenCount(writtenDrillCount);
     final secondary = AppAccessibility.textSecondary(context);
     return SizedBox(
       width: LayoutTokens.recentDrillCard,
@@ -492,13 +507,13 @@ class _TechniqueCategoryCard extends StatelessWidget {
         button: true,
         selected: selected,
         label:
-            '${category.title}, ${category.techniques.length} techniques, $availability',
+            '${category.title}, ${l.drillsTechniqueCount(category.techniques.length)}, $availability',
         child: ExcludeSemantics(
           child: AppCard(
             key: ValueKey('training-category-${category.id}'),
             onTap: onTap,
-            accent: selected ? AppColors.primary : null,
-            color: selected ? AppColors.primarySoft : null,
+            accent: selected ? AppColors.textPrimary : null,
+            color: selected ? AppColors.surfaceElevated : null,
             padding: const EdgeInsets.all(Insets.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -507,9 +522,7 @@ class _TechniqueCategoryCard extends StatelessWidget {
                   category.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppType.headline(
-                    color: selected ? AppColors.accentText : null,
-                  ),
+                  style: AppType.headline(),
                 ),
                 const SizedBox(height: Insets.xxs),
                 Expanded(
@@ -525,7 +538,7 @@ class _TechniqueCategoryCard extends StatelessWidget {
                   style: AppType.micro(
                     weight: FontWeight.w700,
                     color: selected
-                        ? AppColors.accentText
+                        ? AppAccessibility.textSecondary(context)
                         : AppAccessibility.textMuted(context),
                   ),
                 ),
@@ -549,6 +562,7 @@ class _SelectedPathSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final system = TechniqueTaxonomy.systemById(category.systemId)!;
     final writtenDrillCount =
         DrillCatalog.byTaxonomyCategory(category.id).length;
@@ -564,15 +578,19 @@ class _SelectedPathSummary extends StatelessWidget {
               Expanded(
                 child: Text(
                   '${system.title} / ${category.title}',
-                  style: AppType.headline(color: AppColors.accentText),
+                  style: AppType.headline(),
                 ),
               ),
               Semantics(
                 button: true,
-                label: 'Clear selected technique path',
+                label: l.drillsClearSemantics,
                 child: TextButton(
                   onPressed: onClear,
-                  child: const Text('Clear'),
+                  style: TextButton.styleFrom(
+                      minimumSize: const Size(AppAccessibility.minTouchTarget,
+                          AppAccessibility.minTouchTarget),
+                      foregroundColor: AppColors.textPrimary),
+                  child: Text(l.drillsClear),
                 ),
               ),
             ],
@@ -586,8 +604,8 @@ class _SelectedPathSummary extends StatelessWidget {
           const SizedBox(height: Insets.xs),
           Text(
             writtenDrillCount == 0
-                ? 'Coach-mapped curriculum. Written drills are coming.'
-                : '$writtenDrillCount written ${writtenDrillCount == 1 ? 'drill' : 'drills'} in this path.',
+                ? l.drillsCurriculumNote
+                : l.drillsWrittenInPath(writtenDrillCount),
             style: AppType.micro(
               weight: FontWeight.w700,
               color: AppAccessibility.textMuted(context),
@@ -606,13 +624,13 @@ class _CurriculumOnlyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     return KeyedSubtree(
       key: ValueKey('curriculum-only-${category.id}'),
       child: EmptyState(
         icon: AppIcons.bookOpen,
-        title: '${category.title} is mapped',
-        message: 'The coach\'s curriculum is here. Written drills are being '
-            'added to this path.',
+        title: l.drillsMappedTitle(category.title),
+        message: l.drillsMappedBody,
       ),
     );
   }
@@ -625,31 +643,85 @@ IconData _disciplineIcon(DrillDiscipline d) => switch (d) {
       DrillDiscipline.clinch => AppIcons.hand,
     };
 
-class _SearchField extends StatelessWidget {
+class _SearchField extends StatefulWidget {
   final ValueChanged<String> onChanged;
   const _SearchField({required this.onChanged});
 
   @override
+  State<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<_SearchField> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return TextField(
-      onChanged: onChanged,
-      style: AppType.callout(),
-      cursorColor: AppColors.primary,
-      decoration: InputDecoration(
-        hintText: 'Search drills',
-        hintStyle: AppType.callout(color: AppAccessibility.textMuted(context)),
-        prefixIcon: Icon(AppIcons.magnifyingGlass,
-            color: AppAccessibility.textMuted(context), size: IconSizes.row),
-        filled: true,
-        fillColor: AppColors.surface,
-        contentPadding: EdgeInsets.zero,
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.button),
-          borderSide: BorderSide(color: AppAccessibility.border(context)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.button),
-          borderSide: const BorderSide(color: AppColors.primary),
+    return AppTextField(
+      controller: _controller,
+      label: L.of(context).drillsSearch,
+      icon: AppIcons.magnifyingGlass,
+      textInputAction: TextInputAction.search,
+      onChanged: widget.onChanged,
+    );
+  }
+}
+
+/// One quiet row under the search field. It opens the filter chips and the
+/// technique-path rail in place, so the screen leads with "Learn next".
+class _BrowseToggle extends StatelessWidget {
+  final bool open;
+  final String? activeFilter;
+  final VoidCallback onToggle;
+
+  const _BrowseToggle({
+    required this.open,
+    required this.activeFilter,
+    required this.onToggle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final secondary = AppAccessibility.textSecondary(context);
+    final filter = activeFilter;
+    return Semantics(
+      button: true,
+      expanded: open,
+      label: filter == null ? l.drillsBrowse : '${l.drillsBrowse}, $filter',
+      excludeSemantics: true,
+      child: InkWell(
+        key: const ValueKey('drills-browse-toggle'),
+        onTap: () {
+          AppHaptics.selection();
+          onToggle();
+        },
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    filter == null
+                        ? l.drillsBrowse
+                        : '${l.drillsBrowse} · $filter',
+                    style: AppType.subhead(
+                        weight: FontWeight.w600, color: secondary),
+                  ),
+                ),
+                Icon(open ? AppIcons.caretUp : AppIcons.caretDown,
+                    color: secondary, size: IconSizes.row),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -662,12 +734,13 @@ class _DrillMeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     return Text(
       '${drill.sport} · ${drill.level.label.toUpperCase()} · '
-      '${drill.needsPartner ? 'PARTNER' : 'SOLO'}',
+      '${(drill.needsPartner ? l.drillsPartner : l.drillsSolo).toUpperCase()}',
       style: AppType.micro(
         weight: FontWeight.w700,
-        color: AppAccessibility.accentText(context),
+        color: AppAccessibility.textSecondary(context),
         spacing: .8,
       ),
     );
@@ -693,6 +766,7 @@ class _DrillCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final secondary = AppAccessibility.textSecondary(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: Insets.md),
@@ -701,7 +775,7 @@ class _DrillCard extends StatelessWidget {
         label: [
           drill.title,
           drill.summary,
-          if (locked) 'Pro' else progress.label,
+          if (locked) l.drillsPro else progress.label,
         ].join(', '),
         child: AppCard(
           onTap: onOpen,
@@ -715,11 +789,11 @@ class _DrillCard extends StatelessWidget {
                   width: IconSizes.badge,
                   height: IconSizes.badge,
                   decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
+                    color: AppColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(Radii.button),
                   ),
                   child: Icon(_disciplineIcon(drill.discipline),
-                      color: AppColors.primary, size: IconSizes.inline),
+                      color: secondary, size: IconSizes.inline),
                 ),
               ),
               const SizedBox(width: Insets.md),
@@ -777,7 +851,7 @@ class _BookmarkButton extends StatelessWidget {
     return Semantics(
       button: true,
       toggled: bookmarked,
-      label: 'Save drill',
+      label: L.of(context).drillsSave,
       excludeSemantics: true,
       child: InkResponse(
         onTap: onTap,
@@ -787,7 +861,7 @@ class _BookmarkButton extends StatelessWidget {
           child: Icon(
             bookmarked ? AppIconsFill.bookmarkSimple : AppIcons.bookmarkSimple,
             color: bookmarked
-                ? AppColors.accentText
+                ? AppColors.textPrimary
                 : AppAccessibility.textMuted(context),
             size: IconSizes.row,
           ),
@@ -850,14 +924,12 @@ class _ProgressPips extends StatelessWidget {
 
 class _DrillDetail extends StatelessWidget {
   final Drill drill;
-  final ScrollController controller;
   final DrillProgress progress;
   final ValueChanged<DrillProgress> onProgress;
   final Drill? nextInPath;
 
   const _DrillDetail({
     required this.drill,
-    required this.controller,
     required this.progress,
     required this.onProgress,
     required this.nextInPath,
@@ -865,6 +937,7 @@ class _DrillDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final secondary = AppAccessibility.textSecondary(context);
     Widget choice(DrillProgress p) => _ProgressChoice(
           progress: p,
@@ -875,7 +948,7 @@ class _DrillDetail extends StatelessWidget {
           ),
         );
     return ListView(
-      controller: controller,
+      shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(
           Insets.xl, Insets.none, Insets.xl, Insets.xxl),
       children: [
@@ -885,11 +958,11 @@ class _DrillDetail extends StatelessWidget {
         const SizedBox(height: Insets.sm),
         Text(drill.summary, style: AppType.body(color: secondary)),
         const SizedBox(height: Insets.xl),
-        const _SectionLabel('Key points'),
+        _SectionLabel(l.drillsKeyPoints),
         for (var i = 0; i < drill.keyPoints.length; i++)
           _NumberedPoint(number: i + 1, text: drill.keyPoints[i]),
         const SizedBox(height: Insets.lg),
-        const _SectionLabel('Common mistakes'),
+        _SectionLabel(l.drillsMistakes),
         for (final mistake in drill.commonMistakes)
           _MistakePoint(text: mistake),
         const SizedBox(height: Insets.lg),
@@ -897,13 +970,13 @@ class _DrillDetail extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const _SectionLabel('How to drill it'),
+              _SectionLabel(l.drillsHowTo),
               Text(drill.prescription, style: AppType.callout()),
             ],
           ),
         ),
         const SizedBox(height: Insets.xl),
-        const _SectionLabel('Where are you with it?'),
+        _SectionLabel(l.drillsWhereAreYou),
         if (AppAccessibility.isLargeText(context))
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final p in const [
@@ -977,7 +1050,8 @@ class _NumberedPoint extends StatelessWidget {
           SizedBox(
             width: Insets.xl,
             child: Text('$number',
-                style: AppType.title2(color: AppColors.primary)),
+                style: AppType.title2(
+                    color: AppAccessibility.textSecondary(context))),
           ),
           const SizedBox(width: Insets.sm),
           Expanded(child: Text(text, style: AppType.callout())),
@@ -998,8 +1072,9 @@ class _MistakePoint extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(AppIcons.x,
-              size: IconSizes.inline, color: AppColors.warning),
+          Icon(AppIcons.x,
+              size: IconSizes.inline,
+              color: AppAccessibility.textSecondary(context)),
           const SizedBox(width: Insets.sm),
           Expanded(
             child: Text(

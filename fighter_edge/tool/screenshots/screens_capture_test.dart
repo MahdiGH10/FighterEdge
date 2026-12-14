@@ -1073,6 +1073,33 @@ void main() {
     await snap();
   });
 
+  _shot('s19b_drills_path', 'Train, Drills with a path chosen',
+      (tester, snap) async {
+    await _openTrain(tester, section: 'Drills', trial: false);
+    await _tap(tester, find.byKey(const ValueKey('choose-path-striking')));
+    await snap();
+  });
+
+  _shot('s19c_drills_browse', 'Train, Drills with Browse by path open',
+      (tester, snap) async {
+    await _openTrain(tester, section: 'Drills', trial: false);
+    await _tap(tester, find.byKey(const ValueKey('choose-path-striking')));
+    final list = find
+        .descendant(
+          of: find.byType(DrillLibraryScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('drills-browse-toggle')), 200,
+        scrollable: list);
+    await _tap(tester, find.byKey(const ValueKey('drills-browse-toggle')));
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('training-system-striking')));
+    await tester.pump(const Duration(milliseconds: 400));
+    await snap();
+  });
+
   _shot('s34_drill_sheet', 'Drill detail sheet', (tester, snap) async {
     await _openTrain(tester, section: 'Drills', trial: false);
     final starter = DrillCatalog.all.firstWhere((d) => d.starter);
@@ -1090,6 +1117,13 @@ void main() {
 
   _shot('s20_reaction_picker', 'Train, Reaction picker', (tester, snap) async {
     await _openTrain(tester, section: 'Reaction');
+    await snap();
+  });
+
+  _shot('s20b_reaction_change', 'Train, Reaction setup sheet',
+      (tester, snap) async {
+    await _openTrain(tester, section: 'Reaction');
+    await _tap(tester, find.text('Change'));
     await snap();
   });
 

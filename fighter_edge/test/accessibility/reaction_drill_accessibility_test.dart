@@ -77,12 +77,57 @@ void main() {
     await tester.pumpAndSettle();
     expectNoFlutterException(tester);
 
+    // Start is pinned and reachable at 200% text.
+    expect(find.text('Start drill'), findsOneWidget);
+
+    // The choices live in the sheet, which also holds at 200% text.
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+    expectNoFlutterException(tester);
     for (final level in ['Beginner', 'Intermediate', 'Advanced', 'Advanced+']) {
       await tester.ensureVisible(find.text(level));
       await tester.tap(find.text(level));
       await tester.pumpAndSettle();
       expectNoFlutterException(tester);
     }
+  });
+
+  testWidgets('the setup sheet meets tap-target and label guidelines',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    final repo = await makeRepo(signedIn: true);
+    await tester.pumpWidget(wrapApp(
+      const Scaffold(body: ReactionDrillPicker()),
+      repo: repo,
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+  });
+
+  testWidgets('the live controls survive 200% text and keep 48 pt targets',
+      (tester) async {
+    _largeTextBoldHighContrastNoMotion(tester);
+    final handle = tester.ensureSemantics();
+    final spec =
+        ReactionDrillSpec.of(ReactionDiscipline.mma, ReactionLevel.beginner);
+    final repo = await makeRepo(signedIn: true);
+    await tester.pumpWidget(wrapApp(
+      ReactionDrillScreen(spec: spec, randomFactory: () => Random(1)),
+      repo: repo,
+    ));
+    await tester.pump(const Duration(seconds: 4));
+    expectNoFlutterException(tester);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
   });
 
   testWidgets(

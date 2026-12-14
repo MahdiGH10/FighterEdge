@@ -9,6 +9,7 @@ import '../theme/app_icons.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../theme/app_accessibility.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import '../training/reaction/coach_voice.dart';
@@ -16,8 +17,8 @@ import '../training/reaction/coach_voice_choice.dart';
 import '../training/reaction/reaction_cue_generator.dart';
 import '../training/reaction/reaction_drill.dart';
 import '../training/reaction/selectable_coach_voice.dart';
-import '../widgets/app_scaffold.dart';
 import '../widgets/filter_chips.dart';
+import '../widgets/glass_sheet.dart';
 import '../widgets/premium_effects.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/stat_card.dart';
@@ -54,8 +55,9 @@ String formatDrillClock(Duration d) {
   return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 }
 
-/// Train > Reaction: pick a discipline and level, see what it asks of you,
-/// start.
+/// Train > Reaction: the remembered setup on one line, what it asks of you,
+/// and Start pinned at the bottom. The choices (sport, level, pace, coach
+/// voice, voice test) live in a glass sheet behind "Change".
 class ReactionDrillPicker extends StatefulWidget {
   const ReactionDrillPicker({super.key});
 
@@ -72,6 +74,10 @@ class _ReactionDrillPickerState extends State<ReactionDrillPicker> {
   var _level = ReactionLevel.beginner;
   var _pace = ReactionPace.steady;
 
+  /// Bumped whenever a choice changes, so the open setup sheet repaints.
+  final _sheetTick = ValueNotifier<int>(0);
+  var _voiceMissing = false;
+
   ReactionDrillSpec get _spec =>
       ReactionDrillSpec.of(_discipline, _level, pace: _pace);
 
@@ -79,6 +85,12 @@ class _ReactionDrillPickerState extends State<ReactionDrillPicker> {
   void initState() {
     super.initState();
     unawaited(_restore());
+  }
+
+  @override
+  void dispose() {
+    _sheetTick.dispose();
+    super.dispose();
   }
 
   /// Athletes repeat the same drill; open on the one they picked last.
@@ -117,6 +129,7 @@ class _ReactionDrillPickerState extends State<ReactionDrillPicker> {
       _level = level ?? _level;
       _pace = pace ?? _pace;
     });
+    _sheetTick.value++;
     unawaited(() async {
       try {
         final prefs = await SharedPreferences.getInstance();
@@ -131,13 +144,16 @@ class _ReactionDrillPickerState extends State<ReactionDrillPicker> {
   /// phone or low volume *before* getting into stance — and hears the pace.
   Future<void> _testVoice() async {
     final voice = context.read<CoachVoice>();
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final noVoice = L.of(context).reactionNoVoice;
     await voice.prepare();
     if (!voice.isAvailable) {
-      messenger?.showSnackBar(SnackBar(content: Text(noVoice)));
+      // The sheet covers any snackbar, so the note sits in the sheet.
+      if (mounted) {
+        _voiceMissing = true;
+        _sheetTick.value++;
+      }
       return;
     }
+    _voiceMissing = false;
     await voice.stop();
     await voice.say(ReactionCueGenerator(_spec).next().spoken);
   }
@@ -156,116 +172,305 @@ class _ReactionDrillPickerState extends State<ReactionDrillPicker> {
     ));
   }
 
+  /// The sport, level, pace and coach voice, on glass. Every choice applies
+  /// and is remembered at once; closing the sheet needs no save.
+  Future<void> _openSetup() {
+    final voices = context.read<SelectableCoachVoice?>();
+    return showGlassSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => ValueListenableBuilder<int>(
+        valueListenable: _sheetTick,
+        builder: (context, _, __) => _SetupSheet(
+          discipline: _discipline,
+          level: _level,
+          pace: _pace,
+          voices: voices,
+          voiceMissing: _voiceMissing,
+          onSelect: _select,
+          onPickVoice: (choice) => _pickVoice(voices!, choice),
+          onTestVoice: _testVoice,
+          onDone: () => Navigator.of(sheetContext).pop(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
     final spec = _spec;
     final voices = context.read<SelectableCoachVoice?>();
-    return ListView(
-      padding: EdgeInsets.fromLTRB(Insets.lg, Insets.none, Insets.lg,
-          ScreenScaffold.tabBottomPadding(context)),
+    return Column(
       children: [
-        PremiumReveal(
-          index: 0,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+                Insets.lg, Insets.none, Insets.lg, Insets.lg),
             children: [
-              Text(l.reactionHeadline.toUpperCase(), style: AppType.title1()),
-              const SizedBox(height: Insets.xxs),
-              Text(
-                l.reactionSoundHint,
-                style: AppType.subhead(
-                    weight: FontWeight.w500,
-                    color: AppAccessibility.textSecondary(context)),
-              ),
-              if (voices != null) ...[
-                const SizedBox(height: Insets.md),
-                Text(
-                  l.reactionCoachVoice.toUpperCase(),
-                  style: AppType.micro(
-                      weight: FontWeight.w800,
-                      color: AppAccessibility.textMuted(context)),
+              PremiumReveal(
+                index: 0,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.reactionHeadline.toUpperCase(),
+                        style: AppType.title1()),
+                    const SizedBox(height: Insets.xxs),
+                    Text(
+                      l.reactionSoundHint,
+                      style: AppType.subhead(
+                          weight: FontWeight.w500,
+                          color: AppAccessibility.textSecondary(context)),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: Insets.xs),
-                ValueListenableBuilder<CoachVoiceChoice>(
-                  valueListenable: voices.choiceListenable,
-                  builder: (context, choice, _) => FilterChips(
-                    options: [
-                      for (final v in CoachVoiceChoice.values)
-                        reactionVoiceLabel(l, v),
-                    ],
-                    selectedIndex: choice.index,
-                    onSelected: (i) =>
-                        _pickVoice(voices, CoachVoiceChoice.values[i]),
-                    columns: 2,
-                  ),
-                ),
-              ],
-              const SizedBox(height: Insets.sm),
-              GhostButton(
-                l.reactionTestVoice,
-                icon: AppIcons.speakerHigh,
-                onPressed: _testVoice,
               ),
+              const SizedBox(height: Insets.md),
+              PremiumReveal(
+                index: 1,
+                child: _SetupSummary(
+                  discipline: _discipline,
+                  level: _level,
+                  pace: _pace,
+                  voices: voices,
+                  onChange: _openSetup,
+                ),
+              ),
+              const SizedBox(height: Insets.md),
+              PremiumReveal(index: 2, child: _SpecCard(spec: spec)),
+              const SizedBox(height: Insets.xl),
+              PremiumReveal(index: 3, child: _MoveList(spec: spec)),
             ],
           ),
         ),
-        const SizedBox(height: Insets.lg),
-        PremiumReveal(
-          index: 1,
-          child: FilterChips(
-            options: [
-              for (final d in ReactionDiscipline.values)
-                reactionDisciplineLabel(l, d),
-            ],
-            selectedIndex: _discipline.index,
-            onSelected: (i) =>
-                _select(discipline: ReactionDiscipline.values[i]),
-            scrollable: false,
-          ),
-        ),
-        const SizedBox(height: Insets.sm),
-        PremiumReveal(
-          index: 2,
-          // Four fixed levels: all of them visible at once, never scrolled
-          // out of sight.
-          child: FilterChips(
-            options: [
-              for (final level in ReactionLevel.values)
-                reactionLevelLabel(l, level),
-            ],
-            selectedIndex: _level.index,
-            onSelected: (i) => _select(level: ReactionLevel.values[i]),
-            columns: 2,
-          ),
-        ),
-        const SizedBox(height: Insets.sm),
-        PremiumReveal(
-          index: 3,
-          child: FilterChips(
-            options: [
-              for (final p in ReactionPace.values) reactionPaceLabel(l, p),
-            ],
-            selectedIndex: _pace.index,
-            onSelected: (i) => _select(pace: ReactionPace.values[i]),
-            scrollable: false,
-          ),
-        ),
-        const SizedBox(height: Insets.lg),
-        PremiumReveal(index: 4, child: _SpecCard(spec: spec)),
-        const SizedBox(height: Insets.xl),
-        PremiumReveal(index: 5, child: _MoveList(spec: spec)),
-        const SizedBox(height: Insets.xl),
-        PremiumReveal(
-          index: 6,
-          child: PrimaryButton(
-            l.reactionStart,
-            icon: AppIconsFill.play,
-            expand: true,
-            onPressed: _start,
+        // Pinned above the tab bar, like Home's Today action and Fuel's
+        // Log food: the one crimson control, always in reach.
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+                Insets.lg, Insets.sm, Insets.lg, Insets.md),
+            child: PrimaryButton(
+              l.reactionStart,
+              key: const ValueKey('reaction-start'),
+              icon: AppIconsFill.play,
+              expand: true,
+              onPressed: _start,
+            ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The current setup as one line (sport, level, pace, voice) and a quiet
+/// "Change" link that opens the sheet.
+class _SetupSummary extends StatelessWidget {
+  final ReactionDiscipline discipline;
+  final ReactionLevel level;
+  final ReactionPace pace;
+  final SelectableCoachVoice? voices;
+  final VoidCallback onChange;
+
+  const _SetupSummary({
+    required this.discipline,
+    required this.level,
+    required this.pace,
+    required this.voices,
+    required this.onChange,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    String line(CoachVoiceChoice? voice) => [
+          reactionDisciplineLabel(l, discipline),
+          reactionLevelLabel(l, level),
+          reactionPaceLabel(l, pace),
+          if (voice != null) reactionVoiceLabel(l, voice),
+        ].join(' · ');
+
+    final change = Semantics(
+      button: true,
+      label: l.reactionChangeSemantics,
+      excludeSemantics: true,
+      child: TextButton(
+        key: const ValueKey('reaction-change'),
+        onPressed: onChange,
+        style: TextButton.styleFrom(
+          minimumSize: const Size(
+              AppAccessibility.minTouchTarget, AppAccessibility.minTouchTarget),
+          foregroundColor: AppColors.textPrimary,
+        ),
+        child: Text(
+          l.reactionChange,
+          style: AppType.callout(weight: FontWeight.w600).copyWith(
+              decoration: TextDecoration.underline,
+              decorationColor: AppColors.textPrimary),
+        ),
+      ),
+    );
+
+    Widget summary(CoachVoiceChoice? voice) => Text(
+          line(voice),
+          key: const ValueKey('reaction-summary'),
+          style: AppType.headline(),
+        );
+    final Widget text = voices == null
+        ? summary(null)
+        : ValueListenableBuilder<CoachVoiceChoice>(
+            valueListenable: voices!.choiceListenable,
+            builder: (context, voice, _) => summary(voice),
+          );
+
+    if (AppAccessibility.isLargeText(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [text, change],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: text),
+        const SizedBox(width: Insets.sm),
+        change,
+      ],
+    );
+  }
+}
+
+class _SetupSheet extends StatelessWidget {
+  final ReactionDiscipline discipline;
+  final ReactionLevel level;
+  final ReactionPace pace;
+  final SelectableCoachVoice? voices;
+  final bool voiceMissing;
+  final void Function({
+    ReactionDiscipline? discipline,
+    ReactionLevel? level,
+    ReactionPace? pace,
+  }) onSelect;
+  final ValueChanged<CoachVoiceChoice> onPickVoice;
+  final VoidCallback onTestVoice;
+  final VoidCallback onDone;
+
+  const _SetupSheet({
+    required this.discipline,
+    required this.level,
+    required this.pace,
+    required this.voices,
+    required this.voiceMissing,
+    required this.onSelect,
+    required this.onPickVoice,
+    required this.onTestVoice,
+    required this.onDone,
+  });
+
+  Widget _label(BuildContext context, String text) => Padding(
+        padding: const EdgeInsets.only(bottom: Insets.xs),
+        child: Text(
+          text.toUpperCase(),
+          style: AppType.micro(
+              weight: FontWeight.w800,
+              color: AppAccessibility.textSecondary(context)),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final voices = this.voices;
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+            Insets.xl, Insets.none, Insets.xl, Insets.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.reactionTitle, style: AppType.title1()),
+            const SizedBox(height: Insets.lg),
+            _label(context, l.reactionSetupSport),
+            FilterChips(
+              options: [
+                for (final d in ReactionDiscipline.values)
+                  reactionDisciplineLabel(l, d),
+              ],
+              selectedIndex: discipline.index,
+              onSelected: (i) =>
+                  onSelect(discipline: ReactionDiscipline.values[i]),
+              scrollable: false,
+            ),
+            const SizedBox(height: Insets.lg),
+            _label(context, l.reactionSetupLevel),
+            // Four fixed levels: all of them visible at once, never scrolled
+            // out of sight.
+            FilterChips(
+              options: [
+                for (final v in ReactionLevel.values) reactionLevelLabel(l, v),
+              ],
+              selectedIndex: level.index,
+              onSelected: (i) => onSelect(level: ReactionLevel.values[i]),
+              columns: 2,
+            ),
+            const SizedBox(height: Insets.lg),
+            _label(context, l.reactionSetupPace),
+            FilterChips(
+              options: [
+                for (final p in ReactionPace.values) reactionPaceLabel(l, p),
+              ],
+              selectedIndex: pace.index,
+              onSelected: (i) => onSelect(pace: ReactionPace.values[i]),
+              scrollable: false,
+            ),
+            if (voices != null) ...[
+              const SizedBox(height: Insets.lg),
+              _label(context, l.reactionCoachVoice),
+              ValueListenableBuilder<CoachVoiceChoice>(
+                valueListenable: voices.choiceListenable,
+                builder: (context, choice, _) => FilterChips(
+                  options: [
+                    for (final v in CoachVoiceChoice.values)
+                      reactionVoiceLabel(l, v),
+                  ],
+                  selectedIndex: choice.index,
+                  onSelected: (i) => onPickVoice(CoachVoiceChoice.values[i]),
+                  columns: 2,
+                ),
+              ),
+            ],
+            const SizedBox(height: Insets.sm),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey('reaction-test-voice'),
+                onPressed: onTestVoice,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(AppAccessibility.minTouchTarget,
+                      AppAccessibility.minTouchTarget),
+                  foregroundColor: AppColors.textPrimary,
+                ),
+                icon: const Icon(AppIcons.speakerHigh, size: IconSizes.inline),
+                label: Text(l.reactionTestVoice,
+                    style: AppType.callout(weight: FontWeight.w600)),
+              ),
+            ),
+            if (voiceMissing)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Insets.sm),
+                child: Text(
+                  l.reactionNoVoice,
+                  style: AppType.subhead(
+                      color: AppAccessibility.textSecondary(context)),
+                ),
+              ),
+            const SizedBox(height: Insets.sm),
+            GhostButton(l.reactionDone, expand: true, onPressed: onDone),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -432,8 +637,7 @@ class _MoveListState extends State<_MoveList> {
                   child: Text(
                     _expanded ? l.reactionShowLess : l.reactionShowAll,
                     style: AppType.callout(
-                        weight: FontWeight.w600,
-                        color: AppAccessibility.accentText(context)),
+                        weight: FontWeight.w600, color: AppColors.textPrimary),
                   ),
                 ),
             ],

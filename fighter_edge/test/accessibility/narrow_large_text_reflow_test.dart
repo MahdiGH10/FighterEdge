@@ -116,6 +116,9 @@ void main() {
         repo: repo,
       ));
       await tester.pumpAndSettle();
+      // The chips live in the setup sheet.
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
 
       final paragraph =
           tester.renderObject<RenderParagraph>(find.text('Wrestling'));
@@ -135,6 +138,8 @@ void main() {
         ),
         repo: repo,
       ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change'));
       await tester.pumpAndSettle();
 
       final tops = [

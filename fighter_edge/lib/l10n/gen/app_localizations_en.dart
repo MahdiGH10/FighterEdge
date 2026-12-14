@@ -3355,4 +3355,148 @@ class LEn extends L {
 
   @override
   String get timerResetSemantics => 'Reset the timer';
+
+  @override
+  String get drillsFilterAll => 'All';
+
+  @override
+  String get drillsFilterSaved => 'Saved';
+
+  @override
+  String get drillsSearch => 'Search drills';
+
+  @override
+  String get drillsBrowse => 'Browse by path';
+
+  @override
+  String get drillsFilters => 'Filters';
+
+  @override
+  String get drillsExplorePaths => 'Explore technique paths';
+
+  @override
+  String get drillsNoSavedTitle => 'No saved drills yet';
+
+  @override
+  String get drillsNoSavedBody =>
+      'Tap the bookmark on any drill to keep it here for your next session.';
+
+  @override
+  String get drillsNoMatchTitle => 'No drills match';
+
+  @override
+  String get drillsNoMatchBody => 'Try a different word or clear the filter.';
+
+  @override
+  String drillsPathCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count technique paths',
+      one: '1 technique path',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String drillsTechniqueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count techniques',
+      one: '1 technique',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drillsCurriculumMapped => 'Curriculum mapped';
+
+  @override
+  String drillsWrittenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count written drills',
+      one: '1 written drill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String drillsWrittenInPath(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count written drills in this path.',
+      one: '1 written drill in this path.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get drillsClear => 'Clear';
+
+  @override
+  String get drillsClearSemantics => 'Clear selected technique path';
+
+  @override
+  String get drillsCurriculumNote =>
+      'Coach-mapped curriculum. Written drills are coming.';
+
+  @override
+  String drillsMappedTitle(String path) {
+    return '$path is mapped';
+  }
+
+  @override
+  String get drillsMappedBody =>
+      'The coach\'s curriculum is here. Written drills are being added to this path.';
+
+  @override
+  String get drillsPartner => 'Partner';
+
+  @override
+  String get drillsSolo => 'Solo';
+
+  @override
+  String get drillsPro => 'Pro';
+
+  @override
+  String get drillsSave => 'Save drill';
+
+  @override
+  String get drillsKeyPoints => 'Key points';
+
+  @override
+  String get drillsMistakes => 'Common mistakes';
+
+  @override
+  String get drillsHowTo => 'How to drill it';
+
+  @override
+  String get drillsWhereAreYou => 'Where are you with it?';
+
+  @override
+  String drillsLockedBody(int count) {
+    return 'Pro unlocks all $count drills: key points, common mistakes and a round-by-round way to drill each one.';
+  }
+
+  @override
+  String get drillsUnlock => 'Unlock the full library';
+
+  @override
+  String get reactionChange => 'Change';
+
+  @override
+  String get reactionChangeSemantics => 'Change the drill setup';
+
+  @override
+  String get reactionSetupSport => 'Sport';
+
+  @override
+  String get reactionSetupLevel => 'Level';
+
+  @override
+  String get reactionSetupPace => 'Pace';
 }

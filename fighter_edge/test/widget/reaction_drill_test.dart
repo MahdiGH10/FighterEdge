@@ -6,6 +6,9 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fighter_edge/screens/reaction_drill_picker.dart';
+import 'package:fighter_edge/theme/app_colors.dart';
+import 'package:fighter_edge/widgets/glass_surface.dart';
+import 'package:fighter_edge/widgets/primary_button.dart';
 import 'package:fighter_edge/observability/telemetry.dart';
 import 'package:fighter_edge/screens/reaction_drill_screen.dart';
 import 'package:fighter_edge/screens/training_camp_screen.dart';
@@ -44,6 +47,18 @@ Future<void> _scrollToTop(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Opens the setup sheet from the summary line's "Change" link.
+Future<void> _openSetup(WidgetTester tester) async {
+  await tester.tap(find.text('Change'));
+  await tester.pumpAndSettle();
+}
+
+/// Closes the setup sheet with its "Done" button.
+Future<void> _closeSetup(WidgetTester tester) async {
+  await tester.tap(find.text('Done'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('Train > Reaction picks a drill and shows what it asks',
       (tester) async {
@@ -61,25 +76,17 @@ void main() {
     expect(find.text('IN THE MIX · 27'), findsOneWidget);
     await _scrollToTop(tester);
 
+    await _openSetup(tester);
     await tester.tap(find.text('Wrestling'));
     await tester.tap(find.text('Advanced'));
     await tester.pumpAndSettle();
+    await _closeSetup(tester);
     expect(find.text('2 × 3:00'), findsOneWidget);
     await _scrollToMix(tester);
     expect(find.text('IN THE MIX · 7'), findsOneWidget);
     expect(find.textContaining('Cartwheel'), findsOneWidget);
 
-    // Buttons render their label in capitals.
-    await tester.scrollUntilVisible(
-      find.text('Start drill'),
-      200,
-      scrollable: find
-          .descendant(
-              of: find.byType(ReactionDrillPicker),
-              matching: find.byType(Scrollable))
-          .first,
-    );
-    await tester.pumpAndSettle();
+    // Start is pinned: no scrolling to reach it.
     await tester.tap(find.text('Start drill'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -103,21 +110,13 @@ void main() {
 
     // MMA beginner, steady by default: 1.5 s nominal, 25% either way.
     expect(find.text('1.1–1.9 s'), findsOneWidget);
+    await _openSetup(tester);
     await tester.tap(find.text('Sprint'));
     await tester.pumpAndSettle();
+    await _closeSetup(tester);
     expect(find.text('0.9–1.5 s'), findsOneWidget);
     expect(find.text('1.1–1.9 s'), findsNothing);
 
-    await tester.scrollUntilVisible(
-      find.text('Start drill'),
-      200,
-      scrollable: find
-          .descendant(
-              of: find.byType(ReactionDrillPicker),
-              matching: find.byType(Scrollable))
-          .first,
-    );
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Start drill'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -308,6 +307,152 @@ void main() {
     expect(find.byType(ReactionDrillScreen), findsNothing);
   });
 
+  group('picker setup', () {
+    Future<void> pumpPicker(WidgetTester tester) async {
+      final repo = await makeRepo(signedIn: true);
+      await tester.pumpWidget(wrapApp(
+        const Scaffold(body: ReactionDrillPicker()),
+        repo: repo,
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('one summary line shows the current setup', (tester) async {
+      await pumpPicker(tester);
+      expect(find.text('MMA · Beginner · Steady'), findsOneWidget);
+      // The choices themselves are not on the page.
+      expect(find.text('Wrestling'), findsNothing);
+      expect(find.text('Advanced+'), findsNothing);
+      expect(find.text('Test voice'), findsNothing);
+    });
+
+    testWidgets('Change opens a glass sheet; a choice updates the summary',
+        (tester) async {
+      await pumpPicker(tester);
+      bool glassSheet() => find
+          .byWidgetPredicate(
+              (w) => w is GlassSurface && w.kind == GlassKind.sheet)
+          .evaluate()
+          .isNotEmpty;
+      expect(glassSheet(), isFalse);
+
+      await _openSetup(tester);
+      expect(glassSheet(), isTrue);
+      for (final label in [
+        'Wrestling',
+        'Striking',
+        'MMA',
+        'Beginner',
+        'Intermediate',
+        'Advanced',
+        'Advanced+',
+        'Steady',
+        'Sprint',
+        'Test voice',
+      ]) {
+        expect(find.text(label), findsWidgets, reason: label);
+      }
+
+      await tester.tap(find.text('Intermediate'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sprint'));
+      await tester.pumpAndSettle();
+      await _closeSetup(tester);
+      expect(glassSheet(), isFalse);
+      expect(find.text('MMA · Intermediate · Sprint'), findsOneWidget);
+    });
+
+    testWidgets('a choice made in the sheet is remembered', (tester) async {
+      final repo = await makeRepo(signedIn: true);
+      Future<void> open() async {
+        await tester.pumpWidget(wrapApp(
+          const Scaffold(body: ReactionDrillPicker()),
+          repo: repo,
+        ));
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      await _openSetup(tester);
+      await tester.tap(find.text('Wrestling'));
+      await tester.pumpAndSettle();
+      await _closeSetup(tester);
+
+      await tester.pumpWidget(const SizedBox());
+      await open();
+      expect(find.text('Wrestling · Beginner · Steady'), findsOneWidget);
+    });
+
+    testWidgets('Start is pinned at the bottom and is the only primary',
+        (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await pumpPicker(tester);
+
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      final start = find.byKey(const ValueKey('reaction-start'));
+      expect(start, findsOneWidget);
+      // In the bottom third of the screen, without scrolling.
+      expect(tester.getCenter(start).dy, greaterThan(844 * 2 / 3));
+      // The moves list scrolls above it, not under it.
+      final scroll = find
+          .descendant(
+              of: find.byType(ReactionDrillPicker),
+              matching: find.byType(Scrollable))
+          .first;
+      await tester.drag(scroll, const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(start).dy, greaterThan(844 * 2 / 3));
+    });
+  });
+
+  group('live controls', () {
+    testWidgets('Pause is the large primary control and Stop is quiet',
+        (tester) async {
+      await openDrill(tester);
+      await tester.pump(const Duration(seconds: 3 + 2));
+
+      final pause = find.byKey(const ValueKey('reaction-pause'));
+      expect(pause, findsOneWidget);
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      expect(find.widgetWithText(PrimaryButton, 'Pause'), findsOneWidget);
+      expect(find.byType(GhostButton), findsNothing);
+      // Stop is a text control, smaller than the primary.
+      final stop = find.widgetWithText(TextButton, 'Stop');
+      expect(stop, findsOneWidget);
+      expect(tester.getSize(pause).height,
+          greaterThan(tester.getSize(stop).height));
+      expect(tester.getSize(pause).height, greaterThanOrEqualTo(56));
+    });
+
+    testWidgets('paused: Resume is primary and Stop stays quiet',
+        (tester) async {
+      await openDrill(tester);
+      await tester.pump(const Duration(seconds: 3 + 2));
+      await tester.tap(find.text('Pause'));
+      await tester.pump(_callSettle);
+
+      expect(find.widgetWithText(PrimaryButton, 'Resume'), findsOneWidget);
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Stop'), findsOneWidget);
+    });
+
+    testWidgets('finished: Go again is primary and Done is quiet',
+        (tester) async {
+      await openDrill(tester);
+      await tester.pump(const Duration(seconds: 3 + 60 + 60 + 60 + 1));
+      await tester.pump(_callSettle);
+
+      expect(find.widgetWithText(PrimaryButton, 'Go again'), findsOneWidget);
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Done'), findsOneWidget);
+    });
+  });
+
   testWidgets('"test voice" speaks a real call from the chosen level',
       (tester) async {
     final voice = _SpyVoice();
@@ -318,6 +463,7 @@ void main() {
       coachVoice: voice,
     ));
     await tester.pumpAndSettle();
+    await _openSetup(tester);
     await tester.tap(find.text('Wrestling'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Test voice'));
@@ -351,6 +497,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    // The voice is part of the one-line setup, and its choices sit in the
+    // sheet, not on the page.
+    expect(find.text('COACH VOICE'), findsNothing);
+    expect(find.textContaining('US male'), findsOneWidget);
+    await _openSetup(tester);
     expect(find.text('COACH VOICE'), findsOneWidget);
     for (final label in ['US male', 'UK male', 'US female', 'Phone voice']) {
       expect(find.text(label), findsOneWidget, reason: label);
@@ -359,6 +510,10 @@ void main() {
     await tester.tap(find.text('UK male'));
     await tester.pumpAndSettle();
     expect(voices.choice, CoachVoiceChoice.ukMale);
+    await _closeSetup(tester);
+    expect(find.textContaining('UK male'), findsOneWidget,
+        reason: 'the summary line shows the new voice');
+    await _openSetup(tester);
     expect(clips[CoachVoiceChoice.ukMale]!.lines, hasLength(1),
         reason: 'picking a voice plays a sample of it');
 
@@ -376,6 +531,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text('COACH VOICE'), findsNothing);
+    await _openSetup(tester);
+    expect(find.text('COACH VOICE'), findsNothing);
+    expect(find.text('Test voice'), findsOneWidget);
   });
 
   testWidgets('"test voice" says so when the phone has no voice',
@@ -386,6 +544,7 @@ void main() {
       repo: repo,
     ));
     await tester.pumpAndSettle();
+    await _openSetup(tester);
     await tester.tap(find.text('Test voice'));
     await tester.pump();
     expect(find.text('No voice on this device. Follow the calls on screen.'),
@@ -404,13 +563,17 @@ void main() {
     }
 
     await open();
+    await _openSetup(tester);
     await tester.tap(find.text('Striking'));
     await tester.tap(find.text('Advanced+'));
     await tester.pumpAndSettle();
+    await _closeSetup(tester);
 
     await tester.pumpWidget(const SizedBox());
     await open();
     expect(find.text('3 × 3:00'), findsOneWidget, reason: 'striking advanced+');
+    expect(find.text('Striking · Advanced+ · Steady'), findsOneWidget,
+        reason: 'the summary line names the remembered setup');
     await _scrollToMix(tester);
     expect(find.text('IN THE MIX · 22'), findsOneWidget);
   });
