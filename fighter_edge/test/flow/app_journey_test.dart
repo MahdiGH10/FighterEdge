@@ -27,9 +27,9 @@ void main() {
       await tester.pumpWidget(FighterEdgeApp(authRepo: repo));
       await tester.pumpAndSettle();
 
-      // Login -> signup.
-      expect(find.text('Welcome back'), findsOneWidget);
-      await tester.tap(find.text('Create account'));
+      // Start -> signup.
+      expect(find.text('Get started'), findsOneWidget);
+      await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
 
       // Create the account.
@@ -145,7 +145,7 @@ void main() {
       await tester.tap(signOut);
       await tester.pumpAndSettle();
 
-      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
     },
   );
 }

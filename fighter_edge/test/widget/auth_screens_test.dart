@@ -5,7 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fighter_edge/auth/local_auth_repository.dart';
 import 'package:fighter_edge/screens/auth/login_screen.dart';
 import 'package:fighter_edge/screens/auth/signup_screen.dart';
+import 'package:fighter_edge/screens/auth/start_screen.dart';
 import 'package:fighter_edge/screens/legal_screen.dart';
+import 'package:fighter_edge/theme/app_colors.dart';
 import 'package:fighter_edge/widgets/primary_button.dart';
 
 import '../helpers/test_harness.dart';
@@ -19,6 +21,62 @@ void useTallScreen(WidgetTester tester) {
 }
 
 void main() {
+  group('StartScreen', () {
+    testWidgets('offers one way in for new people and a quiet one for others',
+        (tester) async {
+      useTallScreen(tester);
+      final repo = await makeRepo();
+      await tester.pumpWidget(wrapApp(const StartScreen(), repo: repo));
+      await tester.pump();
+
+      expect(find.textContaining('built around you'), findsOneWidget);
+      // Exactly one crimson control; the account link is plain text.
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      expect(find.widgetWithText(PrimaryButton, 'Get started'), findsOneWidget);
+      expect(find.text('I have an account'), findsOneWidget);
+    });
+
+    testWidgets('keeps the primary action in the bottom third', (tester) async {
+      tester.view.physicalSize = const Size(780, 1688);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final repo = await makeRepo();
+      await tester.pumpWidget(wrapApp(const StartScreen(), repo: repo));
+      await tester.pump();
+
+      final top = tester.getTopLeft(find.byType(PrimaryButton)).dy;
+      expect(top, greaterThan(844 * 2 / 3));
+    });
+
+    testWidgets('Get started opens sign-up', (tester) async {
+      useTallScreen(tester);
+      final repo = await makeRepo();
+      await tester.pumpWidget(wrapApp(const StartScreen(), repo: repo));
+      await tester.pump();
+
+      await tester.tap(find.text('Get started'));
+      await tester.pumpAndSettle();
+      expect(find.text('Start your camp'), findsOneWidget);
+    });
+
+    testWidgets('I have an account opens login, which can go back',
+        (tester) async {
+      useTallScreen(tester);
+      final repo = await makeRepo();
+      await tester.pumpWidget(wrapApp(const StartScreen(), repo: repo));
+      await tester.pump();
+
+      await tester.tap(find.text('I have an account'));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Get started'), findsOneWidget);
+    });
+  });
+
   group('LoginScreen', () {
     testWidgets('renders and navigates to signup', (tester) async {
       useTallScreen(tester);
@@ -32,6 +90,48 @@ void main() {
       await tester.tap(find.text('Create account'));
       await tester.pumpAndSettle();
       expect(find.text('Start your camp'), findsOneWidget); // signup subtitle
+    });
+
+    testWidgets('Google uses the dark button and the links are not crimson',
+        (tester) async {
+      useTallScreen(tester);
+      final repo = await makeRepo();
+      await tester.pumpWidget(wrapApp(const LoginScreen(), repo: repo));
+      await tester.pump();
+
+      final google = find.ancestor(
+        of: find.text('Continue with Google'),
+        matching: find.byType(DecoratedBox),
+      );
+      final fills = tester
+          .widgetList<DecoratedBox>(google)
+          .map((d) => (d.decoration as BoxDecoration).color);
+      expect(fills, contains(AppColors.googleDarkSurface));
+
+      for (final label in ['Forgot password?', 'Create account']) {
+        final style = tester.widget<Text>(find.text(label)).style!;
+        expect(style.color, isNot(AppColors.accentText), reason: label);
+        expect(style.color, isNot(AppColors.primary), reason: label);
+      }
+    });
+
+    testWidgets('Apple and the emailed code wait behind "More ways"',
+        (tester) async {
+      useTallScreen(tester);
+      final repo = await makeRepo();
+      await tester.pumpWidget(wrapApp(const LoginScreen(), repo: repo));
+      await tester.pump();
+
+      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(find.text('Continue with Apple'), findsNothing);
+      expect(find.text('Email me a sign-in code'), findsNothing);
+
+      await tester.tap(find.text('More ways to sign in'));
+      await tester.pump();
+
+      expect(find.text('Continue with Apple'), findsOneWidget);
+      expect(find.text('Email me a sign-in code'), findsOneWidget);
+      expect(find.text('More ways to sign in'), findsNothing);
     });
 
     testWidgets('password managers can fill and save the login',
@@ -81,6 +181,8 @@ void main() {
       expect(find.text('Continue with Google'), findsOneWidget);
       expect(find.text('Continue with Apple'), findsNothing);
       expect(find.text('Email me a sign-in code'), findsNothing);
+      // Nothing left to reveal, so no button that reveals nothing.
+      expect(find.text('More ways to sign in'), findsNothing);
     });
   });
 
@@ -162,6 +264,43 @@ void main() {
       await tester.enterText(find.byType(TextField).at(2), 'Southpaw-Jab-42');
       await tester.pump();
       expect(find.text('Strong'), findsOneWidget);
+    });
+
+    testWidgets('pins Create account above the keyboard', (tester) async {
+      useTallScreen(tester);
+      final repo = await makeRepo();
+      await tester.pumpWidget(wrapApp(const SignupScreen(), repo: repo));
+      await tester.pump();
+
+      final bottomWithoutKeyboard =
+          tester.getBottomLeft(find.byType(PrimaryButton)).dy;
+      expect(bottomWithoutKeyboard, greaterThan(3200 * 2 / 3));
+
+      // A keyboard 1000 px tall: the form shrinks, the button rides above it.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 1000);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pump();
+      expect(find.byType(PrimaryButton), findsOneWidget);
+      final bottomWithKeyboard =
+          tester.getBottomLeft(find.byType(PrimaryButton)).dy;
+      expect(bottomWithKeyboard, lessThanOrEqualTo(3200 - 1000));
+    });
+
+    testWidgets('Terms and Privacy are white and underlined, the box neutral',
+        (tester) async {
+      useTallScreen(tester);
+      final repo = await makeRepo();
+      await tester.pumpWidget(wrapApp(const SignupScreen(), repo: repo));
+      await tester.pump();
+
+      for (final label in ['Terms', 'Privacy Policy']) {
+        final style = tester.widget<Text>(find.text(label)).style!;
+        expect(style.color, AppColors.textPrimary, reason: label);
+        expect(style.decoration, TextDecoration.underline, reason: label);
+      }
+      final box = tester.widget<Checkbox>(find.byType(Checkbox));
+      expect(box.activeColor, AppColors.textPrimary);
+      expect(box.activeColor, isNot(AppColors.primary));
     });
 
     testWidgets('opens the Terms from the agreement line', (tester) async {

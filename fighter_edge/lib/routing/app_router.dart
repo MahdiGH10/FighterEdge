@@ -14,6 +14,7 @@ import '../features/fight_camp/presentation/screens/fight_setup_screen.dart';
 import '../features/fight_camp/presentation/screens/fight_week_screen.dart';
 import '../screens/auth/auth_gate.dart';
 import '../screens/auth/forgot_password_screen.dart';
+import '../screens/auth/login_screen.dart';
 import '../screens/auth/magic_link_screen.dart';
 import '../screens/auth/verify_email_screen.dart';
 import '../screens/auth/signup_screen.dart';
@@ -31,6 +32,7 @@ class AppRoutes {
 
   static const root = '/';
   static const gallery = '/gallery';
+  static const login = '/auth/login';
   static const forgotPassword = '/auth/forgot-password';
   static const magicLink = '/auth/magic-link';
   static const verifyEmail = '/auth/verify-email';
@@ -53,6 +55,7 @@ class AppRoutes {
 /// Routes a signed-out user may sit on. Everything else needs a session.
 const _signedOutRoutes = {
   AppRoutes.root,
+  AppRoutes.login,
   AppRoutes.forgotPassword,
   AppRoutes.magicLink,
   AppRoutes.signup,
@@ -62,6 +65,7 @@ const _signedOutRoutes = {
 /// Routes that only make sense without a session. Reaching one while signed
 /// in means the user just finished signing up or in from it.
 const _signedOutOnlyRoutes = {
+  AppRoutes.login,
   AppRoutes.forgotPassword,
   AppRoutes.magicLink,
   AppRoutes.signup,
@@ -123,6 +127,13 @@ GoRouter createAppRouter({AuthController? auth}) {
         pageBuilder: (context, state) => _appPage(
           state: state,
           child: const AuthGate(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        pageBuilder: (context, state) => _appPage(
+          state: state,
+          child: const LoginScreen(),
         ),
       ),
       GoRoute(

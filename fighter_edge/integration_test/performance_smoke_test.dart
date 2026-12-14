@@ -17,7 +17,7 @@ void main() {
   final timings = <FrameTiming>[];
   binding.addTimingsCallback(timings.addAll);
 
-  testWidgets('cold boot stays responsive on the login surface',
+  testWidgets('cold boot stays responsive on the start surface',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final repo = LocalAuthRepository();
@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
     expect(timings, isNotEmpty);
 
     final buildMs = timings

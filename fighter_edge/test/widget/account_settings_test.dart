@@ -52,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SettingsScreen), findsNothing);
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
   });
 
   testWidgets(
@@ -113,7 +113,7 @@ void main() {
 
     expect(repo.currentUser, isNull);
     expect(find.byType(SettingsScreen), findsNothing);
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
   });
 
   group('change password', () {

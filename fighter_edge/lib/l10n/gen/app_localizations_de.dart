@@ -936,6 +936,128 @@ class LDe extends L {
   String get authHidePassword => 'Passwort verbergen';
 
   @override
+  String get authGenericError =>
+      'Etwas ist schiefgelaufen. Versuche es noch einmal.';
+
+  @override
+  String get authOr => 'ODER';
+
+  @override
+  String get authBack => 'Zurück';
+
+  @override
+  String get authSignInProgress => 'Wird angemeldet …';
+
+  @override
+  String get authContinueGoogle => 'Weiter mit Google';
+
+  @override
+  String get authContinueApple => 'Weiter mit Apple';
+
+  @override
+  String get authEmailCode => 'Anmelde-Code per E-Mail senden';
+
+  @override
+  String get authMoreWays => 'Weitere Anmeldearten';
+
+  @override
+  String get startPromise =>
+      'Training, Essen und Kampfwoche, ganz auf dich zugeschnitten.';
+
+  @override
+  String get startGetStarted => 'Los geht\'s';
+
+  @override
+  String get startHaveAccount => 'Ich habe schon ein Konto';
+
+  @override
+  String get signupTitle => 'Starte dein Camp';
+
+  @override
+  String get signupSubtitle =>
+      'Halte Training, Gewicht, Ernährung und mehr fest.';
+
+  @override
+  String get signupName => 'Name';
+
+  @override
+  String get signupConfirmPassword => 'Passwort bestätigen';
+
+  @override
+  String get signupCreating => 'Wird erstellt …';
+
+  @override
+  String get signupAcceptTerms =>
+      'Bitte akzeptiere die Bedingungen, um dein Konto zu erstellen.';
+
+  @override
+  String get signupAgreeLabel =>
+      'Ich stimme den Nutzungsbedingungen und der Datenschutzerklärung zu';
+
+  @override
+  String get signupAgreePrefix => 'Ich stimme den ';
+
+  @override
+  String get signupTermsShort => 'Nutzungsbedingungen';
+
+  @override
+  String get signupAnd => ' und der ';
+
+  @override
+  String get signupAgreeSuffix => ' zu';
+
+  @override
+  String get verifyTitle => 'Schau in dein Postfach';
+
+  @override
+  String get verifyTitleBlocking => 'Bestätige deine E-Mail, um weiterzumachen';
+
+  @override
+  String get verifyBodyNoEmail =>
+      'Wir haben dir einen Bestätigungslink geschickt. Öffne ihn, dann geht es hier von selbst weiter.';
+
+  @override
+  String verifyBodyWithEmail(String email) {
+    return 'Wir haben einen Bestätigungslink an $email geschickt. Öffne ihn, dann geht es hier von selbst weiter.';
+  }
+
+  @override
+  String get verifyBlockingNote =>
+      'Dein Training, dein Gewicht und deine Ernährungseinträge sind sicher. Mit der Bestätigung behältst du den Zugriff auf dein Konto, auch wenn du das Gerät wechselst.';
+
+  @override
+  String get verifyWaiting => 'Warte auf die Bestätigung …';
+
+  @override
+  String get verifyConfirmed => 'Ich habe bestätigt';
+
+  @override
+  String get verifyResend => 'E-Mail erneut senden';
+
+  @override
+  String verifyResendIn(int seconds) {
+    return 'Erneut senden in $seconds s';
+  }
+
+  @override
+  String get verifyEmailSent => 'Bestätigungs-E-Mail gesendet.';
+
+  @override
+  String get verifySignOut => 'Abmelden und andere E-Mail verwenden';
+
+  @override
+  String get verifyNotNow => 'Nicht jetzt';
+
+  @override
+  String get verifiedTitle => 'E-Mail bestätigt';
+
+  @override
+  String get verifiedBody => 'Dein Konto ist gesichert.';
+
+  @override
+  String get verifiedContinue => 'Weiter';
+
+  @override
   String get dashboardFighter => 'Athlet';
 
   @override

@@ -26,7 +26,7 @@ class AppType {
         fontSize: 14,
         height: 20 / 14,
         fontWeight: FontWeight.w500,
-        color: AppColors.googleText,
+        color: AppColors.googleDarkText,
       );
 
   static TextStyle _oswald(

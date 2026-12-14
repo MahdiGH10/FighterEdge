@@ -64,6 +64,7 @@ import 'package:fighter_edge/notifications/reminder_gateway.dart';
 import 'package:fighter_edge/notifications/unavailable_reminder_gateway.dart';
 import 'package:fighter_edge/observability/telemetry.dart';
 import 'package:fighter_edge/privacy/consent.dart';
+import 'package:fighter_edge/screens/auth/auth_gate.dart';
 import 'package:fighter_edge/screens/auth/login_screen.dart';
 import 'package:fighter_edge/screens/auth/signup_screen.dart';
 import 'package:fighter_edge/screens/auth/verify_email_screen.dart';
@@ -857,6 +858,12 @@ void main() {
   setUpAll(_loadFonts);
 
   // --- Auth ---------------------------------------------------------------
+
+  _shot('s00_start', 'Start', (tester, snap) async {
+    final repo = await makeRepo();
+    await _mount(tester, _app(const AuthGate(), repo: repo));
+    await snap();
+  });
 
   _shot('s01_login', 'Login', (tester, snap) async {
     final repo = await makeRepo();

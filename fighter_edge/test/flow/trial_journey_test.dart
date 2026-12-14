@@ -66,7 +66,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Sign up and walk the onboarding questions.
-    await tester.tap(find.text('Create account'));
+    await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'Ayoub');
     await tester.enterText(find.byType(TextField).at(1), 'trial@test.com');

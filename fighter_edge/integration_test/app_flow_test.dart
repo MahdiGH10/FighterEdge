@@ -56,9 +56,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Land on login, go to signup.
-      expect(find.text('Welcome back'), findsOneWidget);
-      await _tapVisible(tester, find.text('Create account'));
+      // 1. Land on the start screen, go to signup.
+      expect(find.text('Get started'), findsOneWidget);
+      await _tapVisible(tester, find.text('Get started'));
 
       // 2. Create an account.
       await _enterTextVisible(tester, find.byType(TextField).at(0), 'Ayoub');
@@ -162,7 +162,7 @@ void main() {
       await _ensureVisible(tester, find.text("You're on Pro"));
       expect(find.text("You're on Pro"), findsOneWidget);
 
-      // 9. Sign out from Profile -> back to login.
+      // 9. Sign out from Profile -> back to the start screen.
       await _tapVisible(
         tester,
         find.byIcon(AppIcons.caretLeft),
@@ -175,7 +175,7 @@ void main() {
       await tester.pumpAndSettle();
       await _tapVisible(tester, find.widgetWithText(GhostButton, 'Sign out'));
 
-      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
     },
   );
 }

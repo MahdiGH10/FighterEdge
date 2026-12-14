@@ -909,7 +909,7 @@ class LEn extends L {
   String get authPassword => 'Password';
 
   @override
-  String get authSignIn => 'Sign In';
+  String get authSignIn => 'Sign in';
 
   @override
   String get authSigningIn => 'Signing in...';
@@ -928,6 +928,125 @@ class LEn extends L {
 
   @override
   String get authHidePassword => 'Hide password';
+
+  @override
+  String get authGenericError => 'Something went wrong. Try again.';
+
+  @override
+  String get authOr => 'OR';
+
+  @override
+  String get authBack => 'Back';
+
+  @override
+  String get authSignInProgress => 'Signing in…';
+
+  @override
+  String get authContinueGoogle => 'Continue with Google';
+
+  @override
+  String get authContinueApple => 'Continue with Apple';
+
+  @override
+  String get authEmailCode => 'Email me a sign-in code';
+
+  @override
+  String get authMoreWays => 'More ways to sign in';
+
+  @override
+  String get startPromise => 'Training, food and fight week, built around you.';
+
+  @override
+  String get startGetStarted => 'Get started';
+
+  @override
+  String get startHaveAccount => 'I have an account';
+
+  @override
+  String get signupTitle => 'Start your camp';
+
+  @override
+  String get signupSubtitle => 'Track training, weight, nutrition and more.';
+
+  @override
+  String get signupName => 'Name';
+
+  @override
+  String get signupConfirmPassword => 'Confirm password';
+
+  @override
+  String get signupCreating => 'Creating…';
+
+  @override
+  String get signupAcceptTerms =>
+      'Please accept the terms to create your account.';
+
+  @override
+  String get signupAgreeLabel =>
+      'I agree to the Terms of Service and Privacy Policy';
+
+  @override
+  String get signupAgreePrefix => 'I agree to the ';
+
+  @override
+  String get signupTermsShort => 'Terms';
+
+  @override
+  String get signupAnd => ' & ';
+
+  @override
+  String get signupAgreeSuffix => '';
+
+  @override
+  String get verifyTitle => 'Check your inbox';
+
+  @override
+  String get verifyTitleBlocking => 'Confirm your email to continue';
+
+  @override
+  String get verifyBodyNoEmail =>
+      'We sent you a verification link. Open it and this screen will continue on its own.';
+
+  @override
+  String verifyBodyWithEmail(String email) {
+    return 'We sent a verification link to $email. Open it and this screen will continue on its own.';
+  }
+
+  @override
+  String get verifyBlockingNote =>
+      'Your training, weight and fuel logs are safe. Verifying keeps access to your account if you ever change device.';
+
+  @override
+  String get verifyWaiting => 'Waiting for confirmation…';
+
+  @override
+  String get verifyConfirmed => 'I\'ve confirmed';
+
+  @override
+  String get verifyResend => 'Resend email';
+
+  @override
+  String verifyResendIn(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get verifyEmailSent => 'Verification email sent.';
+
+  @override
+  String get verifySignOut => 'Sign out and use a different email';
+
+  @override
+  String get verifyNotNow => 'Not now';
+
+  @override
+  String get verifiedTitle => 'Email confirmed';
+
+  @override
+  String get verifiedBody => 'Your account is secured.';
+
+  @override
+  String get verifiedContinue => 'Continue';
 
   @override
   String get dashboardFighter => 'Fighter';

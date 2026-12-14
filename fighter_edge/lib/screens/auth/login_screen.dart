@@ -36,6 +36,11 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscure = true;
   bool _attempted = false;
 
+  /// Apple and the emailed code stay tucked away until asked for: Google is
+  /// the one most people want, and three provider buttons beside a form is a
+  /// wall of choices.
+  bool _moreWays = false;
+
   String? get _emailError {
     if (!_attempted || validateEmailAddress(_email.text) == null) return null;
     final l = L.of(context);
@@ -91,195 +96,213 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final l = L.of(context);
     final auth = context.watch<AuthController>();
-    final hasSecondaryAuth =
-        auth.supportsGoogle || auth.supportsApple || auth.supportsMagicLink;
+    final hasMoreWays = auth.supportsApple || auth.supportsMagicLink;
+    final hasSecondaryAuth = auth.supportsGoogle || hasMoreWays;
+    final quietLink = AppType.subhead(
+        weight: FontWeight.w600,
+        color: AppAccessibility.textSecondary(context));
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/login_background.webp',
-            fit: BoxFit.cover,
-            // Decoded at the device's physical width instead of the source
-            // asset's full resolution (audit P-7) — this is a background
-            // behind a dark gradient, so nothing visible is lost.
-            cacheWidth: (MediaQuery.sizeOf(context).width *
-                    MediaQuery.devicePixelRatioOf(context))
-                .round(),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColors.background.withValues(alpha: 0.55),
-                  AppColors.background.withValues(alpha: 0.88),
-                  AppColors.background,
-                ],
-                stops: const [0.0, 0.45, 0.85],
-              ),
-            ),
-          ),
+          const AuthBackdrop(),
           SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(Insets.xl),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(height: Insets.xl),
-                      const BrandLogo(scale: 1.1),
-                      const SizedBox(height: Insets.xxl),
-                      Text(l.authWelcomeBack,
-                          textAlign: TextAlign.center, style: AppType.title1()),
-                      const SizedBox(height: Insets.xs),
-                      Text(l.authWelcomeBackSubtitle,
-                          textAlign: TextAlign.center,
-                          style:
-                              AppType.subhead(color: AppColors.textSecondary)),
-                      const SizedBox(height: Insets.xl),
-                      // One autofill group so a password manager fills both
-                      // fields from a single saved login.
-                      AutofillGroup(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            AppTextField(
-                              controller: _email,
-                              focusNode: _emailFocus,
-                              label: l.authEmail,
-                              errorText: _emailError,
-                              multilineError: true,
-                              onChanged: _updateValidation,
-                              icon: AppIcons.envelopeSimple,
-                              keyboardType: TextInputType.emailAddress,
-                              autofillHints: const [
-                                AutofillHints.email,
-                                AutofillHints.username,
-                              ],
-                            ),
-                            const SizedBox(height: Insets.md),
-                            AppTextField(
-                              controller: _password,
-                              focusNode: _passwordFocus,
-                              label: l.authPassword,
-                              errorText: _passwordError,
-                              multilineError: true,
-                              onChanged: _updateValidation,
-                              icon: AppIcons.lockSimple,
-                              obscure: _obscure,
-                              autofillHints: const [AutofillHints.password],
-                              textInputAction: TextInputAction.done,
-                              onSubmitted: (_) => _signIn(),
-                              suffix: IconButton(
-                                tooltip: _obscure
-                                    ? l.authShowPassword
-                                    : l.authHidePassword,
-                                icon: Icon(
-                                    _obscure ? AppIcons.eyeSlash : AppIcons.eye,
-                                    color: AppColors.textMuted,
-                                    size: 20),
-                                onPressed: () =>
-                                    setState(() => _obscure = !_obscure),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () => AppNavigation.push(
-                            context,
-                            AppRoutes.forgotPassword,
-                            fallbackBuilder: (_) =>
-                                const ForgotPasswordScreen(),
-                          ),
-                          child: Text(l.authForgotPassword,
-                              style: AppType.subhead(
-                                  weight: FontWeight.w600,
-                                  color: AppColors.accentText)),
-                        ),
-                      ),
-                      const SizedBox(height: Insets.sm),
-                      PrimaryButton(
-                        auth.isBusy ? 'Signing in…' : 'Sign in',
-                        expand: true,
-                        onPressed: auth.isBusy ? null : _signIn,
-                      ),
-                      if (hasSecondaryAuth) ...[
-                        const SizedBox(height: Insets.xl),
-                        const OrDivider(),
-                        const SizedBox(height: Insets.xl),
-                        if (auth.supportsGoogle) ...[
-                          SocialButton(
-                            google: true,
-                            label: 'Continue with Google',
-                            onPressed: auth.isBusy
-                                ? null
-                                : () => _social(auth.signInWithGoogle),
-                          ),
-                          const SizedBox(height: Insets.md),
-                        ],
-                        if (auth.supportsApple) ...[
-                          SocialButton(
-                            icon: AppIcons.appleLogo,
-                            label: 'Continue with Apple',
-                            onPressed: auth.isBusy
-                                ? null
-                                : () => _social(auth.signInWithApple),
-                          ),
-                          const SizedBox(height: Insets.md),
-                        ],
-                        if (auth.supportsMagicLink)
-                          SocialButton(
-                            icon: AppIcons.envelopeSimple,
-                            label: 'Email me a sign-in code',
-                            onPressed: auth.isBusy
-                                ? null
-                                : () => AppNavigation.push(
-                                      context,
-                                      AppRoutes.magicLink,
-                                      fallbackBuilder: (_) =>
-                                          const MagicLinkScreen(),
-                                    ),
-                          ),
-                      ],
-                      const SizedBox(height: Insets.xl),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+            child: Stack(
+              children: [
+                Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(Insets.xl),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                          maxWidth: LayoutTokens.authContentWidth),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text("New here? ",
+                          const SizedBox(height: Insets.xl),
+                          const BrandLogo(scale: 1.1),
+                          const SizedBox(height: Insets.xxl),
+                          Text(l.authWelcomeBack,
+                              textAlign: TextAlign.center,
+                              style: AppType.title1()),
+                          const SizedBox(height: Insets.xs),
+                          Text(l.authWelcomeBackSubtitle,
+                              textAlign: TextAlign.center,
                               style: AppType.subhead(
                                   color: AppColors.textSecondary)),
-                          PressScale(
-                            onTap: () => AppNavigation.push(
-                              context,
-                              AppRoutes.signup,
-                              fallbackBuilder: (_) => const SignupScreen(),
+                          const SizedBox(height: Insets.xl),
+                          // One autofill group so a password manager fills
+                          // both fields from a single saved login.
+                          AutofillGroup(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                AppTextField(
+                                  controller: _email,
+                                  focusNode: _emailFocus,
+                                  label: l.authEmail,
+                                  errorText: _emailError,
+                                  multilineError: true,
+                                  onChanged: _updateValidation,
+                                  icon: AppIcons.envelopeSimple,
+                                  keyboardType: TextInputType.emailAddress,
+                                  autofillHints: const [
+                                    AutofillHints.email,
+                                    AutofillHints.username,
+                                  ],
+                                ),
+                                const SizedBox(height: Insets.md),
+                                AppTextField(
+                                  controller: _password,
+                                  focusNode: _passwordFocus,
+                                  label: l.authPassword,
+                                  errorText: _passwordError,
+                                  multilineError: true,
+                                  onChanged: _updateValidation,
+                                  icon: AppIcons.lockSimple,
+                                  obscure: _obscure,
+                                  autofillHints: const [AutofillHints.password],
+                                  textInputAction: TextInputAction.done,
+                                  onSubmitted: (_) => _signIn(),
+                                  suffix: IconButton(
+                                    tooltip: _obscure
+                                        ? l.authShowPassword
+                                        : l.authHidePassword,
+                                    icon: Icon(
+                                        _obscure
+                                            ? AppIcons.eyeSlash
+                                            : AppIcons.eye,
+                                        color: AppColors.textMuted,
+                                        size: IconSizes.row),
+                                    onPressed: () =>
+                                        setState(() => _obscure = !_obscure),
+                                  ),
+                                ),
+                              ],
                             ),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                  minHeight: AppAccessibility.minTouchTarget),
-                              child: Center(
-                                  widthFactor: 1,
-                                  child: Text('Create account',
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: () => AppNavigation.push(
+                                context,
+                                AppRoutes.forgotPassword,
+                                fallbackBuilder: (_) =>
+                                    const ForgotPasswordScreen(),
+                              ),
+                              child:
+                                  Text(l.authForgotPassword, style: quietLink),
+                            ),
+                          ),
+                          const SizedBox(height: Insets.sm),
+                          PrimaryButton(
+                            auth.isBusy ? l.authSignInProgress : l.authSignIn,
+                            expand: true,
+                            onPressed: auth.isBusy ? null : _signIn,
+                          ),
+                          if (hasSecondaryAuth) ...[
+                            const SizedBox(height: Insets.xl),
+                            const OrDivider(),
+                            const SizedBox(height: Insets.xl),
+                            if (auth.supportsGoogle)
+                              SocialButton(
+                                google: true,
+                                label: l.authContinueGoogle,
+                                onPressed: auth.isBusy
+                                    ? null
+                                    : () => _social(auth.signInWithGoogle),
+                              ),
+                            if (hasMoreWays && !_moreWays)
+                              Center(
+                                child: TextButton(
+                                  onPressed: () =>
+                                      setState(() => _moreWays = true),
+                                  child: Text(l.authMoreWays, style: quietLink),
+                                ),
+                              ),
+                            if (hasMoreWays && _moreWays) ...[
+                              if (auth.supportsApple) ...[
+                                if (auth.supportsGoogle)
+                                  const SizedBox(height: Insets.md),
+                                SocialButton(
+                                  icon: AppIcons.appleLogo,
+                                  label: l.authContinueApple,
+                                  onPressed: auth.isBusy
+                                      ? null
+                                      : () => _social(auth.signInWithApple),
+                                ),
+                              ],
+                              if (auth.supportsMagicLink) ...[
+                                if (auth.supportsGoogle || auth.supportsApple)
+                                  const SizedBox(height: Insets.md),
+                                SocialButton(
+                                  icon: AppIcons.envelopeSimple,
+                                  label: l.authEmailCode,
+                                  onPressed: auth.isBusy
+                                      ? null
+                                      : () => AppNavigation.push(
+                                            context,
+                                            AppRoutes.magicLink,
+                                            fallbackBuilder: (_) =>
+                                                const MagicLinkScreen(),
+                                          ),
+                                ),
+                              ],
+                            ],
+                          ],
+                          const SizedBox(height: Insets.xl),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text('${l.authNoAccount} ',
+                                  style: AppType.subhead(
+                                      color: AppColors.textSecondary)),
+                              PressScale(
+                                onTap: () => AppNavigation.replace(
+                                  context,
+                                  AppRoutes.signup,
+                                  fallbackBuilder: (_) => const SignupScreen(),
+                                ),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                      minHeight:
+                                          AppAccessibility.minTouchTarget),
+                                  child: Center(
+                                    widthFactor: 1,
+                                    child: Text(
+                                      l.authCreateAccount,
                                       style: AppType.subhead(
-                                          weight: FontWeight.w700,
-                                          color: AppColors.accentText))),
-                            ),
+                                              weight: FontWeight.w700,
+                                              color: AppColors.textPrimary)
+                                          .copyWith(
+                                              decoration:
+                                                  TextDecoration.underline),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                // Reached from the start screen, so there is somewhere to go
+                // back to. As the root of a bare test it has no route below.
+                if (Navigator.of(context).canPop())
+                  Positioned(
+                    top: Insets.xs,
+                    left: Insets.xs,
+                    child: IconButton(
+                      tooltip: l.authBack,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(AppIcons.caretLeft,
+                          color: AppColors.textPrimary),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],

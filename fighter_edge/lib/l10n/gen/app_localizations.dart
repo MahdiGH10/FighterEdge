@@ -1666,7 +1666,7 @@ abstract class L {
   /// No description provided for @authSignIn.
   ///
   /// In en, this message translates to:
-  /// **'Sign In'**
+  /// **'Sign in'**
   String get authSignIn;
 
   /// No description provided for @authSigningIn.
@@ -1704,6 +1704,228 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get authHidePassword;
+
+  /// No description provided for @authGenericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get authGenericError;
+
+  /// No description provided for @authOr.
+  ///
+  /// In en, this message translates to:
+  /// **'OR'**
+  String get authOr;
+
+  /// No description provided for @authBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get authBack;
+
+  /// No description provided for @authSignInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get authSignInProgress;
+
+  /// No description provided for @authContinueGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get authContinueGoogle;
+
+  /// No description provided for @authContinueApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get authContinueApple;
+
+  /// No description provided for @authEmailCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me a sign-in code'**
+  String get authEmailCode;
+
+  /// No description provided for @authMoreWays.
+  ///
+  /// In en, this message translates to:
+  /// **'More ways to sign in'**
+  String get authMoreWays;
+
+  /// No description provided for @startPromise.
+  ///
+  /// In en, this message translates to:
+  /// **'Training, food and fight week, built around you.'**
+  String get startPromise;
+
+  /// No description provided for @startGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get startGetStarted;
+
+  /// No description provided for @startHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I have an account'**
+  String get startHaveAccount;
+
+  /// No description provided for @signupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your camp'**
+  String get signupTitle;
+
+  /// No description provided for @signupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track training, weight, nutrition and more.'**
+  String get signupSubtitle;
+
+  /// No description provided for @signupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get signupName;
+
+  /// No description provided for @signupConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get signupConfirmPassword;
+
+  /// No description provided for @signupCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating…'**
+  String get signupCreating;
+
+  /// No description provided for @signupAcceptTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the terms to create your account.'**
+  String get signupAcceptTerms;
+
+  /// No description provided for @signupAgreeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the Terms of Service and Privacy Policy'**
+  String get signupAgreeLabel;
+
+  /// No description provided for @signupAgreePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the '**
+  String get signupAgreePrefix;
+
+  /// No description provided for @signupTermsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get signupTermsShort;
+
+  /// No description provided for @signupAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' & '**
+  String get signupAnd;
+
+  /// No description provided for @signupAgreeSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **''**
+  String get signupAgreeSuffix;
+
+  /// No description provided for @verifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox'**
+  String get verifyTitle;
+
+  /// No description provided for @verifyTitleBlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email to continue'**
+  String get verifyTitleBlocking;
+
+  /// No description provided for @verifyBodyNoEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent you a verification link. Open it and this screen will continue on its own.'**
+  String get verifyBodyNoEmail;
+
+  /// No description provided for @verifyBodyWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a verification link to {email}. Open it and this screen will continue on its own.'**
+  String verifyBodyWithEmail(String email);
+
+  /// No description provided for @verifyBlockingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your training, weight and fuel logs are safe. Verifying keeps access to your account if you ever change device.'**
+  String get verifyBlockingNote;
+
+  /// No description provided for @verifyWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation…'**
+  String get verifyWaiting;
+
+  /// No description provided for @verifyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve confirmed'**
+  String get verifyConfirmed;
+
+  /// No description provided for @verifyResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get verifyResend;
+
+  /// No description provided for @verifyResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {seconds}s'**
+  String verifyResendIn(int seconds);
+
+  /// No description provided for @verifyEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email sent.'**
+  String get verifyEmailSent;
+
+  /// No description provided for @verifySignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out and use a different email'**
+  String get verifySignOut;
+
+  /// No description provided for @verifyNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get verifyNotNow;
+
+  /// No description provided for @verifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed'**
+  String get verifiedTitle;
+
+  /// No description provided for @verifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is secured.'**
+  String get verifiedBody;
+
+  /// No description provided for @verifiedContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get verifiedContinue;
 
   /// No description provided for @dashboardFighter.
   ///
