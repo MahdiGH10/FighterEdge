@@ -7,7 +7,12 @@ import 'package:fighter_edge/features/edge_fuel/presentation/screens/edge_fuel_s
 import 'package:fighter_edge/screens/onboarding/onboarding_screen.dart';
 import 'package:fighter_edge/screens/profile_screen.dart';
 import 'package:fighter_edge/screens/first_run/first_week_checklist.dart';
-import 'package:fighter_edge/screens/session_log_dialog.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/intensity.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/planned_block.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/planned_session.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/session_kind.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/session_template.dart';
+import 'package:fighter_edge/screens/session_finish_sheet.dart';
 import 'package:fighter_edge/screens/training_camp_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -130,15 +135,26 @@ void main() {
     expect(find.text('30-Sekunden-Rundgang starten'), findsOneWidget);
 
     await tester.pumpWidget(wrapApp(
-      const SessionLogDialog(
-        title: 'Sparring',
-        initialRpe: 0,
-        initialNote: '',
+      Scaffold(
+        body: SessionFinishSheet(
+          session: PlannedSession(
+            id: '2026-10-23.skill',
+            date: DateTime(2026, 10, 23),
+            kind: SessionKind.skill,
+            intensity: Intensity.moderate,
+            titleKey: 'skill',
+            estimatedMinutes: 45,
+            blocks: const [PlannedBlock(kind: BlockKind.main, minutes: 45)],
+          ),
+          title: 'Sparring',
+        ),
       ),
       repo: repo,
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Sparring erfassen'), findsOneWidget);
-    expect(find.text('Kurze Notiz'), findsOneWidget);
+    expect(find.text('Wie hart war es?'), findsOneWidget);
+    expect(find.text('Sparring'), findsOneWidget);
+    expect(find.text('6 locker · 10 am Limit'), findsOneWidget);
+    expect(find.text('Notiz (optional)'), findsOneWidget);
   });
 }

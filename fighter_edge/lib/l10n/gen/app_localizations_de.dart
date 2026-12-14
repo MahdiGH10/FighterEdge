@@ -470,14 +470,6 @@ class LDe extends L {
   String get firstWinContinue => 'Weiter so';
 
   @override
-  String sessionLogRpe(int value) {
-    return 'Belastung $value / 10';
-  }
-
-  @override
-  String get sessionLogReflection => 'Kurze Notiz';
-
-  @override
   String get timerTitle => 'Runden-Timer';
 
   @override
@@ -3278,7 +3270,7 @@ class LDe extends L {
 
   @override
   String get dayOneUnlockSession =>
-      'Ecken-Hinweise in jeder Pause des Rundentimers';
+      'Coaching-Hinweise in jeder Pause des Rundentimers';
 
   @override
   String get dayOneUnlockDrills =>
@@ -3290,4 +3282,111 @@ class LDe extends L {
 
   @override
   String get dayOneStart => 'Los geht\'s';
+
+  @override
+  String get sessionPlayerClose => 'Einheit schließen';
+
+  @override
+  String get sessionPlayerFinish => 'Beenden';
+
+  @override
+  String get sessionPlayerSkip => 'Überspringen';
+
+  @override
+  String get sessionPlayerPause => 'Pause';
+
+  @override
+  String get sessionPlayerResume => 'Weiter';
+
+  @override
+  String get sessionPlayerRest => 'Pause';
+
+  @override
+  String get sessionPlayerWarmUp => 'Aufwärmen';
+
+  @override
+  String sessionPlayerRoundOf(int round, int rounds) {
+    return 'Runde $round von $rounds';
+  }
+
+  @override
+  String get sessionPlayerConditioning => 'Kondition';
+
+  @override
+  String get sessionPlayerStrength => 'Kraft';
+
+  @override
+  String get sessionPlayerMain => 'Einheit';
+
+  @override
+  String get sessionPlayerCoolDown => 'Abkühlen';
+
+  @override
+  String get sessionPlayerDone => 'Fertig';
+
+  @override
+  String get sessionPlayerStatusDone => 'Der Timer ist abgelaufen';
+
+  @override
+  String get sessionPlayerStatusRunning => 'Läuft';
+
+  @override
+  String get sessionPlayerStatusPaused => 'Pausiert';
+
+  @override
+  String get sessionPlayerComingUp => 'Als Nächstes';
+
+  @override
+  String get sessionPlayerFinishHint =>
+      'Beende die Einheit und halte deine Belastung fest.';
+
+  @override
+  String sessionPlayerTimeLeft(String time) {
+    return 'Noch $time';
+  }
+
+  @override
+  String get sessionPlayerProgress => 'Fortschritt der Einheit';
+
+  @override
+  String get sessionFinishTitle => 'Wie hart war es?';
+
+  @override
+  String get sessionFinishEffortHint => '6 locker · 10 am Limit';
+
+  @override
+  String sessionFinishEffortLabel(int value) {
+    return 'Belastung $value von 10';
+  }
+
+  @override
+  String get sessionFinishNoteLabel => 'Notiz (optional)';
+
+  @override
+  String get sessionFinishNotNow => 'Nicht jetzt';
+
+  @override
+  String get sessionFinishSavedTitle => 'Einheit gespeichert';
+
+  @override
+  String sessionFinishRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Runden',
+      one: '1 Runde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sessionFinishWeekProgress(int completed, int target) {
+    return '$completed von $target diese Woche';
+  }
+
+  @override
+  String get sessionFinishDone => 'Fertig';
+
+  @override
+  String get timerResetSemantics => 'Timer zurücksetzen';
 }

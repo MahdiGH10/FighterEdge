@@ -13,6 +13,7 @@ import '../widgets/premium_effects.dart';
 import '../widgets/press_scale.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/progress_ring.dart';
+import '../widgets/segmented_tabs.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/grouped_list.dart';
 
@@ -269,6 +270,12 @@ class _SelectorStates extends StatelessWidget {
         FilterChips(
           options: const ['Boxing', 'Wrestling', 'BJJ', 'Recovery'],
           selectedIndex: 0,
+          onSelected: (_) {},
+        ),
+        const SizedBox(height: Insets.md),
+        SegmentedTabs(
+          labels: const ['Week', 'History', 'Drills', 'Reaction'],
+          selected: 0,
           onSelected: (_) {},
         ),
       ],

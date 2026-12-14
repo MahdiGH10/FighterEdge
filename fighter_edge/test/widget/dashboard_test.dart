@@ -174,9 +174,24 @@ void main() {
     await tester.tap(find.text('Log session'));
     await tester.pumpAndSettle();
     expect(find.byType(RoundTimerScreen), findsNothing);
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('How hard was it?'), findsOneWidget);
     expect(plan.todaySession, isNotNull);
+    // Nothing is chosen for the athlete: Save waits for an effort.
+    expect(
+        tester
+            .widget<PrimaryButton>(
+                find.byKey(const ValueKey('session-finish-save')))
+            .onPressed,
+        isNull);
+    await tester.tap(find.descendant(
+        of: find.byKey(const ValueKey('session-finish-effort')),
+        matching: find.text('7')));
+    await tester.pump();
     await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Session logged'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('session-finish-done')));
     await tester.pumpAndSettle();
     expect(plan.todaySession, isNull);
     expect(plan.todayRow!.status, SessionStatus.completed);
@@ -212,7 +227,7 @@ void main() {
     await tester.tap(find.text('Log session'));
     await tester.pumpAndSettle();
     expect(blocked, isTrue);
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('How hard was it?'), findsNothing);
     expect(state.trainingLog, isEmpty);
   });
 

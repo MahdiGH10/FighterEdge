@@ -1027,7 +1027,7 @@ void main() {
     await snap();
   });
 
-  _shot('s17_session_finish', 'Session player, finish sheet',
+  _shot('s17_session_finish', 'Session player, finish sheet: effort',
       (tester, snap) async {
     await _openScreen(
       tester,
@@ -1039,7 +1039,27 @@ void main() {
     await snap();
   });
 
-  _shot('s18_log_session', 'Log session dialog', (tester, snap) async {
+  _shot('s17b_session_recap', 'Session player, finish sheet: recap',
+      (tester, snap) async {
+    await _openScreen(
+      tester,
+      (w) => SessionPlayerScreen(session: w.plan.todaySession!.session),
+      settle: false,
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    await _tap(tester, find.text('Finish'));
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byKey(const ValueKey('session-finish-effort')),
+        matching: find.text('8'),
+      ),
+    );
+    await _tap(tester, find.byKey(const ValueKey('session-finish-save')));
+    await snap();
+  });
+
+  _shot('s18_log_session', 'Train, log session sheet', (tester, snap) async {
     await _openTrain(tester);
     await _tapFirstOf(tester, [
       find.byKey(const ValueKey('primary-session-log')),
@@ -1099,7 +1119,8 @@ void main() {
     await snap();
   });
 
-  _shot('s24_round_timer_done', 'Round timer, finished', (tester, snap) async {
+  _shot('s24_round_timer_done', 'Round timer, finished (standalone)',
+      (tester, snap) async {
     var t = DateTime(2026, 12, 15, 18);
     await _openRoundTimer(tester, Clock(() => t));
     await tester.tap(find.text('Start'));

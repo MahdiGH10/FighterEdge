@@ -161,12 +161,18 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel(RegExp(r'^Log ')).first);
       await tester.pumpAndSettle();
+      await tester.tap(find.descendant(
+          of: find.byKey(const ValueKey('session-finish-effort')),
+          matching: find.text('7')));
       await tester.enterText(find.byType(TextField), 'felt sharp on entries');
       await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('session-finish-done')));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
       expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byKey(const ValueKey('session-finish-sheet')), findsNothing);
       expect(state.trainingLog.any((e) => e.note == 'felt sharp on entries'),
           isTrue);
     });

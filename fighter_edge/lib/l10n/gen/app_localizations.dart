@@ -901,18 +901,6 @@ abstract class L {
   /// **'Keep going'**
   String get firstWinContinue;
 
-  /// No description provided for @sessionLogRpe.
-  ///
-  /// In en, this message translates to:
-  /// **'RPE {value} / 10'**
-  String sessionLogRpe(int value);
-
-  /// No description provided for @sessionLogReflection.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick reflection'**
-  String get sessionLogReflection;
-
   /// No description provided for @timerTitle.
   ///
   /// In en, this message translates to:
@@ -5598,6 +5586,186 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Let\'s go'**
   String get dayOneStart;
+
+  /// No description provided for @sessionPlayerClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close session'**
+  String get sessionPlayerClose;
+
+  /// No description provided for @sessionPlayerFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get sessionPlayerFinish;
+
+  /// No description provided for @sessionPlayerSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get sessionPlayerSkip;
+
+  /// No description provided for @sessionPlayerPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get sessionPlayerPause;
+
+  /// No description provided for @sessionPlayerResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get sessionPlayerResume;
+
+  /// No description provided for @sessionPlayerRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get sessionPlayerRest;
+
+  /// No description provided for @sessionPlayerWarmUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-up'**
+  String get sessionPlayerWarmUp;
+
+  /// No description provided for @sessionPlayerRoundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} of {rounds}'**
+  String sessionPlayerRoundOf(int round, int rounds);
+
+  /// No description provided for @sessionPlayerConditioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditioning'**
+  String get sessionPlayerConditioning;
+
+  /// No description provided for @sessionPlayerStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get sessionPlayerStrength;
+
+  /// No description provided for @sessionPlayerMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get sessionPlayerMain;
+
+  /// No description provided for @sessionPlayerCoolDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool-down'**
+  String get sessionPlayerCoolDown;
+
+  /// No description provided for @sessionPlayerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get sessionPlayerDone;
+
+  /// No description provided for @sessionPlayerStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Session timer finished'**
+  String get sessionPlayerStatusDone;
+
+  /// No description provided for @sessionPlayerStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get sessionPlayerStatusRunning;
+
+  /// No description provided for @sessionPlayerStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get sessionPlayerStatusPaused;
+
+  /// No description provided for @sessionPlayerComingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get sessionPlayerComingUp;
+
+  /// No description provided for @sessionPlayerFinishHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish and record your effort.'**
+  String get sessionPlayerFinishHint;
+
+  /// No description provided for @sessionPlayerTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Time left {time}'**
+  String sessionPlayerTimeLeft(String time);
+
+  /// No description provided for @sessionPlayerProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Session progress'**
+  String get sessionPlayerProgress;
+
+  /// No description provided for @sessionFinishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How hard was it?'**
+  String get sessionFinishTitle;
+
+  /// No description provided for @sessionFinishEffortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6 steady · 10 all out'**
+  String get sessionFinishEffortHint;
+
+  /// No description provided for @sessionFinishEffortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort {value} of 10'**
+  String sessionFinishEffortLabel(int value);
+
+  /// No description provided for @sessionFinishNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get sessionFinishNoteLabel;
+
+  /// No description provided for @sessionFinishNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get sessionFinishNotNow;
+
+  /// No description provided for @sessionFinishSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Session logged'**
+  String get sessionFinishSavedTitle;
+
+  /// No description provided for @sessionFinishRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 round} other{{count} rounds}}'**
+  String sessionFinishRounds(int count);
+
+  /// No description provided for @sessionFinishWeekProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {target} this week'**
+  String sessionFinishWeekProgress(int completed, int target);
+
+  /// No description provided for @sessionFinishDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get sessionFinishDone;
+
+  /// No description provided for @timerResetSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the timer'**
+  String get timerResetSemantics;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

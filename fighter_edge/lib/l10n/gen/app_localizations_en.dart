@@ -465,14 +465,6 @@ class LEn extends L {
   String get firstWinContinue => 'Keep going';
 
   @override
-  String sessionLogRpe(int value) {
-    return 'RPE $value / 10';
-  }
-
-  @override
-  String get sessionLogReflection => 'Quick reflection';
-
-  @override
   String get timerTitle => 'Round Timer';
 
   @override
@@ -3257,4 +3249,110 @@ class LEn extends L {
 
   @override
   String get dayOneStart => 'Let\'s go';
+
+  @override
+  String get sessionPlayerClose => 'Close session';
+
+  @override
+  String get sessionPlayerFinish => 'Finish';
+
+  @override
+  String get sessionPlayerSkip => 'Skip';
+
+  @override
+  String get sessionPlayerPause => 'Pause';
+
+  @override
+  String get sessionPlayerResume => 'Resume';
+
+  @override
+  String get sessionPlayerRest => 'Rest';
+
+  @override
+  String get sessionPlayerWarmUp => 'Warm-up';
+
+  @override
+  String sessionPlayerRoundOf(int round, int rounds) {
+    return 'Round $round of $rounds';
+  }
+
+  @override
+  String get sessionPlayerConditioning => 'Conditioning';
+
+  @override
+  String get sessionPlayerStrength => 'Strength';
+
+  @override
+  String get sessionPlayerMain => 'Session';
+
+  @override
+  String get sessionPlayerCoolDown => 'Cool-down';
+
+  @override
+  String get sessionPlayerDone => 'Done';
+
+  @override
+  String get sessionPlayerStatusDone => 'Session timer finished';
+
+  @override
+  String get sessionPlayerStatusRunning => 'In progress';
+
+  @override
+  String get sessionPlayerStatusPaused => 'Paused';
+
+  @override
+  String get sessionPlayerComingUp => 'Coming up';
+
+  @override
+  String get sessionPlayerFinishHint => 'Finish and record your effort.';
+
+  @override
+  String sessionPlayerTimeLeft(String time) {
+    return 'Time left $time';
+  }
+
+  @override
+  String get sessionPlayerProgress => 'Session progress';
+
+  @override
+  String get sessionFinishTitle => 'How hard was it?';
+
+  @override
+  String get sessionFinishEffortHint => '6 steady · 10 all out';
+
+  @override
+  String sessionFinishEffortLabel(int value) {
+    return 'Effort $value of 10';
+  }
+
+  @override
+  String get sessionFinishNoteLabel => 'Note (optional)';
+
+  @override
+  String get sessionFinishNotNow => 'Not now';
+
+  @override
+  String get sessionFinishSavedTitle => 'Session logged';
+
+  @override
+  String sessionFinishRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sessionFinishWeekProgress(int completed, int target) {
+    return '$completed of $target this week';
+  }
+
+  @override
+  String get sessionFinishDone => 'Done';
+
+  @override
+  String get timerResetSemantics => 'Reset the timer';
 }

@@ -153,4 +153,12 @@ void main() {
     expect(sheet, findsNothing);
     expect(find.byKey(const ValueKey('consent-sheet')), findsOneWidget);
   });
+
+  test('German names the timer cues as coaching hints, not "Ecken"', () {
+    final de = lookupL(const Locale('de'));
+    expect(de.dayOneUnlockSession,
+        'Coaching-Hinweise in jeder Pause des Rundentimers');
+    expect(lookupL(const Locale('en')).dayOneUnlockSession,
+        'Corner cues on every rest in the round timer');
+  });
 }

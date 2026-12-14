@@ -9,7 +9,6 @@ import '../../features/training_plan/domain/models/session_status.dart';
 import '../../features/training_plan/presentation/plan_controller.dart';
 import '../../features/training_plan/presentation/plan_labels.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../state/app_state.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
@@ -17,7 +16,7 @@ import '../../theme/app_typography.dart';
 import '../../widgets/glass_surface.dart';
 import '../../features/corner_brief/presentation/corner_line_row.dart';
 import '../../widgets/primary_button.dart';
-import '../session_log_dialog.dart';
+import '../session_finish_sheet.dart';
 
 /// The action for this day, selected from the dated plan and fight calendar.
 /// The fight-week state intentionally contains no cut target or prescription.
@@ -119,8 +118,9 @@ class TodayView {
     void onAction() {
       switch (state) {
         case TodayState.training:
-          if (!context.read<AppState>().requireWrite()) return;
-          if (session != null) logSessionWithRpe(context, plan, session);
+          if (session != null) {
+            showSessionFinishSheet(context, session: session);
+          }
         case TodayState.done:
           onNavigate(showNutrition ? 2 : 1);
         case TodayState.recovery || TodayState.noPlan:

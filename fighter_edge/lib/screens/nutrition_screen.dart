@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -35,6 +34,7 @@ import '../widgets/primary_button.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/press_scale.dart';
 import '../widgets/section_header.dart';
+import '../widgets/segmented_tabs.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/sync_notice.dart';
 import '../widgets/grouped_list.dart';
@@ -133,9 +133,13 @@ class _NutritionScreenState extends State<NutritionScreen> {
             child: Column(children: [
               _DateSwitcher(edgeFuel: edgeFuel),
               const SizedBox(height: Insets.sm),
-              _NutritionSegments(
+              SegmentedTabs(
+                  labels: [
+                    l.nutritionTabToday,
+                    l.nutritionTabMeals,
+                    if (showRecipes) l.nutritionTabRecipes,
+                  ],
                   selected: tab,
-                  showRecipes: showRecipes,
                   onSelected: (index) => setState(() => _tab = index)),
             ]),
           ),
@@ -676,69 +680,6 @@ class _TodayView extends StatelessWidget {
               onDelete: onDelete),
       ],
     );
-  }
-}
-
-class _NutritionSegments extends StatelessWidget {
-  final int selected;
-  final bool showRecipes;
-  final ValueChanged<int> onSelected;
-  const _NutritionSegments({
-    required this.selected,
-    required this.showRecipes,
-    required this.onSelected,
-  });
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    final labels = [
-      l.nutritionTabToday,
-      l.nutritionTabMeals,
-      if (showRecipes) l.nutritionTabRecipes,
-    ];
-    if (AppAccessibility.isLargeText(context)) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final (index, label) in labels.indexed)
-          Semantics(
-              selected: selected == index,
-              child: TextButton(
-                  style: TextButton.styleFrom(
-                      minimumSize: const Size.fromHeight(
-                          AppAccessibility.minTouchTarget),
-                      backgroundColor: selected == index
-                          ? AppColors.surfaceElevated
-                          : AppColors.surface,
-                      foregroundColor: AppColors.textPrimary),
-                  onPressed: () => onSelected(index),
-                  child: Text(label, style: AppType.callout()))),
-      ]);
-    }
-    return SizedBox(
-        width: double.infinity,
-        child: CupertinoSlidingSegmentedControl<int>(
-          groupValue: selected,
-          backgroundColor: AppColors.surface,
-          thumbColor: AppColors.surfaceElevated,
-          padding: const EdgeInsets.all(Insets.xs),
-          onValueChanged: (value) {
-            if (value != null) {
-              AppHaptics.selection();
-              onSelected(value);
-            }
-          },
-          children: {
-            for (final (index, label) in labels.indexed)
-              index: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                      minHeight: AppAccessibility.minTouchTarget),
-                  child: Center(
-                      child: Text(label,
-                          style: AppType.subhead(
-                              color: selected == index
-                                  ? AppColors.textPrimary
-                                  : AppAccessibility.textSecondary(context)))))
-          },
-        ));
   }
 }
 
