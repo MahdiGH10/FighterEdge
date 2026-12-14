@@ -100,8 +100,8 @@ void main() {
         repo: repo, state: state, planController: plan));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Streak'), 200);
-    expect(find.text('week'), findsOneWidget);
-    expect(find.text('weeks'), findsNothing);
+    await tester.scrollUntilVisible(find.text('THIS WEEK'), 200);
+    expect(find.text('1 week in a row'), findsOneWidget);
+    expect(find.textContaining('1 weeks'), findsNothing);
   });
 }

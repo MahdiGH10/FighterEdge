@@ -24,11 +24,7 @@ import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import '../widgets/animated_count.dart';
 import '../widgets/app_scaffold.dart';
-import '../widgets/number_hero.dart';
 import '../widgets/stat_card.dart';
-
-/// Shared with the dashboard's weight card, so the current weight flies here.
-const weightHeroTag = 'weight-current';
 
 class WeightTrackerScreen extends StatefulWidget {
   const WeightTrackerScreen({super.key});
@@ -268,16 +264,11 @@ class _WeightView extends StatelessWidget {
                     if (state.latestWeight == 0)
                       Text('—', style: AppType.display())
                     else
-                      NumberHero(
-                        tag: weightHeroTag,
-                        text: _fmt(state.latestWeight, locale),
+                      // Counts when a new weigh-in lands; static otherwise.
+                      AnimatedCount(
+                        value: state.displayWeight(state.latestWeight),
+                        formatter: (v) => formatFixedDecimal(v, locale),
                         style: AppType.display(),
-                        // Counts when a new weigh-in lands; static otherwise.
-                        child: AnimatedCount(
-                          value: state.displayWeight(state.latestWeight),
-                          formatter: (v) => formatFixedDecimal(v, locale),
-                          style: AppType.display(),
-                        ),
                       ),
                     const SizedBox(width: Insets.xs),
                     Padding(

@@ -90,7 +90,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('NOW UNLOCKED'), findsOneWidget);
-    expect(find.text('Session mode, with a cue on every rest'), findsOneWidget);
+    expect(find.text('Corner cues on every rest in the round timer'),
+        findsOneWidget);
     expect(find.text('Every drill in the library, with how to train it'),
         findsOneWidget);
 

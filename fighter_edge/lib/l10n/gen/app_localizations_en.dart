@@ -163,25 +163,7 @@ class LEn extends L {
   String get dashboardNextSession => 'Next session';
 
   @override
-  String get dashboardRecentActivity => 'Recent activity';
-
-  @override
-  String get dashboardSeeAll => 'See all';
-
-  @override
-  String get dashboardStatWeight => 'Weight';
-
-  @override
-  String get dashboardStatSessions => 'Sessions';
-
-  @override
-  String get dashboardStatStreak => 'Streak';
-
-  @override
   String get dashboardStatCompleted => 'completed';
-
-  @override
-  String get dashboardAddWeighIn => 'Add weigh-in';
 
   @override
   String get fuelWeekTitle => 'Fuel this week';
@@ -1079,21 +1061,7 @@ class LEn extends L {
   String get dashboardLogSession => 'Log session';
 
   @override
-  String get dashboardTimerAction => 'Round timer';
-
-  @override
   String get dashboardOpenCamp => 'Open camp';
-
-  @override
-  String dashboardStatWeeks(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'weeks',
-      one: 'week',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get weeklyCardTitle => 'This week';
@@ -1254,22 +1222,10 @@ class LEn extends L {
   String get commonClose => 'Close';
 
   @override
-  String get dashboardNoActivity =>
-      'Complete your first session to start your history.';
-
-  @override
   String get dashboardVerifyEmail => 'Verify your email';
 
   @override
   String get dashboardConfirmEmail => 'Confirm your email';
-
-  @override
-  String get dashboardYesterday => 'Yesterday';
-
-  @override
-  String dashboardDaysAgo(int count) {
-    return '$count days ago';
-  }
 
   @override
   String dashboardChecklistProgress(int done, int total) {
@@ -2175,11 +2131,6 @@ class LEn extends L {
 
   @override
   String get settingsFreePlan => 'Free';
-
-  @override
-  String dashboardEffort(int rating) {
-    return 'Effort $rating/10';
-  }
 
   @override
   String get paywallPlainTitle => 'Your camp, planned and fueled';
@@ -3293,7 +3244,8 @@ class LEn extends L {
   String get dayOneUnlocked => 'Now unlocked';
 
   @override
-  String get dayOneUnlockSession => 'Session mode, with a cue on every rest';
+  String get dayOneUnlockSession =>
+      'Corner cues on every rest in the round timer';
 
   @override
   String get dayOneUnlockDrills =>

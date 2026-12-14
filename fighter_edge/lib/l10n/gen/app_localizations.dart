@@ -385,47 +385,11 @@ abstract class L {
   /// **'Next session'**
   String get dashboardNextSession;
 
-  /// No description provided for @dashboardRecentActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent activity'**
-  String get dashboardRecentActivity;
-
-  /// No description provided for @dashboardSeeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get dashboardSeeAll;
-
-  /// No description provided for @dashboardStatWeight.
-  ///
-  /// In en, this message translates to:
-  /// **'Weight'**
-  String get dashboardStatWeight;
-
-  /// No description provided for @dashboardStatSessions.
-  ///
-  /// In en, this message translates to:
-  /// **'Sessions'**
-  String get dashboardStatSessions;
-
-  /// No description provided for @dashboardStatStreak.
-  ///
-  /// In en, this message translates to:
-  /// **'Streak'**
-  String get dashboardStatStreak;
-
   /// No description provided for @dashboardStatCompleted.
   ///
   /// In en, this message translates to:
   /// **'completed'**
   String get dashboardStatCompleted;
-
-  /// No description provided for @dashboardAddWeighIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Add weigh-in'**
-  String get dashboardAddWeighIn;
 
   /// No description provided for @fuelWeekTitle.
   ///
@@ -1981,23 +1945,11 @@ abstract class L {
   /// **'Log session'**
   String get dashboardLogSession;
 
-  /// No description provided for @dashboardTimerAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Round timer'**
-  String get dashboardTimerAction;
-
   /// No description provided for @dashboardOpenCamp.
   ///
   /// In en, this message translates to:
   /// **'Open camp'**
   String get dashboardOpenCamp;
-
-  /// No description provided for @dashboardStatWeeks.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{week} other{weeks}}'**
-  String dashboardStatWeeks(int count);
 
   /// No description provided for @weeklyCardTitle.
   ///
@@ -2245,12 +2197,6 @@ abstract class L {
   /// **'Close'**
   String get commonClose;
 
-  /// No description provided for @dashboardNoActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete your first session to start your history.'**
-  String get dashboardNoActivity;
-
   /// No description provided for @dashboardVerifyEmail.
   ///
   /// In en, this message translates to:
@@ -2262,18 +2208,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Confirm your email'**
   String get dashboardConfirmEmail;
-
-  /// No description provided for @dashboardYesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get dashboardYesterday;
-
-  /// No description provided for @dashboardDaysAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} days ago'**
-  String dashboardDaysAgo(int count);
 
   /// No description provided for @dashboardChecklistProgress.
   ///
@@ -3852,12 +3786,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Free'**
   String get settingsFreePlan;
-
-  /// No description provided for @dashboardEffort.
-  ///
-  /// In en, this message translates to:
-  /// **'Effort {rating}/10'**
-  String dashboardEffort(int rating);
 
   /// No description provided for @paywallPlainTitle.
   ///
@@ -5650,7 +5578,7 @@ abstract class L {
   /// No description provided for @dayOneUnlockSession.
   ///
   /// In en, this message translates to:
-  /// **'Session mode, with a cue on every rest'**
+  /// **'Corner cues on every rest in the round timer'**
   String get dayOneUnlockSession;
 
   /// No description provided for @dayOneUnlockDrills.

@@ -177,7 +177,7 @@ class FightCountdownCard extends StatelessWidget {
           children: [
             Text(dateLine,
                 style: AppType.subhead(
-                    color: AppAccessibility.accentText(context),
+                    color: AppAccessibility.textSecondary(context),
                     weight: FontWeight.w600)),
             const SizedBox(height: Insets.xs),
             if (days > 0)
@@ -241,8 +241,10 @@ class _CampWeeks extends StatelessWidget {
             child: Container(
               height: Insets.xs,
               decoration: BoxDecoration(
-                color:
-                    week <= current ? AppColors.primaryFill : AppColors.track,
+                // Weeks reached are the progress ramp, so the card stays
+                // neutral and Today's action is the one crimson control.
+                color: week <= current ? null : AppColors.track,
+                gradient: week <= current ? AppColors.progressRamp : null,
                 borderRadius: BorderRadius.circular(Radii.chip),
               ),
             ),
@@ -278,7 +280,8 @@ class AddFightRow extends StatelessWidget {
           title: camp == null ? l.fightAddTitle : l.fightDone,
           subtitle: l.fightAddSubtitle,
           leading: Icon(AppIcons.boxingGlove,
-              size: IconSizes.row, color: AppAccessibility.accentText(context)),
+              size: IconSizes.row,
+              color: AppAccessibility.textSecondary(context)),
           onTap: () => openFightSetup(context),
         ),
       ]),

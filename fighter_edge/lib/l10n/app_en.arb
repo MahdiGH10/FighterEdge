@@ -52,13 +52,7 @@
 
   "dashboardTitle": "Dashboard",
   "dashboardNextSession": "Next session",
-  "dashboardRecentActivity": "Recent activity",
-  "dashboardSeeAll": "See all",
-  "dashboardStatWeight": "Weight",
-  "dashboardStatSessions": "Sessions",
-  "dashboardStatStreak": "Streak",
   "dashboardStatCompleted": "completed",
-  "dashboardAddWeighIn": "Add weigh-in",
 
   "fuelWeekTitle": "Fuel this week",
   "fuelWeekLogged": "{count}/7 logged",
@@ -426,12 +420,7 @@
   "dashboardPlanHint": "Open Train to set up your week.",
   "dashboardNextUp": "Next: {day} · {session}",
   "dashboardLogSession": "Log session",
-  "dashboardTimerAction": "Round timer",
   "dashboardOpenCamp": "Open camp",
-  "dashboardStatWeeks": "{count, plural, =1{week} other{weeks}}",
-  "@dashboardStatWeeks": {
-    "placeholders": { "count": { "type": "int" } }
-  },
   "weeklyCardTitle": "This week",
   "weeklyCardRestWeek": "Rest week",
   "weeklyCardRestWeekHint": "No sessions planned. Rest is part of the plan.",
@@ -503,11 +492,8 @@
   "dashboardFuelInfo": "Why this target matters",
   "dashboardFuelExplanation": "Calories support your goal. Protein supports recovery and muscle. Carbohydrates provide energy for training.",
   "commonClose": "Close",
-  "dashboardNoActivity": "Complete your first session to start your history.",
   "dashboardVerifyEmail": "Verify your email",
   "dashboardConfirmEmail": "Confirm your email",
-  "dashboardYesterday": "Yesterday",
-  "dashboardDaysAgo": "{count} days ago",
   "@dashboardNextUp": {
     "placeholders": {
       "day": {
@@ -515,13 +501,6 @@
       },
       "session": {
         "type": "String"
-      }
-    }
-  },
-  "@dashboardDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -880,17 +859,9 @@
   "profileManage": "Manage",
   "settingsProPlan": "Pro",
   "settingsFreePlan": "Free",
-  "dashboardEffort": "Effort {rating}/10",
   "paywallPlainTitle": "Your camp, planned and fueled",
   "paywallPlainSubtitle": "One plan. Everything in Fighter Edge.",
   "fuelRecipesTitle": "Recipes for your day",
-  "@dashboardEffort": {
-    "placeholders": {
-      "rating": {
-        "type": "int"
-      }
-    }
-  },
   "paywallBenefitDrillsTitle": "Full Drill Library",
   "paywallBenefitDrillsBody": "Every striking, wrestling, BJJ and clinch drill, with how to train it.",
   "paywallAnnualPlan": "Annual plan",
@@ -1255,7 +1226,7 @@
   "dayOneSessionLine": "{day} · {title}",
   "@dayOneSessionLine": {"placeholders": {"day": {"type": "String"}, "title": {"type": "String"}}},
   "dayOneUnlocked": "Now unlocked",
-  "dayOneUnlockSession": "Session mode, with a cue on every rest",
+  "dayOneUnlockSession": "Corner cues on every rest in the round timer",
   "dayOneUnlockDrills": "Every drill in the library, with how to train it",
   "dayOneUnlockReview": "A weekly review each Sunday. You decide what changes.",
   "dayOneStart": "Let's go"

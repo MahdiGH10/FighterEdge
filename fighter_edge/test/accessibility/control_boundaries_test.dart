@@ -84,7 +84,8 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('Home brief heading and action stay independent', (tester) async {
+  testWidgets('Home corner line names itself and stays a button',
+      (tester) async {
     tester.view.physicalSize = const Size(390, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -94,13 +95,10 @@ void main() {
     await tester
         .pumpWidget(wrapApp(DashboardScreen(onNavigate: (_) {}), repo: repo));
     await tester.pumpAndSettle();
-    expect(
-        tester.getSemantics(find.text('Corner Brief')).getSemanticsData().label,
-        'Corner Brief');
     final action = tester.getSemantics(
         find.text('Set up EdgeFuel and your corner can read your food too.'));
     expect(action.getSemanticsData().label,
-        'Set up EdgeFuel and your corner can read your food too.');
+        'Corner Brief. Set up EdgeFuel and your corner can read your food too.');
     expect(action.getSemanticsData().flagsCollection.isButton, isTrue);
     semantics.dispose();
   });

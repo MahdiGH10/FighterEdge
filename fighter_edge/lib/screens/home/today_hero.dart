@@ -15,6 +15,7 @@ import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/glass_surface.dart';
+import '../../features/corner_brief/presentation/corner_line_row.dart';
 import '../../widgets/primary_button.dart';
 import '../session_log_dialog.dart';
 
@@ -36,13 +37,35 @@ TodayState todayState({
   return TodayState.recovery;
 }
 
-class TodayHero extends StatelessWidget {
-  const TodayHero({super.key, required this.onNavigate});
+/// Everything the Today card and its pinned action need, read once so the
+/// two never disagree about what today is.
+class TodayView {
+  const TodayView({
+    required this.state,
+    required this.title,
+    required this.detail,
+    required this.actionLabel,
+    required this.onAction,
+    required this.showNutrition,
+    required this.showNumbers,
+    required this.fuelLine,
+    required this.hasFuelTarget,
+  });
 
-  final ValueChanged<int> onNavigate;
+  final TodayState state;
+  final String title;
+  final String detail;
+  final String actionLabel;
+  final VoidCallback onAction;
+  final bool showNutrition;
+  final bool showNumbers;
+  final String fuelLine;
+  final bool hasFuelTarget;
 
-  @override
-  Widget build(BuildContext context) {
+  factory TodayView.of(
+    BuildContext context, {
+    required ValueChanged<int> onNavigate,
+  }) {
     final l = L.of(context);
     final plan = context.watch<PlanController>();
     final fuel = context.watch<EdgeFuelController>();
@@ -107,6 +130,38 @@ class TodayHero extends StatelessWidget {
       }
     }
 
+    return TodayView(
+      state: state,
+      title: title,
+      detail: detail,
+      actionLabel: action,
+      onAction: onAction,
+      showNutrition: showNutrition,
+      showNumbers: showNumbers,
+      fuelLine: fuelLine,
+      hasFuelTarget: fuel.hasUsableTarget,
+    );
+  }
+}
+
+/// The Today card: what today is, in words. Its one action lives in
+/// [TodayActionBar], pinned above the tab bar, so the card has no button.
+class TodayHero extends StatelessWidget {
+  const TodayHero({super.key, required this.onNavigate});
+
+  final ValueChanged<int> onNavigate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final today = TodayView.of(context, onNavigate: onNavigate);
+    final state = today.state;
+    // The fuel number is a plain target line; with no target the corner line
+    // below is the prompt to set one up, so the two never say it twice.
+    final showFuelLine = state != TodayState.fightWeek &&
+        today.showNumbers &&
+        today.hasFuelTarget;
+
     return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,17 +177,18 @@ class TodayHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Insets.sm),
-          Text(title,
+          Text(today.title,
               style: state == TodayState.recovery || state == TodayState.noPlan
                   ? AppType.largeTitle()
                   : AppType.display()),
           const SizedBox(height: Insets.xs),
-          Text(detail, style: AppType.callout(color: AppColors.textSecondary)),
-          if (state != TodayState.fightWeek && showNumbers) ...[
+          Text(today.detail,
+              style: AppType.callout(color: AppColors.textSecondary)),
+          if (showFuelLine) ...[
             const SizedBox(height: Insets.md),
             Row(children: [
               Expanded(
-                child: Text(fuelLine,
+                child: Text(today.fuelLine,
                     style: AppType.callout(color: AppColors.textSecondary)),
               ),
               IconButton(
@@ -154,9 +210,40 @@ class TodayHero extends StatelessWidget {
               ),
             ]),
           ],
-          const SizedBox(height: Insets.xl),
-          PrimaryButton(action, expand: true, onPressed: onAction),
+          // One quiet line from the Corner Brief: the single thing the app
+          // calculated for today.
+          const CornerLineRow(),
         ],
+      ),
+    );
+  }
+}
+
+/// Today's one action, pinned above the tab bar (the pattern of Fuel's
+/// "Log food"): always in reach, never scrolled away.
+class TodayActionBar extends StatelessWidget {
+  const TodayActionBar({super.key, required this.onNavigate});
+
+  final ValueChanged<int> onNavigate;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = TodayView.of(context, onNavigate: onNavigate);
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Insets.lg,
+          Insets.sm,
+          Insets.lg,
+          Insets.md,
+        ),
+        child: PrimaryButton(
+          today.actionLabel,
+          key: const ValueKey('home-today-action'),
+          expand: true,
+          onPressed: today.onAction,
+        ),
       ),
     );
   }

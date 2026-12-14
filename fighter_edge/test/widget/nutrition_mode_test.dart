@@ -109,19 +109,20 @@ void main() {
     expect(prefs.getString(stored.single), 'paused');
   });
 
-  testWidgets('Home drops the weigh-in, the weight card and the Fuel links',
+  testWidgets('Home drops the corner line and the fight row while paused',
       (tester) async {
     await boot(tester);
-    expect(find.text('Add weigh-in'), findsWidgets);
-    expect(find.text('Weight'), findsOneWidget);
+    expect(find.textContaining('Set up EdgeFuel'), findsOneWidget);
+    expect(find.text('Add your next fight'), findsOneWidget);
 
     await modeOf(tester).setMode(NutritionDisplayMode.paused);
     await tester.pumpAndSettle();
 
-    expect(find.text('Add weigh-in'), findsNothing);
-    expect(find.text('Weight'), findsNothing);
-    // Training is untouched.
-    expect(find.text('Sessions'), findsOneWidget);
+    expect(find.textContaining('Set up EdgeFuel'), findsNothing);
+    expect(find.text('Add your next fight'), findsNothing);
+    // Training is untouched: the week and Today's action stay.
+    expect(find.text('THIS WEEK'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-today-action')), findsOneWidget);
   });
 
   testWidgets('Profile drops the weight line and the weight tracker',
@@ -165,8 +166,10 @@ void main() {
     // Every frame from the first one: the weight card must never appear.
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.text('Add weigh-in'), findsNothing, reason: 'frame $i');
-      expect(find.text('Weight'), findsNothing, reason: 'frame $i');
+      expect(find.text('Add your next fight'), findsNothing,
+          reason: 'frame $i');
+      expect(find.textContaining('Set up EdgeFuel'), findsNothing,
+          reason: 'frame $i');
     }
   });
 

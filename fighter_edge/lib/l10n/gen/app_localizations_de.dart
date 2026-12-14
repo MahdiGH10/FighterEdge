@@ -163,25 +163,7 @@ class LDe extends L {
   String get dashboardNextSession => 'Nächste Einheit';
 
   @override
-  String get dashboardRecentActivity => 'Letzte Aktivitäten';
-
-  @override
-  String get dashboardSeeAll => 'Alle ansehen';
-
-  @override
-  String get dashboardStatWeight => 'Gewicht';
-
-  @override
-  String get dashboardStatSessions => 'Einheiten';
-
-  @override
-  String get dashboardStatStreak => 'Serie';
-
-  @override
   String get dashboardStatCompleted => 'abgeschlossen';
-
-  @override
-  String get dashboardAddWeighIn => 'Gewicht eintragen';
 
   @override
   String get fuelWeekTitle => 'Ernährung diese Woche';
@@ -1088,21 +1070,7 @@ class LDe extends L {
   String get dashboardLogSession => 'Einheit erfassen';
 
   @override
-  String get dashboardTimerAction => 'Runden-Timer';
-
-  @override
   String get dashboardOpenCamp => 'Trainingsplan öffnen';
-
-  @override
-  String dashboardStatWeeks(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Wochen',
-      one: 'Woche',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get weeklyCardTitle => 'Diese Woche';
@@ -1266,22 +1234,10 @@ class LDe extends L {
   String get commonClose => 'Schließen';
 
   @override
-  String get dashboardNoActivity =>
-      'Schließe deine erste Einheit ab, um deinen Verlauf zu starten.';
-
-  @override
   String get dashboardVerifyEmail => 'E-Mail bestätigen';
 
   @override
   String get dashboardConfirmEmail => 'E-Mail bestätigen';
-
-  @override
-  String get dashboardYesterday => 'Gestern';
-
-  @override
-  String dashboardDaysAgo(int count) {
-    return 'Vor $count Tagen';
-  }
 
   @override
   String dashboardChecklistProgress(int done, int total) {
@@ -2197,11 +2153,6 @@ class LDe extends L {
 
   @override
   String get settingsFreePlan => 'Kostenlos';
-
-  @override
-  String dashboardEffort(int rating) {
-    return 'Anstrengung $rating/10';
-  }
 
   @override
   String get paywallPlainTitle => 'Dein Camp, geplant und ernährt';
@@ -3327,7 +3278,7 @@ class LDe extends L {
 
   @override
   String get dayOneUnlockSession =>
-      'Session-Modus, mit einem Hinweis in jeder Pause';
+      'Ecken-Hinweise in jeder Pause des Rundentimers';
 
   @override
   String get dayOneUnlockDrills =>

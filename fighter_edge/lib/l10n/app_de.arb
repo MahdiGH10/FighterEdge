@@ -52,13 +52,7 @@
 
   "dashboardTitle": "Übersicht",
   "dashboardNextSession": "Nächste Einheit",
-  "dashboardRecentActivity": "Letzte Aktivitäten",
-  "dashboardSeeAll": "Alle ansehen",
-  "dashboardStatWeight": "Gewicht",
-  "dashboardStatSessions": "Einheiten",
-  "dashboardStatStreak": "Serie",
   "dashboardStatCompleted": "abgeschlossen",
-  "dashboardAddWeighIn": "Gewicht eintragen",
 
   "fuelWeekTitle": "Ernährung diese Woche",
   "fuelWeekLogged": "{count}/7 erfasst",
@@ -372,9 +366,7 @@
   "dashboardPlanHint": "Öffne Training, um deine Woche zu planen.",
   "dashboardNextUp": "Als Nächstes: {day} · {session}",
   "dashboardLogSession": "Einheit erfassen",
-  "dashboardTimerAction": "Runden-Timer",
   "dashboardOpenCamp": "Trainingsplan öffnen",
-  "dashboardStatWeeks": "{count, plural, =1{Woche} other{Wochen}}",
   "weeklyCardTitle": "Diese Woche",
   "weeklyCardRestWeek": "Ruhewoche",
   "weeklyCardRestWeekHint": "Keine Einheiten geplant. Ruhe gehört zum Plan.",
@@ -416,11 +408,8 @@
   "dashboardFuelInfo": "Warum dieses Ziel wichtig ist",
   "dashboardFuelExplanation": "Kalorien unterstützen dein Ziel. Eiweiß unterstützt Erholung und Muskeln. Kohlenhydrate liefern Energie fürs Training.",
   "commonClose": "Schließen",
-  "dashboardNoActivity": "Schließe deine erste Einheit ab, um deinen Verlauf zu starten.",
   "dashboardVerifyEmail": "E-Mail bestätigen",
   "dashboardConfirmEmail": "E-Mail bestätigen",
-  "dashboardYesterday": "Gestern",
-  "dashboardDaysAgo": "Vor {count} Tagen",
   "@dashboardNextUp": {
     "placeholders": {
       "day": {
@@ -428,13 +417,6 @@
       },
       "session": {
         "type": "String"
-      }
-    }
-  },
-  "@dashboardDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -772,17 +754,9 @@
   "profileManage": "Verwalten",
   "settingsProPlan": "Pro",
   "settingsFreePlan": "Kostenlos",
-  "dashboardEffort": "Anstrengung {rating}/10",
   "paywallPlainTitle": "Dein Camp, geplant und ernährt",
   "paywallPlainSubtitle": "Ein Abo. Alles in Fighter Edge.",
   "fuelRecipesTitle": "Rezepte für deinen Tag",
-  "@dashboardEffort": {
-    "placeholders": {
-      "rating": {
-        "type": "int"
-      }
-    }
-  },
   "paywallBenefitDrillsTitle": "Alle Drills",
   "paywallBenefitDrillsBody": "Jeder Drill für Striking, Ringen, BJJ und Clinch, mit Trainingsanleitung.",
   "paywallAnnualPlan": "Jahresabo",
@@ -1107,7 +1081,7 @@
   "dayOneSessionLine": "{day} · {title}",
   "@dayOneSessionLine": {"placeholders": {"day": {"type": "String"}, "title": {"type": "String"}}},
   "dayOneUnlocked": "Jetzt freigeschaltet",
-  "dayOneUnlockSession": "Session-Modus, mit einem Hinweis in jeder Pause",
+  "dayOneUnlockSession": "Ecken-Hinweise in jeder Pause des Rundentimers",
   "dayOneUnlockDrills": "Alle Drills der Bibliothek, mit Anleitung zum Üben",
   "dayOneUnlockReview": "Jeden Sonntag ein Wochenrückblick. Du entscheidest, was sich ändert.",
   "dayOneStart": "Los geht's"

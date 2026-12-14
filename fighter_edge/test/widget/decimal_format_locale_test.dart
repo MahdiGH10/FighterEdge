@@ -31,23 +31,6 @@ void main() {
     await prefs.setString('fe_locale', 'de');
   }
 
-  testWidgets('dashboard weight stat uses a German comma', (tester) async {
-    final wednesday = DateTime(2026, 9, 23, 20);
-    final repo = await makeRepo(signedIn: true);
-    await useGermanLocale();
-    final state = AppState(clock: () => wednesday);
-    await tester.pumpWidget(wrapApp(
-      DashboardScreen(onNavigate: (_) {}),
-      repo: repo,
-      state: state,
-    ));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('77,2'), 300);
-
-    expect(find.text('77.2'), findsNothing, reason: 'not the English form');
-    expect(find.text('77,2'), findsWidgets);
-  });
-
   testWidgets(
       'weight tracker: hero number, 7-day average and the weigh-in dialog',
       (tester) async {

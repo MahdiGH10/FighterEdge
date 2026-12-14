@@ -23,10 +23,6 @@ const _supervisedWaterCut = _Allowed(
 );
 
 const Map<String, _Allowed> _allowlist = {
-  'dashboardStatStreak': _Allowed(
-    {ToneCategory.streak},
-    'Training streak on the dashboard. Rule 6 bans food-logging streaks only.',
-  ),
   'fightPathSupervision': _supervisedWaterCut,
   'fightPathShortSupervision': _supervisedWaterCut,
   'fightWeekSupervision': _supervisedWaterCut,
