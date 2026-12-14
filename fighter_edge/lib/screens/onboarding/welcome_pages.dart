@@ -10,6 +10,7 @@ import '../../theme/app_typography.dart';
 import '../../widgets/brand_logo.dart';
 import '../../widgets/premium_effects.dart';
 import '../../widgets/primary_button.dart';
+import 'setup_progress.dart';
 
 /// What the app is for, before it starts asking questions.
 ///
@@ -44,6 +45,13 @@ class _WelcomePagesState extends State<WelcomePages> {
   bool get _isLast => _page == _pages.length - 1;
 
   @override
+  void initState() {
+    super.initState();
+    // The setup bar advances in thirds of the welcome unit.
+    assert(_pages.length == SetupProgress.welcomePages);
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -76,6 +84,15 @@ class _WelcomePagesState extends State<WelcomePages> {
                 Insets.lg, Insets.lg, Insets.lg, Insets.xl),
             child: Column(
               children: [
+                // One bar for the whole setup: the three pages advance it in
+                // thirds, so there are no separate page dots.
+                SetupProgressHeader.welcome(page: _page),
+                // Large text on a short phone needs every point.
+                SizedBox(
+                  height: AppAccessibility.isLargeText(context)
+                      ? Insets.xs
+                      : Insets.lg,
+                ),
                 Row(
                   children: [
                     Expanded(
@@ -122,8 +139,7 @@ class _WelcomePagesState extends State<WelcomePages> {
                     ),
                   ),
                 ),
-                _PageDots(count: _pages.length, current: _page),
-                const SizedBox(height: Insets.xl),
+                const SizedBox(height: Insets.lg),
                 PrimaryButton(
                   _isLast
                       ? L.of(context).welcomeBuildPlan
@@ -134,7 +150,7 @@ class _WelcomePagesState extends State<WelcomePages> {
                 ),
                 const SizedBox(height: Insets.md),
                 Text(
-                  L.of(context).welcomeDuration,
+                  L.of(context).welcomeDuration(SetupProgress.questionUnits),
                   textAlign: TextAlign.center,
                   style: AppType.subhead(
                       color: AppAccessibility.textMuted(context)),
@@ -221,38 +237,4 @@ class _ProofChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Text(label, style: AppType.subhead(color: AppColors.textSecondary));
-}
-
-class _PageDots extends StatelessWidget {
-  final int count;
-  final int current;
-  const _PageDots({required this.count, required this.current});
-
-  @override
-  Widget build(BuildContext context) {
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : MotionTokens.fast;
-    return Semantics(
-      label: L.of(context).welcomePage(current + 1, count),
-      excludeSemantics: true,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < count; i++)
-            AnimatedContainer(
-              duration: duration,
-              curve: MotionTokens.snap,
-              margin: const EdgeInsets.symmetric(horizontal: Insets.xs),
-              width: i == current ? Insets.xl : Insets.sm,
-              height: Insets.sm,
-              decoration: BoxDecoration(
-                color: i == current ? AppColors.primary : AppColors.track,
-                borderRadius: BorderRadius.circular(Radii.chip),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }

@@ -1490,11 +1490,8 @@ class LDe extends L {
   String get welcomeBuildPlan => 'Plan erstellen';
 
   @override
-  String get welcomeDuration => 'Etwa 2 Minuten · 7 kurze Fragen';
-
-  @override
-  String welcomePage(int current, int total) {
-    return 'Seite $current von $total';
+  String welcomeDuration(int count) {
+    return 'Etwa 2 Minuten · $count kurze Fragen';
   }
 
   @override

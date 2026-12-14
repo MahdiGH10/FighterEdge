@@ -16,19 +16,22 @@ import '../../observability/telemetry.dart';
 import '../../privacy/health_consent_screen.dart';
 import '../../state/app_state.dart';
 import '../../state/first_run_controller.dart';
+import '../../theme/app_accessibility.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_typography.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../widgets/premium_effects.dart';
-import '../../widgets/press_scale.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/skeleton.dart';
+import '../auth/auth_widgets.dart';
 import '../paywall_screen.dart';
 
 import 'onboarding_steps.dart';
 import 'onboarding_draft_store.dart';
 import 'onboarding_widgets.dart';
 import 'plan_ready_view.dart';
+import 'setup_progress.dart';
 import 'welcome_pages.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -77,7 +80,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   ];
 
   static const _levels = ['Beginner', 'Intermediate', 'Advanced', 'Fighter'];
-  static const _stepCount = 7;
+
+  /// Goal, nutrition goal, body, health check, formula, activity, rhythm,
+  /// review. The setup bar's total is built from the same number.
+  static const _stepCount = SetupProgress.questionUnits;
+
+  static const _bodyStep = 2;
+  static const _healthStep = 3;
 
   @override
   void initState() {
@@ -214,7 +223,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
     if (!_draftLoaded) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      // A question step in outline, not a bare spinner: the page does not
+      // jump when the saved draft lands.
+      return const Scaffold(
+        backgroundColor: AppColors.background,
+        body: AppBackground(
+          child: SafeArea(child: SetupStepSkeleton(pinnedAction: true)),
+        ),
+      );
     }
     if (_showWelcome) {
       return WelcomePages(
@@ -255,7 +271,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       targetWeight: _targetWeight,
       safetyFlags: _safetyFlags,
       screeningStatus: _screeningStatus,
-      error: _error,
+      bodyError: _step == _bodyStep ? _error : null,
+      healthError: _step == _healthStep ? _error : null,
       campGoals: _campGoals,
       levels: _levels,
       onCampGoal: (value) => _change(() {
@@ -285,36 +302,51 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
     final isLastStep = _step == _stepCount - 1;
 
+    final busy = auth.isBusy || _submitting;
+    final l = L.of(context);
+
     return Scaffold(
       backgroundColor: AppColors.background,
+      // Back and Continue stay where the thumb is; the question scrolls above.
+      bottomNavigationBar: AuthActionBar(
+        child: Row(
+          children: [
+            if (_step > 0) ...[
+              GhostButton(
+                l.onboardingBack,
+                icon: AppIcons.caretLeft,
+                onPressed: busy ? null : _back,
+              ),
+              const SizedBox(width: Insets.md),
+            ],
+            Expanded(
+              child: PrimaryButton(
+                busy
+                    ? l.setupCreatingPlan
+                    : isLastStep
+                        ? l.setupStartPlan
+                        : l.setupContinue,
+                icon: isLastStep ? AppIconsFill.flag : AppIcons.arrowRight,
+                expand: true,
+                onPressed: busy ? null : _continue,
+              ),
+            ),
+          ],
+        ),
+      ),
       body: AppBackground(
         child: SafeArea(
+          bottom: false,
           child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(
               Insets.lg,
               Insets.lg,
               Insets.lg,
-              Insets.xxxl,
+              Insets.xl,
             ),
             children: [
-              Row(
-                children: [
-                  if (_step > 0) ...[
-                    IconButton(
-                      tooltip: L.of(context).onboardingBack,
-                      onPressed: auth.isBusy || _submitting ? null : _back,
-                      icon: const Icon(AppIcons.caretLeft),
-                    ),
-                    const SizedBox(width: Insets.sm),
-                  ],
-                  Expanded(
-                    child: OnboardingProgressHeader(
-                      step: _step,
-                      stepCount: _stepCount,
-                    ),
-                  ),
-                ],
-              ),
+              SetupProgressHeader.question(index: _step),
               const SizedBox(height: Insets.xxl),
               AnimatedSwitcher(
                 duration: MediaQuery.disableAnimationsOf(context)
@@ -330,7 +362,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
               const SizedBox(height: Insets.xl),
-              if (_error != null && _step != 2) ...[
+              if (_error != null &&
+                  _step != _bodyStep &&
+                  _step != _healthStep) ...[
                 Text(
                   _error!,
                   style: AppType.subhead(
@@ -346,29 +380,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 level: _level,
                 days: _days,
               ),
-              const SizedBox(height: Insets.xl),
-              PrimaryButton(
-                auth.isBusy || _submitting
-                    ? L.of(context).setupCreatingPlan
-                    : isLastStep
-                        ? L.of(context).setupStartPlan
-                        : L.of(context).setupContinue,
-                icon: isLastStep ? AppIconsFill.flag : AppIcons.arrowRight,
-                expand: true,
-                onPressed: auth.isBusy || _submitting ? null : _continue,
-              ),
               const SizedBox(height: Insets.md),
-              PressScale(
-                onTap:
-                    auth.isBusy || _submitting ? null : _skipDetailedNutrition,
-                child: Padding(
-                  padding: const EdgeInsets.all(Insets.sm),
+              // A quiet way out for anyone who wants the plan without the
+              // detailed nutrition target; the buttons below stay the one
+              // loud thing on the screen.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: busy ? null : _skipDetailedNutrition,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppAccessibility.textMuted(context),
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, AppAccessibility.minTouchTarget),
+                  ),
                   child: Text(
-                    L.of(context).setupSkipTarget,
-                    textAlign: TextAlign.center,
+                    l.setupSkipTarget,
                     style: AppType.subhead(
                       weight: FontWeight.w700,
-                      color: AppColors.textMuted,
+                      color: AppAccessibility.textMuted(context),
                     ),
                   ),
                 ),
@@ -406,7 +435,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Telemetry get _telemetry => Telemetry.fromContext(context);
 
-  /// Steps are reported 1-based, as the athlete sees them ("Step 3 of 7").
+  /// Question steps are reported 1-based (the first question is step 1),
+  /// independent of where the setup bar counts them.
   void _trackStepViewed() => _telemetry.track(
         TelemetryEvent.onboardingStepViewed,
         parameters: {'step': _step + 1},
@@ -632,7 +662,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     };
 
     return NutritionSetupDraft(
-      currentStep: 5,
+      // Index of the review step in Fuel setup. Fuel setup splits body and
+      // health into two steps (7 steps), which puts review at index 6.
+      currentStep: 6,
       confirmed: true,
       goal: _nutritionGoal,
       ageYears: int.parse(_age.text.trim()),
@@ -651,7 +683,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   bool _validateCurrentStep() {
     final error = switch (_step) {
-      2 => _bodyError(),
+      _bodyStep => _bodyError(),
+      _healthStep => _healthError(),
       _ => null,
     };
     if (error == null) return true;
@@ -660,14 +693,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   bool _validateAll() {
-    final bodyError = _bodyError();
-    if (bodyError == null) return true;
+    // The earliest step with a problem is the one to show.
+    final (step, error) = switch ((_bodyError(), _healthError())) {
+      (final body?, _) => (_bodyStep, body),
+      (_, final health?) => (_healthStep, health),
+      _ => (null, null),
+    };
+    if (step == null) return true;
     setState(() {
-      _step = 2;
-      _error = bodyError;
+      _step = step;
+      _error = error;
     });
     _trackStepViewed();
     return false;
+  }
+
+  String? _healthError() {
+    if (_screeningStatus == NutritionScreeningStatus.unanswered) {
+      return L.of(context).setupScreeningError;
+    }
+    return null;
   }
 
   String? _bodyError() {
@@ -685,9 +730,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
     if (currentWeight == null || currentWeight < 35 || currentWeight > 220) {
       return l.setupWeightError;
-    }
-    if (_screeningStatus == NutritionScreeningStatus.unanswered) {
-      return l.setupScreeningError;
     }
     if (_targetWeight.text.trim().isEmpty) return null;
     if (targetWeight == null || targetWeight < 35 || targetWeight > 220) {

@@ -2638,14 +2638,8 @@ abstract class L {
   /// No description provided for @welcomeDuration.
   ///
   /// In en, this message translates to:
-  /// **'About 2 minutes · 7 quick questions'**
-  String get welcomeDuration;
-
-  /// No description provided for @welcomePage.
-  ///
-  /// In en, this message translates to:
-  /// **'Page {current} of {total}'**
-  String welcomePage(int current, int total);
+  /// **'About 2 minutes · {count} quick questions'**
+  String welcomeDuration(int count);
 
   /// No description provided for @setupCampEyebrow.
   ///

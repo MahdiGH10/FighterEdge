@@ -42,7 +42,8 @@ class OnboardingStepContent {
     required TextEditingController targetWeight,
     required NutritionSafetyFlags safetyFlags,
     required NutritionScreeningStatus screeningStatus,
-    required String? error,
+    required String? bodyError,
+    required String? healthError,
     required List<String> campGoals,
     required List<String> levels,
     required ValueChanged<String> onCampGoal,
@@ -98,7 +99,17 @@ class OnboardingStepContent {
             currentWeight: currentWeight,
             targetWeight: targetWeight,
             nutritionGoal: nutritionGoal,
-            error: error,
+            error: bodyError,
+          ),
+        ),
+      // Its own step, not a footnote under the body fields: one decision per
+      // screen, and the health questions deserve the whole screen.
+      3 => OnboardingStepContent(
+          eyebrow: l.setupHealthTitle,
+          title: l.setupHealthTitle,
+          subtitle: l.setupHealthHint,
+          child: HealthCheckInputs(
+            error: healthError,
             safetyFlags: safetyFlags,
             screeningStatus: screeningStatus,
             onSafetyFlags: onSafetyFlags,
@@ -107,7 +118,7 @@ class OnboardingStepContent {
         ),
       // Its own step, not a footnote under the body fields: one decision per
       // screen, and this one needs a sentence of explanation to be fair.
-      3 => OnboardingStepContent(
+      4 => OnboardingStepContent(
           eyebrow: l.setupEquationEyebrow,
           title: l.setupEquationQuestion,
           subtitle: l.setupEquationHint,
@@ -125,7 +136,7 @@ class OnboardingStepContent {
             ],
           ),
         ),
-      4 => OnboardingStepContent(
+      5 => OnboardingStepContent(
           eyebrow: l.setupActivityEyebrow,
           title: l.setupActivityQuestion,
           subtitle: l.setupActivityHint,
@@ -143,7 +154,7 @@ class OnboardingStepContent {
             ],
           ),
         ),
-      5 => OnboardingStepContent(
+      6 => OnboardingStepContent(
           eyebrow: l.setupRhythmEyebrow,
           title: l.setupRhythmQuestion,
           subtitle: l.setupRhythmHint,
@@ -233,10 +244,6 @@ class BodyInputs extends StatelessWidget {
   final TextEditingController targetWeight;
   final NutritionGoal nutritionGoal;
   final String? error;
-  final NutritionSafetyFlags safetyFlags;
-  final NutritionScreeningStatus screeningStatus;
-  final ValueChanged<NutritionSafetyFlags> onSafetyFlags;
-  final ValueChanged<bool> onScreeningReviewed;
 
   const BodyInputs({
     super.key,
@@ -246,10 +253,6 @@ class BodyInputs extends StatelessWidget {
     required this.targetWeight,
     required this.nutritionGoal,
     required this.error,
-    required this.safetyFlags,
-    required this.screeningStatus,
-    required this.onSafetyFlags,
-    required this.onScreeningReviewed,
   });
 
   @override
@@ -330,8 +333,50 @@ class BodyInputs extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: Insets.xl),
+      ],
+    );
+  }
+}
+
+/// The health screening on its own step: six yes/no flags and the "I reviewed
+/// them" box. An error (nothing reviewed yet) sits above the checks so it is
+/// seen without scrolling.
+class HealthCheckInputs extends StatelessWidget {
+  final String? error;
+  final NutritionSafetyFlags safetyFlags;
+  final NutritionScreeningStatus screeningStatus;
+  final ValueChanged<NutritionSafetyFlags> onSafetyFlags;
+  final ValueChanged<bool> onScreeningReviewed;
+
+  const HealthCheckInputs({
+    super.key,
+    required this.error,
+    required this.safetyFlags,
+    required this.screeningStatus,
+    required this.onSafetyFlags,
+    required this.onScreeningReviewed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (error != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              error!,
+              style: AppType.subhead(
+                weight: FontWeight.w700,
+                color: AppColors.negative,
+              ),
+            ),
+          ),
+          const SizedBox(height: Insets.md),
+        ],
         SafetyScreeningFields(
+          showHeading: false,
           flags: safetyFlags,
           status: screeningStatus,
           onFlagsChanged: onSafetyFlags,

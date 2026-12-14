@@ -11,7 +11,7 @@ import '../helpers/test_harness.dart';
 void main() {
   for (final scale in [1.0, 2.0]) {
     testWidgets(
-      'onboarding retains a choice after header back at scale $scale',
+      'onboarding retains a choice after Back at scale $scale',
       (tester) async {
         tester.view.physicalSize = const Size(320, 568);
         tester.view.devicePixelRatio = 1;
@@ -42,17 +42,14 @@ void main() {
         );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Improve technique'));
-        await tester.scrollUntilVisible(find.text('Continue'), 250);
-        await Scrollable.ensureVisible(
-          tester.element(find.text('Continue')),
-          alignment: .5,
-        );
         await tester.pumpAndSettle();
+        // Continue and Back are pinned in the bottom bar: reachable without
+        // scrolling, at any text size.
+        expect(tester.getRect(find.text('Continue')).bottom, lessThan(568));
         await tester.tap(find.text('Continue'));
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(find.byTooltip('Back'), -250);
-        await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Back'));
+        expect(tester.getRect(find.text('Back')).bottom, lessThan(568));
+        await tester.tap(find.text('Back'));
         await tester.pumpAndSettle();
         final chip = tester.widget<ChoiceChip>(
           find.ancestor(
@@ -107,14 +104,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(BrandLogo), findsNothing);
-      await tester.scrollUntilVisible(find.text('Start your free week'), 250);
+      // Both actions are docked at the bottom: on screen without scrolling.
+      expect(tester.getRect(find.text('Start your free week')).bottom,
+          lessThan(568));
       expect(find.text('See Pro options'), findsNothing);
-      await tester.scrollUntilVisible(find.text('Continue read-only'), 250);
-      await Scrollable.ensureVisible(
-        tester.element(find.text('Continue read-only')),
-        alignment: .5,
-      );
-      await tester.pumpAndSettle();
+      expect(tester.getRect(find.text('Continue read-only')).bottom,
+          lessThan(568));
       await tester.tap(find.text('Continue read-only'));
       await tester.pump();
       expect(opened, isTrue);

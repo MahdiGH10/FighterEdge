@@ -43,6 +43,12 @@ Future<void> _reachBody(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Body details done: on to the health check, its own step.
+Future<void> _toHealth(WidgetTester tester) async {
+  await _tapVisible(tester, 'Continue');
+  expect(find.text('Quick health check'), findsOneWidget);
+}
+
 Future<void> _finishQuestions(WidgetTester tester) async {
   // Formula, daily activity, training rhythm, then Review.
   for (var step = 0; step < 4; step++) {
@@ -68,8 +74,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
     await _reachBody(tester);
-
-    expect(find.text('Quick health check'), findsOneWidget);
+    // The body step no longer carries the screening.
+    expect(find.text('Quick health check'), findsNothing);
+    await _toHealth(tester);
     expect(tester.takeException(), isNull);
     await _tapVisible(tester, 'I reviewed every health question');
     expect(tester.takeException(), isNull);
@@ -89,6 +96,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
     await _reachBody(tester);
+    await _toHealth(tester);
     await _tapVisible(tester, 'I reviewed every health question');
     await _finishQuestions(tester);
     expect(find.text('Could not save setup. Try again.'), findsOneWidget);
@@ -122,6 +130,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
     await _reachBody(tester);
+    await _toHealth(tester);
 
     for (final question in const [
       'Pregnant or breastfeeding',
@@ -136,7 +145,9 @@ void main() {
     await _tapVisible(tester, 'Continue');
     expect(find.text('Review every health question before creating a target.'),
         findsOneWidget);
-    expect(find.text('Tell us your starting point.'), findsOneWidget);
+    // The error sits on the health step, which stays on screen.
+    expect(find.text('Quick health check'), findsOneWidget);
+    expect(find.text('Tell us your starting point.'), findsNothing);
 
     await _tapVisible(tester, 'I reviewed every health question');
     await _finishQuestions(tester);
@@ -163,6 +174,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
     await _reachBody(tester);
+    await _toHealth(tester);
     await _tapVisible(tester, 'Kidney disease');
     await _tapVisible(tester, 'I reviewed every health question');
     await _finishQuestions(tester);
@@ -175,5 +187,50 @@ void main() {
     expect(
         campScreeningFromDraft(draft), CampScreening.needsProfessionalReview);
     expect(target, isNull);
+  });
+  testWidgets('body details are checked on the body step, not the health step',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final authRepo = await makeRepo(signedIn: true);
+    await tester.pumpWidget(wrapApp(const OnboardingScreen(), repo: authRepo));
+    await tester.pumpAndSettle();
+    await _tapVisible(tester, 'Skip');
+    await _tapVisible(tester, 'Continue');
+    await _tapVisible(tester, 'Continue');
+    expect(find.text('Tell us your starting point.'), findsOneWidget);
+
+    // Nothing typed: the age error shows and the step stays put.
+    await _tapVisible(tester, 'Continue');
+    expect(find.text('Enter an age from 18 to 90 for automated targets.'),
+        findsOneWidget);
+    expect(find.text('Tell us your starting point.'), findsOneWidget);
+    expect(find.text('Quick health check'), findsNothing);
+  });
+
+  testWidgets('the health step goes back to the body step and keeps answers',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final authRepo = await makeRepo(signedIn: true);
+    await tester.pumpWidget(wrapApp(const OnboardingScreen(), repo: authRepo));
+    await tester.pumpAndSettle();
+    await _reachBody(tester);
+    await _toHealth(tester);
+    await _tapVisible(tester, 'Kidney disease');
+
+    await _tapVisible(tester, 'Back');
+    expect(find.text('Tell us your starting point.'), findsOneWidget);
+    expect(
+        tester.widget<TextField>(find.byType(TextField).at(0)).controller!.text,
+        '30');
+    await _tapVisible(tester, 'Continue');
+    final kidney = tester.widget<CheckboxListTile>(find.ancestor(
+      of: find.text('Kidney disease'),
+      matching: find.byType(CheckboxListTile),
+    ));
+    expect(kidney.value, isTrue);
   });
 }

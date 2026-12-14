@@ -17,6 +17,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/password_strength_meter.dart';
 import '../../widgets/primary_button.dart';
 import '../legal_screen.dart';
+import '../onboarding/setup_progress.dart';
 import 'auth_widgets.dart';
 import '../../legal/legal_links.dart';
 
@@ -125,83 +126,107 @@ class _SignupScreenState extends State<SignupScreen> {
           onPressed: auth.isBusy ? null : _signUp,
         ),
       ),
-      body: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(
-            Insets.xl, Insets.none, Insets.xl, Insets.xl),
-        child: Center(
-          child: ConstrainedBox(
-            constraints:
-                const BoxConstraints(maxWidth: LayoutTokens.authContentWidth),
-            child: AutofillGroup(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: Insets.sm),
-                  Text(l.signupTitle, style: AppType.title1()),
-                  const SizedBox(height: Insets.xs),
-                  Text(l.signupSubtitle,
-                      style: AppType.subhead(color: AppColors.textSecondary)),
-                  const SizedBox(height: Insets.xl),
-                  AppTextField(
-                    controller: _name,
-                    label: l.signupName,
-                    icon: AppIcons.user,
-                    textCapitalization: TextCapitalization.words,
-                    autofillHints: const [AutofillHints.name],
-                  ),
-                  const SizedBox(height: Insets.md),
-                  AppTextField(
-                    controller: _email,
-                    focusNode: _emailFocus,
-                    label: l.authEmail,
-                    icon: AppIcons.envelopeSimple,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    errorText: _emailError,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: Insets.md),
-                  AppTextField(
-                    controller: _password,
-                    label: l.authPassword,
-                    icon: AppIcons.lockSimple,
-                    obscure: _obscure,
-                    autofillHints: const [AutofillHints.newPassword],
-                    errorText: _passwordError,
-                    onChanged: (_) => setState(() {}),
-                    suffix: IconButton(
-                      tooltip:
-                          _obscure ? l.authShowPassword : l.authHidePassword,
-                      icon: Icon(_obscure ? AppIcons.eyeSlash : AppIcons.eye,
-                          color: AppColors.textMuted, size: IconSizes.row),
-                      onPressed: () => setState(() => _obscure = !_obscure),
-                    ),
-                  ),
-                  PasswordStrengthMeter(password: _password.text),
-                  const SizedBox(height: Insets.md),
-                  AppTextField(
-                    controller: _confirm,
-                    label: l.signupConfirmPassword,
-                    icon: AppIcons.lockSimple,
-                    obscure: _obscure,
-                    autofillHints: const [AutofillHints.newPassword],
-                    textInputAction: TextInputAction.done,
-                    errorText: _confirmError,
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => _signUp(),
-                  ),
-                  const SizedBox(height: Insets.sm),
-                  _TermsAgreement(
-                    agreed: _agreed,
-                    onChanged: (v) => setState(() => _agreed = v),
-                    onOpen: _openLegal,
-                  ),
-                ],
+      body: Column(
+        children: [
+          // Step 1 of the one setup bar (account, welcome, consent, then the
+          // questions), with a small starting fill.
+          Center(
+            child: ConstrainedBox(
+              constraints:
+                  const BoxConstraints(maxWidth: LayoutTokens.authContentWidth),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Insets.xl, Insets.sm, Insets.xl, Insets.md),
+                child: SetupProgressHeader.account(),
               ),
             ),
           ),
-        ),
+          Expanded(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(
+                  Insets.xl, Insets.none, Insets.xl, Insets.xl),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                      maxWidth: LayoutTokens.authContentWidth),
+                  child: AutofillGroup(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: Insets.sm),
+                        Text(l.signupTitle, style: AppType.title1()),
+                        const SizedBox(height: Insets.xs),
+                        Text(l.signupSubtitle,
+                            style: AppType.subhead(
+                                color: AppColors.textSecondary)),
+                        const SizedBox(height: Insets.xl),
+                        AppTextField(
+                          controller: _name,
+                          label: l.signupName,
+                          icon: AppIcons.user,
+                          textCapitalization: TextCapitalization.words,
+                          autofillHints: const [AutofillHints.name],
+                        ),
+                        const SizedBox(height: Insets.md),
+                        AppTextField(
+                          controller: _email,
+                          focusNode: _emailFocus,
+                          label: l.authEmail,
+                          icon: AppIcons.envelopeSimple,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          errorText: _emailError,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: Insets.md),
+                        AppTextField(
+                          controller: _password,
+                          label: l.authPassword,
+                          icon: AppIcons.lockSimple,
+                          obscure: _obscure,
+                          autofillHints: const [AutofillHints.newPassword],
+                          errorText: _passwordError,
+                          onChanged: (_) => setState(() {}),
+                          suffix: IconButton(
+                            tooltip: _obscure
+                                ? l.authShowPassword
+                                : l.authHidePassword,
+                            icon: Icon(
+                                _obscure ? AppIcons.eyeSlash : AppIcons.eye,
+                                color: AppColors.textMuted,
+                                size: IconSizes.row),
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
+                          ),
+                        ),
+                        PasswordStrengthMeter(password: _password.text),
+                        const SizedBox(height: Insets.md),
+                        AppTextField(
+                          controller: _confirm,
+                          label: l.signupConfirmPassword,
+                          icon: AppIcons.lockSimple,
+                          obscure: _obscure,
+                          autofillHints: const [AutofillHints.newPassword],
+                          textInputAction: TextInputAction.done,
+                          errorText: _confirmError,
+                          onChanged: (_) => setState(() {}),
+                          onSubmitted: (_) => _signUp(),
+                        ),
+                        const SizedBox(height: Insets.sm),
+                        _TermsAgreement(
+                          agreed: _agreed,
+                          onChanged: (v) => setState(() => _agreed = v),
+                          onOpen: _openLegal,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

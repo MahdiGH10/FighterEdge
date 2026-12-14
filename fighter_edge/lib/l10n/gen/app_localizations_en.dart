@@ -1478,11 +1478,8 @@ class LEn extends L {
   String get welcomeBuildPlan => 'Build my plan';
 
   @override
-  String get welcomeDuration => 'About 2 minutes · 7 quick questions';
-
-  @override
-  String welcomePage(int current, int total) {
-    return 'Page $current of $total';
+  String welcomeDuration(int count) {
+    return 'About 2 minutes · $count quick questions';
   }
 
   @override

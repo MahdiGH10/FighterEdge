@@ -108,6 +108,9 @@ void main() {
       await _enterTextVisible(tester, find.byType(TextField).at(1), '178');
       await _enterTextVisible(tester, find.byType(TextField).at(2), '77.2');
       await _tapVisible(tester, find.text('Continue'));
+      // The health check is its own step after the body details.
+      expect(find.text('Quick health check'), findsOneWidget);
+      await _tapVisible(tester, find.text('Continue'));
       expect(
         find.text('Review every health question before creating a target.'),
         findsOneWidget,

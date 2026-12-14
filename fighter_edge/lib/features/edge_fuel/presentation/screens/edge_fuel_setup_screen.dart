@@ -91,7 +91,7 @@ class _EdgeFuelSetupBodyState extends State<_EdgeFuelSetupBody> {
       return ScreenScaffold(
         title: l.fuelSetupTitle,
         showBack: true,
-        body: const _SetupSkeleton(),
+        body: const SetupStepSkeleton(),
       );
     }
 
@@ -285,40 +285,6 @@ class _NavBar extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Stands in for a setup step while the saved draft loads: progress, a
-/// question, and a column of choices.
-class _SetupSkeleton extends StatelessWidget {
-  const _SetupSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Skeleton(
-      child: Padding(
-        padding:
-            EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.none),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SkeletonBox.line(width: 120),
-            SizedBox(height: Insets.sm),
-            SkeletonBox(height: Insets.xs + Insets.xxs, radius: Radii.chip),
-            SizedBox(height: Insets.xxl),
-            SkeletonBox(width: 240, height: Insets.xxl),
-            SizedBox(height: Insets.md),
-            SkeletonBox.line(),
-            SizedBox(height: Insets.xl),
-            SkeletonBox(height: 72, radius: Radii.card),
-            SizedBox(height: Insets.sm),
-            SkeletonBox(height: 72, radius: Radii.card),
-            SizedBox(height: Insets.sm),
-            SkeletonBox(height: 72, radius: Radii.card),
-          ],
-        ),
       ),
     );
   }

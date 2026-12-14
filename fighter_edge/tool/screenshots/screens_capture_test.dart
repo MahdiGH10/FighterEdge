@@ -747,11 +747,17 @@ Future<void> _fillBody(WidgetTester tester) async {
   await tester.pump();
 }
 
-Future<void> _toPlanReady(WidgetTester tester) async {
+/// Body details filled in; the health check is showing.
+Future<void> _toHealth(WidgetTester tester) async {
   await _toBody(tester);
   await _fillBody(tester);
-  await _tap(tester, find.text('I reviewed every health question'));
   await _tap(tester, find.text('Continue')); // body
+}
+
+Future<void> _toPlanReady(WidgetTester tester) async {
+  await _toHealth(tester);
+  await _tap(tester, find.text('I reviewed every health question'));
+  await _tap(tester, find.text('Continue')); // health check
   await _tap(tester, find.text('Continue')); // formula
   await _tap(tester, find.text('Continue')); // activity
   await _tap(tester, find.text('Continue')); // days
@@ -937,13 +943,21 @@ void main() {
     await snap();
   });
 
+  _shot('s08b_onboarding_health', 'Onboarding, health check',
+      (tester, snap) async {
+    await _firstRun(tester);
+    await _toHealth(tester);
+    await _settle(tester);
+    await snap();
+  });
+
   // The saved draft restores a moment after the first frame; the first frame
   // is the bare loading state.
   _shot('s09_onboarding_loading', 'Onboarding, draft loading',
       (tester, snap) async {
     await _firstRun(tester, firstFrameOnly: true);
-    // Fake time only: the draft read needs real time, so it stays loading.
-    await tester.pump(const Duration(milliseconds: 500));
+    // The very first frame, before any microtask: the draft read has not
+    // returned yet, so this is the skeleton. (Any pump lets it finish.)
     await snap();
   });
 

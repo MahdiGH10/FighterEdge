@@ -36,6 +36,12 @@ void main() {
     await tester.tap(find.text('Weiter'));
     await tester.pumpAndSettle();
     expect(find.text('Wo stehst du gerade?'), findsOneWidget);
+    // The health check is its own step after the body details.
+    await tester.enterText(find.byType(TextField).at(0), '30');
+    await tester.enterText(find.byType(TextField).at(1), '180');
+    await tester.enterText(find.byType(TextField).at(2), '80');
+    await tester.tap(find.text('Weiter'));
+    await tester.pumpAndSettle();
     expect(find.text('Kurzer Gesundheitscheck'), findsOneWidget);
     expect(
         find.text('Ich habe alle Gesundheitsfragen geprüft'), findsOneWidget);
