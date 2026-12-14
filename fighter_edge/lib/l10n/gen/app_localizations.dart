@@ -5976,6 +5976,210 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Pace'**
   String get reactionSetupPace;
+
+  /// No description provided for @fuelStepHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health check'**
+  String get fuelStepHealth;
+
+  /// No description provided for @manualFoodAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get manualFoodAddTitle;
+
+  /// No description provided for @manualFoodEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit food'**
+  String get manualFoodEditTitle;
+
+  /// No description provided for @manualFoodNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Food or meal name'**
+  String get manualFoodNameLabel;
+
+  /// No description provided for @manualFoodCaloriesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get manualFoodCaloriesLabel;
+
+  /// No description provided for @manualFoodAddMacros.
+  ///
+  /// In en, this message translates to:
+  /// **'Add protein, carbs and fat'**
+  String get manualFoodAddMacros;
+
+  /// No description provided for @manualFoodNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get manualFoodNameError;
+
+  /// No description provided for @manualFoodCaloriesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to {max} kcal.'**
+  String manualFoodCaloriesError(int max);
+
+  /// No description provided for @manualFoodMacroError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 to {max} g.'**
+  String manualFoodMacroError(int max);
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// No description provided for @fuelUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel unavailable'**
+  String get fuelUnavailableTitle;
+
+  /// No description provided for @fuelUnavailableStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel data may be out of date. Retry to refresh it.'**
+  String get fuelUnavailableStale;
+
+  /// No description provided for @fuelUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load Fuel data. Check your connection and retry.'**
+  String get fuelUnavailableBody;
+
+  /// No description provided for @fuelQuickStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with something simple'**
+  String get fuelQuickStartTitle;
+
+  /// No description provided for @fuelQuickStartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a realistic meal now and your target becomes useful immediately.'**
+  String get fuelQuickStartBody;
+
+  /// No description provided for @fuelBrowseRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse recipes'**
+  String get fuelBrowseRecipes;
+
+  /// No description provided for @fuelQuickMealAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added to today'**
+  String fuelQuickMealAdded(String name);
+
+  /// No description provided for @weightTrackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight tracker'**
+  String get weightTrackerTitle;
+
+  /// No description provided for @weightRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a weight from {low} to {high} {unit}.'**
+  String weightRangeError(int low, int high, String unit);
+
+  /// No description provided for @weightSevenDayAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'7-day avg'**
+  String get weightSevenDayAvg;
+
+  /// No description provided for @weightGoalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get weightGoalLabel;
+
+  /// No description provided for @weightGoalGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal gap'**
+  String get weightGoalGap;
+
+  /// No description provided for @weightSetInFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Set in EdgeFuel'**
+  String get weightSetInFuel;
+
+  /// No description provided for @weightAtGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'At goal'**
+  String get weightAtGoal;
+
+  /// No description provided for @weightToGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'To {value} {unit}'**
+  String weightToGoal(String value, String unit);
+
+  /// No description provided for @weightVsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} {unit} vs last weigh-in'**
+  String weightVsLast(String value, String unit);
+
+  /// No description provided for @weightAddMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more weigh-ins to see a trend'**
+  String get weightAddMore;
+
+  /// No description provided for @weightChartGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {value}'**
+  String weightChartGoal(String value);
+
+  /// No description provided for @reviewUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly review unavailable'**
+  String get reviewUnavailableTitle;
+
+  /// No description provided for @reviewUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this week’s data. Check your connection and retry.'**
+  String get reviewUnavailableBody;
+
+  /// No description provided for @reviewTargetsDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Targets are estimates, not medical advice.'**
+  String get reviewTargetsDisclaimer;
+
+  /// No description provided for @reviewCannotAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'This target cannot be adjusted safely. Keep the current plan.'**
+  String get reviewCannotAdjust;
+
+  /// No description provided for @reviewSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the review. Try again.'**
+  String get reviewSaveFailed;
+
+  /// No description provided for @fuelWeekLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this fuel week. Retry'**
+  String get fuelWeekLoadError;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

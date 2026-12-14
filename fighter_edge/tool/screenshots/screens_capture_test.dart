@@ -82,7 +82,6 @@ import 'package:fighter_edge/state/glass_policy_controller.dart';
 import 'package:fighter_edge/state/locale_controller.dart';
 import 'package:fighter_edge/state/sync_tracker.dart';
 import 'package:fighter_edge/theme/app_accessibility.dart';
-import 'package:fighter_edge/theme/app_icons.dart';
 import 'package:fighter_edge/theme/app_theme.dart';
 import 'package:fighter_edge/training/drills/drill_catalog.dart';
 import 'package:fighter_edge/training/reaction/coach_voice.dart';
@@ -1191,10 +1190,38 @@ void main() {
     await snap();
   });
 
+  _shot('s27b_manual_food_macros', 'Manual food entry, macros revealed',
+      (tester, snap) async {
+    await _openShell(tester, tab: 'Fuel');
+    await tester.runAsync(() => tester
+        .element(find.byType(HomeShell))
+        .read<FoodCatalogRepository>()
+        .loadAll());
+    await _tap(tester, find.byKey(const ValueKey('fuel-log-food')));
+    await _tap(tester, find.text('Enter macros manually'));
+    await _tap(tester, find.text('Add protein, carbs and fat'));
+    await snap();
+  });
+
   _shot('s28_fuel_setup_body', 'Fuel setup, Body step', (tester, snap) async {
     final w = await _World.build(fuelSetup: false);
     await _mount(tester, _worldApp(w, const EdgeFuelSetupScreen()));
     await _tap(tester, find.text('Maintain'));
+    await _tap(tester, find.text('Next'));
+    await snap();
+  });
+
+  _shot('s28b_fuel_setup_health', 'Fuel setup, Health check step',
+      (tester, snap) async {
+    final w = await _World.build(fuelSetup: false);
+    await _mount(tester, _worldApp(w, const EdgeFuelSetupScreen()));
+    await _tap(tester, find.text('Maintain'));
+    await _tap(tester, find.text('Next'));
+    await tester.enterText(find.byType(TextField).at(0), '30');
+    await tester.enterText(find.byType(TextField).at(1), '180');
+    await tester.enterText(find.byType(TextField).at(2), '80');
+    await tester.pump();
+    await _tap(tester, find.text('Prefer not to say'));
     await _tap(tester, find.text('Next'));
     await snap();
   });
@@ -1237,11 +1264,7 @@ void main() {
 
   _shot('s32_add_weigh_in', 'Add weigh-in', (tester, snap) async {
     await _openScreen(tester, (_) => const WeightTrackerScreen());
-    await _tapFirstOf(tester, [
-      find.byTooltip('Add weigh-in'),
-      find.byIcon(AppIcons.plus),
-      find.text('Add weigh-in'),
-    ]);
+    await _tap(tester, find.byKey(const ValueKey('weight-add')));
     await tester.enterText(find.byType(TextField).last, '77.6');
     await tester.pump();
     await snap();

@@ -3499,4 +3499,126 @@ class LEn extends L {
 
   @override
   String get reactionSetupPace => 'Pace';
+
+  @override
+  String get fuelStepHealth => 'Health check';
+
+  @override
+  String get manualFoodAddTitle => 'Add food';
+
+  @override
+  String get manualFoodEditTitle => 'Edit food';
+
+  @override
+  String get manualFoodNameLabel => 'Food or meal name';
+
+  @override
+  String get manualFoodCaloriesLabel => 'Calories';
+
+  @override
+  String get manualFoodAddMacros => 'Add protein, carbs and fat';
+
+  @override
+  String get manualFoodNameError => 'Enter a name.';
+
+  @override
+  String manualFoodCaloriesError(int max) {
+    return 'Enter 0 to $max kcal.';
+  }
+
+  @override
+  String manualFoodMacroError(int max) {
+    return 'Enter 0 to $max g.';
+  }
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get fuelUnavailableTitle => 'Fuel unavailable';
+
+  @override
+  String get fuelUnavailableStale =>
+      'Fuel data may be out of date. Retry to refresh it.';
+
+  @override
+  String get fuelUnavailableBody =>
+      'Could not load Fuel data. Check your connection and retry.';
+
+  @override
+  String get fuelQuickStartTitle => 'Start with something simple';
+
+  @override
+  String get fuelQuickStartBody =>
+      'Log a realistic meal now and your target becomes useful immediately.';
+
+  @override
+  String get fuelBrowseRecipes => 'Browse recipes';
+
+  @override
+  String fuelQuickMealAdded(String name) {
+    return '$name added to today';
+  }
+
+  @override
+  String get weightTrackerTitle => 'Weight tracker';
+
+  @override
+  String weightRangeError(int low, int high, String unit) {
+    return 'Enter a weight from $low to $high $unit.';
+  }
+
+  @override
+  String get weightSevenDayAvg => '7-day avg';
+
+  @override
+  String get weightGoalLabel => 'Goal';
+
+  @override
+  String get weightGoalGap => 'Goal gap';
+
+  @override
+  String get weightSetInFuel => 'Set in EdgeFuel';
+
+  @override
+  String get weightAtGoal => 'At goal';
+
+  @override
+  String weightToGoal(String value, String unit) {
+    return 'To $value $unit';
+  }
+
+  @override
+  String weightVsLast(String value, String unit) {
+    return '$value $unit vs last weigh-in';
+  }
+
+  @override
+  String get weightAddMore => 'Add more weigh-ins to see a trend';
+
+  @override
+  String weightChartGoal(String value) {
+    return 'Goal $value';
+  }
+
+  @override
+  String get reviewUnavailableTitle => 'Weekly review unavailable';
+
+  @override
+  String get reviewUnavailableBody =>
+      'Could not load this week’s data. Check your connection and retry.';
+
+  @override
+  String get reviewTargetsDisclaimer =>
+      'Targets are estimates, not medical advice.';
+
+  @override
+  String get reviewCannotAdjust =>
+      'This target cannot be adjusted safely. Keep the current plan.';
+
+  @override
+  String get reviewSaveFailed => 'Could not save the review. Try again.';
+
+  @override
+  String get fuelWeekLoadError => 'Could not load this fuel week. Retry';
 }

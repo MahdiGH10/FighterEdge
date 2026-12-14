@@ -89,7 +89,7 @@ void main() {
     await fuel.saveProfileDraft(
       repo.currentUser!.id,
       const NutritionSetupDraft(
-        currentStep: 5,
+        currentStep: 6,
         goal: NutritionGoal.maintain,
         ageYears: 30,
         heightCm: 180,
@@ -103,7 +103,7 @@ void main() {
         wrapApp(const EdgeFuelSetupScreen(), repo: repo, edgeFuelRepo: fuel));
     await tester.pumpAndSettle();
 
-    expect(find.text('Schritt 6 von 6 · Prüfen'), findsOneWidget);
+    expect(find.text('Schritt 7 von 7 · Prüfen'), findsOneWidget);
     expect(find.text('Dein Plan'), findsOneWidget);
     expect(find.text('Annahmen'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Plan bestätigen'), 300,

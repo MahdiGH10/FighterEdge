@@ -25,6 +25,11 @@ class AppTextField extends StatelessWidget {
   final FocusNode? focusNode;
   final Iterable<String>? autofillHints;
 
+  /// A field that shows a value picked elsewhere (a date): tapping it calls
+  /// [onTap] instead of opening the keyboard.
+  final bool readOnly;
+  final VoidCallback? onTap;
+
   const AppTextField({
     super.key,
     required this.controller,
@@ -43,6 +48,8 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters = const [],
     this.focusNode,
     this.autofillHints,
+    this.readOnly = false,
+    this.onTap,
   });
 
   @override
@@ -64,8 +71,12 @@ class AppTextField extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       autofocus: autofocus,
+      readOnly: readOnly,
+      showCursor: readOnly ? false : null,
+      onTap: onTap,
       style: AppAccessibility.adjustStyle(context, AppType.callout()),
-      cursorColor: AppColors.primary,
+      // Neutral: crimson is reserved for the screen's one primary action.
+      cursorColor: AppColors.textPrimary,
       decoration: InputDecoration(
         labelText: label,
         labelStyle: AppAccessibility.adjustStyle(
@@ -75,7 +86,7 @@ class AppTextField extends StatelessWidget {
         floatingLabelStyle: WidgetStateTextStyle.resolveWith((states) {
           final color = states.contains(WidgetState.error)
               ? AppColors.negative
-              : AppAccessibility.accentText(context);
+              : AppAccessibility.textSecondary(context);
           return AppType.subhead(color: color);
         }),
         prefixIcon:
@@ -91,7 +102,7 @@ class AppTextField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Radii.button),
-          borderSide: const BorderSide(color: AppColors.primary),
+          borderSide: const BorderSide(color: AppColors.textPrimary),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Radii.button),

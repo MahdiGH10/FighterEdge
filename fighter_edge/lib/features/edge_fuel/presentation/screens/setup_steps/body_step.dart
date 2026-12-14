@@ -11,12 +11,11 @@ import '../../../domain/models/nutrition_enums.dart';
 import '../../controllers/edge_fuel_setup_controller.dart';
 import '../../nutrition_copy.dart';
 import '../../widgets/choice_card.dart';
-import '../../widgets/safety_screening_fields.dart';
 
-/// Step 2 of 6 — body inputs and the equation-profile choice (master prompt
-/// §6.2, "Inclusive equation UX"). Also carries the safety-flag screening
-/// (§6, "Validation and safety") since it belongs with other personal
-/// health data rather than as a separate step.
+/// Step 2 of 7 — body inputs (at most four fields) and the equation-profile
+/// choice (master prompt §6.2, "Inclusive equation UX"), which counts as one
+/// input: a single pick from three. The safety screening has its own step
+/// (`HealthStep`).
 class BodyStep extends StatefulWidget {
   final EdgeFuelSetupController controller;
   final double? prefillWeightKg;
@@ -138,13 +137,6 @@ class _BodyStepState extends State<BodyStep> {
             selected: draft.equationProfile == profile,
             onTap: () => controller.setBodyInputs(equationProfile: profile),
           ),
-        const SizedBox(height: Insets.xl),
-        SafetyScreeningFields(
-          flags: draft.safetyFlags,
-          status: draft.screeningStatus,
-          onFlagsChanged: controller.setSafetyFlags,
-          onReviewedChanged: controller.setScreeningReviewed,
-        ),
       ],
     );
   }

@@ -3534,4 +3534,130 @@ class LDe extends L {
 
   @override
   String get reactionSetupPace => 'Tempo';
+
+  @override
+  String get fuelStepHealth => 'Gesundheitscheck';
+
+  @override
+  String get manualFoodAddTitle => 'Essen hinzufügen';
+
+  @override
+  String get manualFoodEditTitle => 'Essen bearbeiten';
+
+  @override
+  String get manualFoodNameLabel => 'Name des Essens oder der Mahlzeit';
+
+  @override
+  String get manualFoodCaloriesLabel => 'Kalorien';
+
+  @override
+  String get manualFoodAddMacros =>
+      'Protein, Kohlenhydrate und Fett hinzufügen';
+
+  @override
+  String get manualFoodNameError => 'Gib einen Namen ein.';
+
+  @override
+  String manualFoodCaloriesError(int max) {
+    return 'Gib 0 bis $max kcal ein.';
+  }
+
+  @override
+  String manualFoodMacroError(int max) {
+    return 'Gib 0 bis $max g ein.';
+  }
+
+  @override
+  String get commonRetry => 'Erneut versuchen';
+
+  @override
+  String get fuelUnavailableTitle => 'Fuel nicht verfügbar';
+
+  @override
+  String get fuelUnavailableStale =>
+      'Die Fuel-Daten sind vielleicht veraltet. Versuche es erneut, um sie zu aktualisieren.';
+
+  @override
+  String get fuelUnavailableBody =>
+      'Die Fuel-Daten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get fuelQuickStartTitle => 'Fang mit etwas Einfachem an';
+
+  @override
+  String get fuelQuickStartBody =>
+      'Erfasse jetzt eine ganz normale Mahlzeit, dann ist dein Ziel sofort nützlich.';
+
+  @override
+  String get fuelBrowseRecipes => 'Rezepte ansehen';
+
+  @override
+  String fuelQuickMealAdded(String name) {
+    return '$name zu heute hinzugefügt';
+  }
+
+  @override
+  String get weightTrackerTitle => 'Gewichtsverlauf';
+
+  @override
+  String weightRangeError(int low, int high, String unit) {
+    return 'Gib ein Gewicht von $low bis $high $unit ein.';
+  }
+
+  @override
+  String get weightSevenDayAvg => '7-Tage-Schnitt';
+
+  @override
+  String get weightGoalLabel => 'Ziel';
+
+  @override
+  String get weightGoalGap => 'Abstand zum Ziel';
+
+  @override
+  String get weightSetInFuel => 'In EdgeFuel festlegen';
+
+  @override
+  String get weightAtGoal => 'Am Ziel';
+
+  @override
+  String weightToGoal(String value, String unit) {
+    return 'Bis $value $unit';
+  }
+
+  @override
+  String weightVsLast(String value, String unit) {
+    return '$value $unit seit der letzten Messung';
+  }
+
+  @override
+  String get weightAddMore =>
+      'Trage mehr Messungen ein, um einen Verlauf zu sehen';
+
+  @override
+  String weightChartGoal(String value) {
+    return 'Ziel $value';
+  }
+
+  @override
+  String get reviewUnavailableTitle => 'Wochenrückblick nicht verfügbar';
+
+  @override
+  String get reviewUnavailableBody =>
+      'Die Daten dieser Woche konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get reviewTargetsDisclaimer =>
+      'Ziele sind Schätzungen, keine medizinische Beratung.';
+
+  @override
+  String get reviewCannotAdjust =>
+      'Dieses Ziel lässt sich nicht sicher anpassen. Behalte den aktuellen Plan.';
+
+  @override
+  String get reviewSaveFailed =>
+      'Der Rückblick konnte nicht gespeichert werden. Versuche es erneut.';
+
+  @override
+  String get fuelWeekLoadError =>
+      'Diese Fuel-Woche konnte nicht geladen werden. Erneut versuchen';
 }

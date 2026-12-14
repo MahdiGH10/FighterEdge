@@ -43,9 +43,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Enter macros manually'));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byKey(const ValueKey('manual-food-sheet')), findsOneWidget);
       return tester
-          .element(find.byType(AlertDialog))
+          .element(find.byKey(const ValueKey('manual-food-sheet')))
           .read<EdgeFuelController>();
     }
 
@@ -59,7 +59,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byKey(const ValueKey('manual-food-sheet')), findsNothing);
       expect(fuel.entries.single.name, 'QA plain meal');
       expect(fuel.entries.single.calories, 300);
     });
@@ -73,7 +73,7 @@ void main() {
 
       expect(find.text('Enter a name.'), findsOneWidget);
       expect(find.text('Enter 0 to 10000 kcal.'), findsOneWidget);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byKey(const ValueKey('manual-food-sheet')), findsOneWidget);
       expect(fuel.entries, isEmpty);
     });
 
@@ -83,13 +83,15 @@ void main() {
 
       await tester.enterText(field('Food or meal name'), 'x');
       await tester.enterText(field('Calories'), '20000');
+      await tester.tap(find.byKey(const ValueKey('manual-food-add-macros')));
+      await tester.pumpAndSettle();
       await tester.enterText(field('Protein'), '5000');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
       expect(find.text('Enter 0 to 10000 kcal.'), findsOneWidget);
       expect(find.text('Enter 0 to 1000 g.'), findsOneWidget);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byKey(const ValueKey('manual-food-sheet')), findsOneWidget);
       expect(fuel.entries, isEmpty);
 
       await tester.enterText(field('Calories'), '-500');
@@ -190,8 +192,9 @@ void main() {
         wrapApp(const WeightTrackerScreen(), repo: repo, state: state),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Add weigh-in'));
+      await tester.tap(find.byKey(const ValueKey('weight-add')));
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('weigh-in-sheet')), findsOneWidget);
       return state;
     }
 
@@ -205,7 +208,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Enter a weight from 35 to 220 kg.'), findsOneWidget);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byKey(const ValueKey('weigh-in-sheet')), findsOneWidget);
       expect(state.weights.length, before);
     });
 
@@ -228,14 +231,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byKey(const ValueKey('weigh-in-sheet')), findsNothing);
       expect(state.latestWeight, 81.5);
     });
 
     testWidgets('history actions edit and delete the selected weigh-in',
         (tester) async {
       final state = await openTracker(tester);
-      await tester.tap(find.text('Cancel'));
+      // Dismiss the add sheet by tapping the scrim above it.
+      await tester.tapAt(const Offset(215, 20));
       await tester.pumpAndSettle();
       final entry = state.weightHistoryDesc.first;
       final actions = find.byKey(ValueKey('weight-actions-${entry.stableId}'));

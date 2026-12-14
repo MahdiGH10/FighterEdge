@@ -14,6 +14,7 @@ import '../../../theme/app_typography.dart';
 import '../../../widgets/app_scaffold.dart';
 import '../../../widgets/glass_surface.dart';
 import '../../../widgets/primary_button.dart';
+import '../../../widgets/skeleton.dart';
 import '../../../widgets/stat_card.dart';
 import '../../../widgets/empty_state.dart';
 import '../../../theme/app_icons.dart';
@@ -74,7 +75,7 @@ class _WeeklyReviewScreenState extends State<WeeklyReviewScreen> {
       return ScreenScaffold(
         title: l.reviewTitle,
         showBack: true,
-        body: const Center(child: CircularProgressIndicator()),
+        body: const _ReviewSkeleton(),
       );
     }
     if (_review == null) {
@@ -98,7 +99,7 @@ class _WeeklyReviewScreenState extends State<WeeklyReviewScreen> {
           showBack: true,
           bottomNav: review == null ? null : _ReviewActions(review: review),
           body: review == null
-              ? const Center(child: CircularProgressIndicator())
+              ? const _ReviewSkeleton()
               : ListView(
                   padding: const EdgeInsets.fromLTRB(
                       Insets.lg, Insets.none, Insets.lg, Insets.xxl),
@@ -123,7 +124,7 @@ class _WeeklyReviewScreenState extends State<WeeklyReviewScreen> {
                     const SizedBox(height: Insets.md),
                     if (_showNutrition)
                       Text(
-                        'Targets are estimates, not medical advice.',
+                        l.reviewTargetsDisclaimer,
                         style: AppType.micro(
                             color: AppAccessibility.textSecondary(context)),
                       ),
@@ -140,10 +141,9 @@ class _WeeklyReviewScreenState extends State<WeeklyReviewScreen> {
         body: ListView(children: [
           EmptyState(
             icon: AppIcons.warningCircle,
-            title: 'Weekly review unavailable',
-            message:
-                'Could not load this week’s data. Check your connection and retry.',
-            actionLabel: 'Retry',
+            title: l.reviewUnavailableTitle,
+            message: l.reviewUnavailableBody,
+            actionLabel: l.commonRetry,
             onAction: () {
               context.read<PlanController>().retryPlanRead();
               context.read<AppState>().retryReviewReads();
@@ -155,6 +155,46 @@ class _WeeklyReviewScreenState extends State<WeeklyReviewScreen> {
           ),
         ]),
       );
+}
+
+/// The review while its reads land: the week line, then the training, food,
+/// weight and recommendation cards at roughly their real heights, so the page
+/// does not jump when the review arrives.
+class _ReviewSkeleton extends StatelessWidget {
+  const _ReviewSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeleton(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+            Insets.lg, Insets.none, Insets.lg, Insets.xxl),
+        // Clipped, never scrolled: a short screen or large text must not
+        // overflow a placeholder.
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SkeletonBox.line(width: 120),
+              const SizedBox(height: Insets.md),
+              for (final height in const [
+                AppAccessibility.minTouchTarget + Insets.xl,
+                AppAccessibility.minTouchTarget * 3,
+                AppAccessibility.minTouchTarget + Insets.xl,
+              ]) ...[
+                SkeletonBox(height: height, radius: Radii.card),
+                const SizedBox(height: Insets.md),
+              ],
+              const SkeletonBox(
+                  height: AppAccessibility.minTouchTarget * 2,
+                  radius: Radii.hero),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _TrainingSection extends StatelessWidget {
@@ -445,8 +485,7 @@ class _ReviewActionsState extends State<_ReviewActions> {
         final target = fuel.target;
         final profile = fuel.draft?.toProfile();
         if (target == null || profile == null || userId == null) {
-          _showSaveError(
-              'This target cannot be adjusted safely. Keep the current plan.');
+          _showSaveError(L.of(context).reviewCannotAdjust);
           return;
         }
         setState(() => _saving = true);
@@ -463,15 +502,14 @@ class _ReviewActionsState extends State<_ReviewActions> {
           );
           if (!context.mounted) return;
           if (!accepted) {
-            _showSaveError(
-                'This target cannot be adjusted safely. Keep the current plan.');
+            _showSaveError(L.of(context).reviewCannotAdjust);
             return;
           }
           AppHaptics.success();
           Navigator.of(context).maybePop();
         } catch (_) {
           if (context.mounted) {
-            _showSaveError('Could not save the review. Try again.');
+            _showSaveError(L.of(context).reviewSaveFailed);
           }
         } finally {
           if (mounted) setState(() => _saving = false);

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_icons.dart';
@@ -17,6 +16,7 @@ import '../features/edge_fuel/presentation/widgets/recipes_available.dart';
 import '../features/edge_fuel/presentation/screens/edge_fuel_setup_screen.dart';
 import '../features/edge_fuel/presentation/widgets/add_food_sheet.dart';
 import '../features/edge_fuel/presentation/widgets/fuel_what_is_left.dart';
+import '../features/edge_fuel/presentation/widgets/manual_food_sheet.dart';
 import '../features/edge_fuel/presentation/widgets/nutrition_paused_view.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../routing/app_navigation.dart';
@@ -35,6 +35,7 @@ import '../widgets/progress_ring.dart';
 import '../widgets/press_scale.dart';
 import '../widgets/section_header.dart';
 import '../widgets/segmented_tabs.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/sync_notice.dart';
 import '../widgets/grouped_list.dart';
@@ -84,11 +85,9 @@ class _NutritionScreenState extends State<NutritionScreen> {
         body: ListView(children: [
           EmptyState(
             icon: AppIcons.warningCircle,
-            title: 'Fuel unavailable',
-            message: stale
-                ? 'Fuel data may be out of date. Retry to refresh it.'
-                : 'Could not load Fuel data. Check your connection and retry.',
-            actionLabel: 'Retry',
+            title: l.fuelUnavailableTitle,
+            message: stale ? l.fuelUnavailableStale : l.fuelUnavailableBody,
+            actionLabel: l.commonRetry,
             onAction: edgeFuel.retryReads,
           ),
         ]),
@@ -99,7 +98,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
       // Keep every entry action unavailable until that snapshot is merged.
       return ScreenScaffold.tab(
         title: l.navFuel,
-        body: const Center(child: CircularProgressIndicator()),
+        body: const _FuelSkeleton(),
       );
     }
     final targetCalories = edgeFuel.targetCalories;
@@ -201,7 +200,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
               : L.of(context).nutritionAddedSnackNoNumbers(entry.name)),
           action: SnackBarAction(
             label: L.of(context).commonUndo,
-            textColor: AppColors.accentText,
+            textColor: AppColors.textPrimary,
             onPressed: () => edgeFuel.deleteEntry(entry),
           ),
         ),
@@ -231,7 +230,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
               : l.foodMarkedNotEaten(entry.name)),
           action: SnackBarAction(
             label: l.commonUndo,
-            textColor: AppColors.accentText,
+            textColor: AppColors.textPrimary,
             onPressed: () => edgeFuel.updateEntry(entry),
           ),
         ),
@@ -249,6 +248,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
         content: Text(L.of(context).fuelRemovedSnack(entry.name)),
         action: SnackBarAction(
           label: L.of(context).commonUndo,
+          textColor: AppColors.textPrimary,
           onPressed: () => unawaited(edgeFuel.addEntry(entry)),
         ),
       ));
@@ -261,10 +261,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
     // Typing nutrient numbers in is what this mode takes away.
     if (!context.read<NutritionModeController>().numbersVisible) return;
     if (!context.read<AppState>().requireWrite()) return;
-    final entry = await showDialog<FoodLogEntry>(
-      context: context,
-      builder: (_) => _FoodEntryDialog(existing: existing),
-    );
+    final entry = await showManualFoodSheet(context, existing: existing);
     if (entry == null || !mounted) return;
     if (!context.read<AppState>().requireWrite()) return;
     // Shown at once; storage confirms in the background (audit A-4).
@@ -274,6 +271,91 @@ class _NutritionScreenState extends State<NutritionScreen> {
     } else {
       unawaited(edgeFuel.updateEntry(entry));
     }
+  }
+}
+
+/// The Fuel day while its first snapshot loads: date row, the tabs, the
+/// calories-left figure with its ring, three macro bars and three food rows,
+/// in the places the real content lands. Entry actions stay out of reach: the
+/// pinned Log food button is only drawn once the day is merged, so nothing can
+/// be logged on top of a log that has not arrived yet.
+class _FuelSkeleton extends StatelessWidget {
+  const _FuelSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeleton(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+            Insets.lg, Insets.none, Insets.lg, Insets.none),
+        child: Column(
+          children: [
+            // Clipped, never scrolled: a short screen or large text must not
+            // overflow a placeholder.
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Center(child: SkeletonBox.line(width: 96)),
+                    const SizedBox(height: Insets.sm),
+                    const SkeletonBox(
+                        height: AppAccessibility.minTouchTarget,
+                        radius: Radii.button),
+                    const SizedBox(height: Insets.xl),
+                    Row(children: [
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SkeletonBox(width: 160, height: Insets.xxxl),
+                            SizedBox(height: Insets.sm),
+                            SkeletonBox.line(width: 72),
+                          ],
+                        ),
+                      ),
+                      SkeletonBox(
+                        width: LayoutTokens.fuelSummaryRing,
+                        height: LayoutTokens.fuelSummaryRing,
+                        radius: LayoutTokens.fuelSummaryRing / 2,
+                      ),
+                    ]),
+                    const SizedBox(height: Insets.xl),
+                    for (var i = 0; i < 3; i++) ...[
+                      if (i > 0) const SizedBox(height: Insets.md),
+                      const SkeletonBox.line(),
+                      const SizedBox(height: Insets.sm),
+                      const SkeletonBox(height: Insets.xs, radius: Radii.chip),
+                    ],
+                    const SizedBox(height: Insets.xl),
+                    const SkeletonBox.line(width: 96),
+                    const SizedBox(height: Insets.sm),
+                    for (var i = 0; i < 3; i++) ...[
+                      if (i > 0) const SizedBox(height: Insets.sm),
+                      const SkeletonBox(
+                          height: AppAccessibility.minTouchTarget + Insets.xl,
+                          radius: Radii.card),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            // Holds the place of Log food, so nothing jumps when it lands.
+            const SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                    Insets.none, Insets.sm, Insets.none, Insets.md),
+                child: SkeletonBox(
+                    height: AppAccessibility.minTouchTarget,
+                    radius: Radii.button),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -318,225 +400,6 @@ class _DateSwitcher extends StatelessWidget {
             },
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A calorie figure above this is a typo, not a meal.
-const int _maxManualCalories = 10000;
-
-/// Same for any single macro, in grams.
-const int _maxManualMacroGrams = 1000;
-
-/// Manual food entry. Owns its controllers so they are disposed with the
-/// dialog, after its exit animation, never while it is still on screen.
-class _FoodEntryDialog extends StatefulWidget {
-  final FoodLogEntry? existing;
-  const _FoodEntryDialog({this.existing});
-
-  @override
-  State<_FoodEntryDialog> createState() => _FoodEntryDialogState();
-}
-
-class _FoodEntryDialogState extends State<_FoodEntryDialog> {
-  late final TextEditingController _name;
-  late final TextEditingController _notes;
-  late final TextEditingController _calories;
-  late final TextEditingController _protein;
-  late final TextEditingController _carbs;
-  late final TextEditingController _fats;
-
-  String? _nameError;
-  String? _caloriesError;
-  String? _proteinError;
-  String? _carbsError;
-  String? _fatsError;
-
-  @override
-  void initState() {
-    super.initState();
-    final e = widget.existing;
-    _name = TextEditingController(text: e?.name ?? '');
-    _notes = TextEditingController(text: e?.notes ?? '');
-    _calories = TextEditingController(text: e?.calories.toString() ?? '');
-    _protein = TextEditingController(text: e?.proteinGrams.toString() ?? '');
-    _carbs = TextEditingController(text: e?.carbGrams.toString() ?? '');
-    _fats = TextEditingController(text: e?.fatGrams.toString() ?? '');
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _notes.dispose();
-    _calories.dispose();
-    _protein.dispose();
-    _carbs.dispose();
-    _fats.dispose();
-    super.dispose();
-  }
-
-  /// Empty is allowed for macros (counted as 0); anything typed must be a
-  /// whole number in range. Digits-only fields already rule out signs.
-  String? _macroError(String text) {
-    final t = text.trim();
-    if (t.isEmpty) return null;
-    final v = int.tryParse(t);
-    if (v == null || v > _maxManualMacroGrams) {
-      return 'Enter 0 to $_maxManualMacroGrams g.';
-    }
-    return null;
-  }
-
-  void _save() {
-    final calories = int.tryParse(_calories.text.trim());
-    setState(() {
-      _nameError = _name.text.trim().isEmpty ? 'Enter a name.' : null;
-      _caloriesError = calories == null || calories > _maxManualCalories
-          ? 'Enter 0 to $_maxManualCalories kcal.'
-          : null;
-      _proteinError = _macroError(_protein.text);
-      _carbsError = _macroError(_carbs.text);
-      _fatsError = _macroError(_fats.text);
-    });
-    if ([_nameError, _caloriesError, _proteinError, _carbsError, _fatsError]
-        .any((e) => e != null)) {
-      return;
-    }
-    final existing = widget.existing;
-    Navigator.pop(
-      context,
-      FoodLogEntry(
-        id: existing?.id ?? 'food-${DateTime.now().microsecondsSinceEpoch}',
-        name: _name.text.trim(),
-        notes: _notes.text.trim().isEmpty ? 'Custom meal' : _notes.text.trim(),
-        calories: calories!,
-        proteinGrams: int.tryParse(_protein.text.trim()) ?? 0,
-        carbGrams: int.tryParse(_carbs.text.trim()) ?? 0,
-        fatGrams: int.tryParse(_fats.text.trim()) ?? 0,
-        consumed: existing?.consumed ?? true,
-        saved: existing?.saved ?? false,
-        source: existing?.source ?? FoodLogSource.manual,
-        loggedAt: existing?.loggedAt ?? DateTime.now(),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(
-        widget.existing == null ? 'Add food' : 'Edit food',
-        style: AppType.title2(),
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _DialogField(
-              controller: _name,
-              label: 'Food or meal name',
-              errorText: _nameError,
-            ),
-            _DialogField(controller: _notes, label: 'Notes'),
-            _DialogField(
-              controller: _calories,
-              label: 'Calories',
-              number: true,
-              errorText: _caloriesError,
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _DialogField(
-                    controller: _protein,
-                    label: 'Protein',
-                    number: true,
-                    errorText: _proteinError,
-                  ),
-                ),
-                const SizedBox(width: Insets.sm),
-                Expanded(
-                  child: _DialogField(
-                    controller: _carbs,
-                    label: 'Carbs',
-                    number: true,
-                    errorText: _carbsError,
-                  ),
-                ),
-                const SizedBox(width: Insets.sm),
-                Expanded(
-                  child: _DialogField(
-                    controller: _fats,
-                    label: 'Fats',
-                    number: true,
-                    errorText: _fatsError,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            'Cancel',
-            style: AppType.callout(color: AppColors.textSecondary),
-          ),
-        ),
-        TextButton(
-          onPressed: _save,
-          child: Text(
-            'Save',
-            style: AppType.callout(
-              weight: FontWeight.w700,
-              color: AppColors.accentText,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _DialogField extends StatelessWidget {
-  final TextEditingController controller;
-  final String label;
-  final bool number;
-  final String? errorText;
-  const _DialogField({
-    required this.controller,
-    required this.label,
-    this.number = false,
-    this.errorText,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.md),
-      child: TextField(
-        controller: controller,
-        keyboardType: number ? TextInputType.number : TextInputType.text,
-        inputFormatters: number
-            ? [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(6),
-              ]
-            : null,
-        style: AppType.callout(),
-        cursorColor: AppColors.primary,
-        decoration: InputDecoration(
-          labelText: label,
-          errorText: errorText,
-          errorMaxLines: 2,
-          focusedBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: AppColors.primary),
-          ),
-        ),
       ),
     );
   }
@@ -601,7 +464,9 @@ class _TodayView extends StatelessWidget {
                 progress: ratio.clamp(0.0, 1.0),
                 size: LayoutTokens.fuelSummaryRing,
                 strokeWidth: Insets.sm,
-                color: AppColors.primary,
+                // The progress ramp, not the flat crimson that is reserved
+                // for "Log food".
+                gradient: AppColors.progressRamp,
                 child: Semantics(
                   label: l.fuelConsumedKcal(edgeFuel.consumedCalories),
                   excludeSemantics: true,
@@ -624,7 +489,7 @@ class _TodayView extends StatelessWidget {
               AppColors.fats),
           TextButton.icon(
               style: TextButton.styleFrom(
-                foregroundColor: AppAccessibility.accentText(context),
+                foregroundColor: AppColors.textPrimary,
                 minimumSize:
                     const Size.fromHeight(AppAccessibility.minTouchTarget),
               ),
@@ -761,10 +626,10 @@ class _QuickStartMeals extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Start with something simple', style: AppType.title2()),
+          Text(L.of(context).fuelQuickStartTitle, style: AppType.title2()),
           const SizedBox(height: Insets.xs),
           Text(
-            'Log a realistic meal now and your target becomes useful immediately.',
+            L.of(context).fuelQuickStartBody,
             style: AppType.subhead(color: AppColors.textSecondary),
           ),
           const SizedBox(height: Insets.md),
@@ -786,7 +651,7 @@ class _QuickStartMeals extends StatelessWidget {
                 : Padding(
                     padding: const EdgeInsets.only(top: Insets.md),
                     child: GhostButton(
-                      'Browse recipes',
+                      L.of(context).fuelBrowseRecipes,
                       icon: AppIcons.bookOpen,
                       expand: true,
                       onPressed: () => AppNavigation.push(
@@ -820,7 +685,7 @@ class _QuickStartMeals extends StatelessWidget {
     ));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${meal.name} added to today')),
+      SnackBar(content: Text(L.of(context).fuelQuickMealAdded(meal.name))),
     );
   }
 }
@@ -860,13 +725,14 @@ class _QuickMealTile extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: AppAccessibility.minTouchTarget - Insets.sm,
+              height: AppAccessibility.minTouchTarget - Insets.sm,
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
+                color: AppColors.surfaceElevated,
                 borderRadius: BorderRadius.circular(Radii.tile),
               ),
-              child: Icon(meal.icon, color: AppColors.primary, size: 20),
+              child: Icon(meal.icon,
+                  color: AppColors.textSecondary, size: IconSizes.row),
             ),
             const SizedBox(width: Insets.md),
             Expanded(
@@ -890,7 +756,7 @@ class _QuickMealTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Insets.sm),
-            const Icon(AppIcons.plusCircle, color: AppColors.primary),
+            const Icon(AppIcons.plusCircle, color: AppColors.textSecondary),
           ],
         ),
       ),
@@ -1004,7 +870,7 @@ class _RecipeShortcut extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: AppColors.primary),
+          Icon(icon, size: IconSizes.row, color: AppColors.textSecondary),
           const SizedBox(height: Insets.sm),
           Text(label, style: AppType.subhead(weight: FontWeight.w700)),
         ],
@@ -1061,7 +927,7 @@ class _MealsView extends StatelessWidget {
                         ? AppIconsFill.star
                         : AppIcons.clockCounterClockwise,
                     size: IconSizes.inline,
-                    color: AppColors.primary,
+                    color: AppColors.textSecondary,
                   ),
                   onPressed: () {
                     if (!context.read<AppState>().requireWrite()) return;
@@ -1181,8 +1047,8 @@ class _FoodRow extends StatelessWidget {
                             const SizedBox(width: Insets.xs),
                             const Icon(
                               AppIconsFill.star,
-                              size: 14,
-                              color: AppColors.primary,
+                              size: IconSizes.small,
+                              color: AppColors.textSecondary,
                             ),
                           ],
                         ],

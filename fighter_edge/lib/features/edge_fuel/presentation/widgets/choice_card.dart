@@ -30,7 +30,8 @@ class ChoiceCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: Insets.sm),
       child: AppCard(
         onTap: onTap,
-        accent: selected ? AppColors.primary : null,
+        // Selected is white, not crimson: crimson means "do this".
+        accent: selected ? AppColors.textPrimary : null,
         padding: const EdgeInsets.all(Insets.md),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,7 +52,7 @@ class ChoiceCard extends StatelessWidget {
             const SizedBox(width: Insets.sm),
             Icon(
               selected ? AppIcons.radioButton : AppIcons.circle,
-              color: selected ? AppColors.primary : AppColors.textMuted,
+              color: selected ? AppColors.textPrimary : AppColors.textMuted,
               size: 22,
             ),
           ],

@@ -35,6 +35,10 @@ void main() {
     return repo.currentUser!.id;
   }
 
+  final limitField = find.descendant(
+      of: find.byKey(const ValueKey('fight-limit')),
+      matching: find.byType(TextField));
+
   PrimaryButton saveButton(WidgetTester tester) => tester
       .widget<PrimaryButton>(find.widgetWithText(PrimaryButton, 'Save fight'));
 
@@ -49,12 +53,12 @@ void main() {
     expect(saveButton(tester).onPressed, isNull, reason: 'nothing chosen yet');
 
     // The picker opens on eight weeks out; accept it.
-    await tester.tap(find.text('Choose date'));
+    await tester.tap(find.byKey(const ValueKey('fight-date')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), '70');
+    await tester.enterText(limitField, '70');
     await tester.tap(find.text('Professional'));
     await tester.pumpAndSettle();
     expect(saveButton(tester).onPressed, isNotNull);
@@ -128,11 +132,11 @@ void main() {
     await tester.tap(find.text('Add your next fight'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), '20');
+    await tester.enterText(limitField, '20');
     await tester.pumpAndSettle();
     expect(find.text('Enter a limit between 35 and 220 kg.'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), '70,5');
+    await tester.enterText(limitField, '70,5');
     await tester.pumpAndSettle();
     expect(find.textContaining('Enter a limit'), findsNothing,
         reason: 'a decimal comma is accepted');

@@ -53,9 +53,9 @@ void main() {
     expect(find.text('77.2'), findsNothing);
     expect(find.text('77,2'), findsWidgets);
 
-    // The header action is an icon-only HeaderIcon (its label is a
-    // semantics string, localized, not visible text), so it's found by icon.
-    await tester.tap(find.byIcon(AppIcons.plus));
+    // The pinned Add weigh-in button is found by key: its label is German
+    // here.
+    await tester.tap(find.byKey(const ValueKey('weight-add')));
     await tester.pumpAndSettle();
     final field = tester.widget<TextField>(find.byType(TextField).first);
     expect(field.controller!.text, '77,2',
@@ -64,9 +64,9 @@ void main() {
     // The comma the field is pre-filled with must still save correctly —
     // the input formatter/parse path already tolerated ',' before this fix;
     // confirm the pre-fill did not disturb that.
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.byKey(const ValueKey('weigh-in-save')));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byKey(const ValueKey('weigh-in-sheet')), findsNothing);
   });
 
   testWidgets('profile measurements use a German comma', (tester) async {
@@ -118,7 +118,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FightSetupScreen), findsOneWidget);
 
-    final limitField = tester.widget<TextField>(find.byType(TextField).first);
+    final limitField = tester.widget<TextField>(find.descendant(
+        of: find.byKey(const ValueKey('fight-limit')),
+        matching: find.byType(TextField)));
     expect(limitField.controller!.text, '77,1');
   });
 }

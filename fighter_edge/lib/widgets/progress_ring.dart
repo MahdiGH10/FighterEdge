@@ -11,6 +11,10 @@ class ProgressRing extends StatelessWidget {
   final double size;
   final double strokeWidth;
   final Color color;
+
+  /// Paints the arc with this gradient (e.g. [AppColors.progressRamp]) instead
+  /// of the flat [color].
+  final Gradient? gradient;
   final Color trackColor;
   final Widget? child;
 
@@ -20,6 +24,7 @@ class ProgressRing extends StatelessWidget {
     this.size = 44,
     this.strokeWidth = 4,
     this.color = AppColors.primary,
+    this.gradient,
     this.trackColor = AppColors.track,
     this.child,
   });
@@ -40,6 +45,7 @@ class ProgressRing extends StatelessWidget {
               progress: value,
               strokeWidth: strokeWidth,
               color: color,
+              gradient: gradient,
               trackColor: trackColor,
             ),
             child: builtChild,
@@ -55,12 +61,14 @@ class _RingPainter extends CustomPainter {
   final double progress;
   final double strokeWidth;
   final Color color;
+  final Gradient? gradient;
   final Color trackColor;
 
   _RingPainter({
     required this.progress,
     required this.strokeWidth,
     required this.color,
+    required this.gradient,
     required this.trackColor,
   });
 
@@ -79,6 +87,7 @@ class _RingPainter extends CustomPainter {
     if (progress > 0) {
       final arcPaint = Paint()
         ..color = color
+        ..shader = gradient?.createShader(Offset.zero & size)
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
@@ -96,6 +105,7 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) =>
       old.progress != progress ||
       old.color != color ||
+      old.gradient != gradient ||
       old.strokeWidth != strokeWidth ||
       old.trackColor != trackColor;
 }
