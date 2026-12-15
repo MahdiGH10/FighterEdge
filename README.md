@@ -186,8 +186,8 @@ deployment, signing, or sandbox purchases are configured.
 rules and indexes after the unit and emulator suites pass, from `main`,
 behind the `production` environment. Run it manually with
 `targets: hosting` to publish the legal pages (`fighter_edge/hosting/`,
-see its README). Deploys need these Firebase secrets: `OPENROUTER_API_KEY`,
-`REVENUECAT_WEBHOOK_AUTH`, and `REVENUECAT_API_KEY` (a RevenueCat `sk_`
+see its README). Deploys need these Firebase secrets: `REVENUECAT_WEBHOOK_AUTH` and
+`REVENUECAT_API_KEY` (a RevenueCat `sk_`
 key, or `unset` until RevenueCat is configured).
 
 ## License and release note
