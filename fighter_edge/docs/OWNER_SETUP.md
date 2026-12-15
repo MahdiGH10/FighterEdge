@@ -254,6 +254,11 @@ If it fails with "Permission denied" or "does not have permission", the error
 message names the missing permission. In the Google Cloud console, open
 **IAM**, give that role to `github-deployer`, and run the workflow again.
 
+The same two variables also let the **Release** workflow upload the Dart
+symbols to Crashlytics, so crash reports from the obfuscated store build show
+real file and function names. Without them, each release run says so in a
+notice and keeps the symbols as a download on the run.
+
 There is also a fallback that uses a stored key (the `FIREBASE_SERVICE_ACCOUNT`
 secret). Use it only if the setup above is impossible for you: a stored key
 can leak, and the setup above has none.
