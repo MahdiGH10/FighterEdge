@@ -364,25 +364,16 @@ describe("firestore.rules", { skip: !emulator && "no Firestore emulator" }, () =
     await assertFails(anon.collection("users").doc("alice").get());
   });
 
-  it("lets an athlete read but never write their AI quota", async () => {
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      await ctx.firestore().collection("users").doc("alice")
-        .collection("aiUsage").doc("2026-09-24").set({ count: 20 });
-    });
-    const usage = ownerDb("alice").collection("users").doc("alice")
-      .collection("aiUsage").doc("2026-09-24");
-    await assertSucceeds(usage.get());
-    await assertFails(usage.set({ count: 0 }));
-    await assertFails(usage.delete());
-  });
-
-  it("never lets an athlete grant themselves a rewarded brief", async () => {
-    const reward = ownerDb("alice").collection("users").doc("alice")
-      .collection("adRewards").doc("2026-09-30");
-    await assertSucceeds(reward.get());
-    await assertFails(reward.set({ granted: 5, used: 0 }));
-    await assertFails(ownerDb("bob").collection("users").doc("alice")
-      .collection("adRewards").doc("2026-09-30").get());
+  it("keeps the retired AI quota and reward records closed", async () => {
+    // The AI coach and rewarded ads were removed; old documents may still
+    // exist until the account is deleted. Nobody reads or writes them.
+    const db = ownerDb("alice");
+    for (const name of ["aiUsage", "adRewards"]) {
+      const doc = db.collection("users").doc("alice")
+        .collection(name).doc("2026-09-30");
+      await assertFails(doc.get());
+      await assertFails(doc.set({ count: 0 }));
+    }
   });
 
   it("keeps server config and the billing ledger closed to clients", async () => {
