@@ -58,6 +58,12 @@ class NoPushGateway implements PushGateway {
 }
 
 /// [PushGateway] on `firebase_messaging`.
+///
+/// Uses the FCM token API. firebase_messaging 17 deprecates it in favour of
+/// FID registration (`register()` / `onRegistered`), which also changes the
+/// send target in `functions/scripts/send-test-push.mjs` and needs FID
+/// registration enabled in the app. The token API keeps working until that
+/// switch, so the move is its own change, not part of a package bump.
 class FirebasePushGateway implements PushGateway {
   FirebaseMessaging get _messaging => FirebaseMessaging.instance;
 
@@ -71,6 +77,7 @@ class FirebasePushGateway implements PushGateway {
     try {
       // Auto-init is off in the manifest, so no token exists until now.
       await _messaging.setAutoInitEnabled(true);
+      // ignore: deprecated_member_use
       return await _messaging.getToken();
     } catch (_) {
       return null;
@@ -79,6 +86,7 @@ class FirebasePushGateway implements PushGateway {
 
   @override
   Stream<String> get tokenRefresh =>
+      // ignore: deprecated_member_use
       isAvailable ? _messaging.onTokenRefresh : const Stream.empty();
 
   @override
@@ -100,6 +108,7 @@ class FirebasePushGateway implements PushGateway {
   Future<void> deleteToken() async {
     if (!isAvailable) return;
     try {
+      // ignore: deprecated_member_use
       await _messaging.deleteToken();
     } catch (_) {}
   }
