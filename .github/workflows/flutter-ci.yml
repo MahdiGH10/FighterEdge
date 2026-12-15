@@ -289,6 +289,13 @@ jobs:
           target: google_apis
           arch: x86_64
           ram-size: 4096M
+          # Pinned to emulator 37.1.11. Unpinned, the action installs the
+          # newest stable emulator; 37.3.10 (stable since 2026-11-19) dies as
+          # the test ends, so `flutter test` printed the test as passing, then
+          # "0 tests passed. No tests were found." and exit 79, on every run
+          # from 2026-11-20 on. 37.2.13 passed; 37.1.11 is the newest earlier
+          # build still downloadable. Raise this only after a green run.
+          emulator-build: '15917651'
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim
           working-directory: fighter_edge
           script: flutter test integration_test/app_flow_test.dart
@@ -341,6 +348,7 @@ jobs:
           target: google_apis
           arch: x86_64
           ram-size: 4096M
+          emulator-build: '15917651' # 37.1.11, see the integration-test job
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim
           working-directory: fighter_edge
           script: flutter test integration_test/performance_smoke_test.dart
@@ -386,6 +394,7 @@ jobs:
           target: google_apis
           arch: x86_64
           ram-size: 4096M
+          emulator-build: '15917651' # 37.1.11, see the integration-test job
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim
           working-directory: fighter_edge
           script: bash tool/ci/launch_release_apk.sh build/release-artifact/app/outputs/flutter-apk/app-release.apk
