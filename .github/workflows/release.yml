@@ -22,6 +22,14 @@ name: Release
 #                                section 5). Without it, the bundle is still
 #                                built and attached to the run for a manual
 #                                upload.
+#
+# Optional, for readable Crashlytics stack traces (the release build is
+# obfuscated): the same Firebase credentials as deploy-backend.yml, i.e.
+# variables GCP_WORKLOAD_IDENTITY_PROVIDER + GCP_SERVICE_ACCOUNT, or secret
+# FIREBASE_SERVICE_ACCOUNT (OWNER_SETUP.md section 3; its roles/firebase.admin
+# covers Crashlytics). Without them the Dart symbols are only attached to the
+# run; upload them by hand with
+#   firebase crashlytics:symbols:upload --app=<Android app ID> build/symbols/android
 on:
   push:
     tags: ['v*.*.*']
@@ -48,6 +56,9 @@ jobs:
     # Protect with required reviewers under Settings > Environments.
     environment: production
     timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation, for the Crashlytics upload
     defaults:
       run:
         working-directory: fighter_edge
@@ -190,3 +201,51 @@ jobs:
           releaseFiles: fighter_edge/build/app/outputs/bundle/release/app-release.aab
           track: internal
           mappingFile: fighter_edge/build/app/outputs/mapping/release/mapping.txt
+
+      # Last, so a Crashlytics problem can never block the Play upload above.
+      - name: Check Crashlytics upload credentials
+        id: crashlytics
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          WIF_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          SA_KEY_PRESENT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        run: |
+          if [ -n "$WIF_PROVIDER" ] && [ -n "$WIF_ACCOUNT" ]; then
+            echo "mode=wif" >> "$GITHUB_OUTPUT"
+          elif [ "$SA_KEY_PRESENT" = "true" ]; then
+            echo "mode=key" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Firebase credentials are not configured; Dart symbols are attached to this run only, so Crashlytics shows obfuscated Dart stack traces until they are uploaded. See the header of release.yml."
+            echo "mode=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Authenticate for Crashlytics (Workload Identity Federation)
+        if: steps.crashlytics.outputs.mode == 'wif'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Authenticate for Crashlytics (service-account key)
+        if: steps.crashlytics.outputs.mode == 'key'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Set up Node
+        if: steps.crashlytics.outputs.mode != 'none'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Upload Dart symbols to Crashlytics
+        if: steps.crashlytics.outputs.mode != 'none'
+        # The bundle is already built and uploaded; a failure here only
+        # warns. The symbols stay attached to the run for a manual upload.
+        continue-on-error: true
+        env:
+          # Public app ID from android/app/google-services.json.
+          FIREBASE_ANDROID_APP_ID: '1:129456494556:android:4ed247361fb8e5eca42119'
+        run: >-
+          npx -y firebase-tools@15.31.0 crashlytics:symbols:upload
+          --app="$FIREBASE_ANDROID_APP_ID" build/symbols/android
