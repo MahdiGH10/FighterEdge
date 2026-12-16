@@ -3796,7 +3796,7 @@ abstract class L {
   /// No description provided for @paywallBenefitDrillsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Full Drill Library'**
+  /// **'Drill library'**
   String get paywallBenefitDrillsTitle;
 
   /// No description provided for @paywallBenefitDrillsBody.

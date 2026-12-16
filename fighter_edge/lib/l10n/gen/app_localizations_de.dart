@@ -2156,7 +2156,7 @@ class LDe extends L {
   String get fuelRecipesTitle => 'Rezepte für deinen Tag';
 
   @override
-  String get paywallBenefitDrillsTitle => 'Alle Drills';
+  String get paywallBenefitDrillsTitle => 'Drill-Bibliothek';
 
   @override
   String get paywallBenefitDrillsBody =>

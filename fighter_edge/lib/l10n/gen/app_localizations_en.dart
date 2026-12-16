@@ -2134,7 +2134,7 @@ class LEn extends L {
   String get fuelRecipesTitle => 'Recipes for your day';
 
   @override
-  String get paywallBenefitDrillsTitle => 'Full Drill Library';
+  String get paywallBenefitDrillsTitle => 'Drill library';
 
   @override
   String get paywallBenefitDrillsBody =>

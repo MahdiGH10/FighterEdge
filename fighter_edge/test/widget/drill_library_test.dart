@@ -292,7 +292,7 @@ void main() {
       'Fuel for training days',
       'Weekly review',
       'Safe weight path',
-      'Full Drill Library',
+      'Drill library',
     };
     final seen = <String>{};
     for (var i = 0; i < 10; i++) {
