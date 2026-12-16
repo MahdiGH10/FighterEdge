@@ -2915,11 +2915,11 @@ class LDe extends L {
       'Wenn du nach dem Test kein Abo abschließt, bleiben dein Plan und deine Einträge lesbar. Eintragen und Einheiten brauchen ein Abo.';
 
   @override
-  String get paywallBenefitSessionTitle => 'Corner-Hinweise';
+  String get paywallBenefitSessionTitle => 'Geführte Einheiten';
 
   @override
   String get paywallBenefitSessionBody =>
-      'Ein Rundentimer mit einem taktischen und einem Erholungs-Tipp in jeder Pause.';
+      'Aufwärmen, getaktete Runden und Abkühlen in deinen geplanten Einheiten, mit einem Corner-Hinweis in jeder Übungspause.';
 
   @override
   String get paywallContinue => 'Weiter';
@@ -3347,6 +3347,124 @@ class LDe extends L {
 
   @override
   String get sessionPlayerProgress => 'Fortschritt der Einheit';
+
+  @override
+  String sessionPlayerDrillRoundOf(int round, int rounds) {
+    return 'Technikrunde $round von $rounds';
+  }
+
+  @override
+  String sessionPlayerConditioningRoundOf(int round, int rounds) {
+    return 'Kondition $round von $rounds';
+  }
+
+  @override
+  String sessionPlayerStrengthRoundOf(int round, int rounds) {
+    return 'Kraft $round von $rounds';
+  }
+
+  @override
+  String get sessionPlayerEasyCardio => 'Lockeres Ausdauertraining';
+
+  @override
+  String get sessionPlayerMobility => 'Beweglichkeit';
+
+  @override
+  String get sessionPlayerBreathing => 'Atmung';
+
+  @override
+  String sessionPlayerNextUp(String what) {
+    return 'Als Nächstes: $what';
+  }
+
+  @override
+  String sessionPlayerOpenDrill(String title) {
+    return 'Übung öffnen: $title';
+  }
+
+  @override
+  String get cueWarmUpEasy =>
+      'Warm werden: Lauf locker, spring Seil oder hüpfe leicht. Steigere das Tempo langsam, bis dir warm ist und du dich locker fühlst.';
+
+  @override
+  String get cueWarmUpMobility =>
+      'Lockern: Armkreisen, Hüftkreisen, Beinschwünge und Rumpfdrehungen. Nutze den ganzen Bewegungsspielraum, ohne zu drücken.';
+
+  @override
+  String get cueFinisherCore =>
+      'Rumpf-Finisher: Unterarmstütz, seitlicher Stütz auf jeder Seite, Dead Bug, Glute Bridge. Je 40 Sekunden, dann noch eine Runde, bis die Zeit um ist.';
+
+  @override
+  String get cueFinisherForm =>
+      'Sauber bleiben: Brich eine Haltephase ab, sobald deine Form nachlässt. Atme gleichmäßig und halte nie die Luft an.';
+
+  @override
+  String get cueCoolDownWalk =>
+      'Runterkommen: Geh umher, bis sich dein Atem beruhigt. Trink ein paar Schlucke Wasser.';
+
+  @override
+  String get cueCoolDownStretch =>
+      'Dehnen: Hüfte, Beinrückseite, Waden, Schultern und Brust. Halte jede Dehnung 30 Sekunden, atme ruhig und wippe nicht.';
+
+  @override
+  String get cueCondBag =>
+      'Kampftempo am Sack: Schlage Kombinationen und bewege danach die Füße. Halte die Hände oben.';
+
+  @override
+  String get cueCondShadow =>
+      'Kampftempo, Schattenkampf: Bewege deine Füße und führe deine Techniken schnell und sauber aus. Bring jede Wiederholung zu Ende.';
+
+  @override
+  String get cueIntervalSprawl =>
+      'Sprawls: Hüfte runter, Beine nach hinten, schnell wieder hoch. Wähl ein Tempo, das du die vollen zwei Minuten hältst.';
+
+  @override
+  String get cueIntervalBag =>
+      'Sack-Salve: Schlage so hart und schnell du kannst, in Kombinationen. Teil dir die Kraft nicht ein, gleich ist Pause.';
+
+  @override
+  String get cueIntervalShadow =>
+      'Schattenkampf-Salve: Schattenboxe oder übe deine Techniken im Schatten mit vollem Tempo. Viel Bewegung, schnelle Hände, nie stehen bleiben.';
+
+  @override
+  String get cueStrengthSquat =>
+      'Goblet-Kniebeuge: Halte eine Kurzhantel vor der Brust. Setz dich zwischen die Hüften, Brust oben, dann steh gerade auf. Du brauchst auch kein Gewicht.';
+
+  @override
+  String get cueStrengthPushUp =>
+      'Liegestütz: Dein Körper bildet eine gerade Linie. Senke die Brust zum Boden und drück dich wieder hoch. Geh auf die Knie, wenn nötig.';
+
+  @override
+  String get cueStrengthRow =>
+      'Einarm-Rudern: Eine Hand und ein Knie auf der Bank, in der anderen Hand eine Kurzhantel. Zieh den Ellbogen zur Hüfte. Wechsle in der Mitte der Runde den Arm.';
+
+  @override
+  String get cueStrengthHinge =>
+      'Hüftbeuge (RDL): Kurzhanteln vor den Oberschenkeln, Knie leicht gebeugt. Schieb die Hüfte nach hinten, halte den Rücken gerade, dann richte dich auf.';
+
+  @override
+  String get cueStrengthSplitSquat =>
+      'Split Squat: Ein Fuß vorn, einer hinten. Senke dich senkrecht ab, das hintere Knie zeigt zum Boden, dann drück dich hoch. Wechsle in der Mitte der Runde das Bein.';
+
+  @override
+  String get cueStrengthPlank =>
+      'Unterarmstütz: Unterarme am Boden, Körper in einer Linie, Po und Bauch fest. Halte die Position.';
+
+  @override
+  String get cueRecoveryCardio =>
+      'Lockeres Ausdauertraining: Geh, radle oder jogge langsam. Du solltest die ganze Zeit sprechen können.';
+
+  @override
+  String get cueRecoveryHips =>
+      'Hüfte und Rücken: Katze-Kuh, ein tiefer Ausfallschritt mit Reichen und die sitzende Vier-Dehnung. Bewege dich langsam und atme.';
+
+  @override
+  String get cueRecoveryShoulders =>
+      'Schultern und Beine: Armkreisen, Brustdehnung im Türrahmen, Dehnungen für Beinrückseite und Waden. Halte jede 30 Sekunden.';
+
+  @override
+  String get cueRecoveryBreathing =>
+      'Atmen: Lege dich auf den Rücken. Atme 4 Sekunden durch die Nase ein und 6 Sekunden langsam aus. Lass deinen Körper schwer werden.';
 
   @override
   String get sessionFinishTitle => 'Wie hart war es?';

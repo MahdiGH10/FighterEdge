@@ -4984,13 +4984,13 @@ abstract class L {
   /// No description provided for @paywallBenefitSessionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Corner cues'**
+  /// **'Guided sessions'**
   String get paywallBenefitSessionTitle;
 
   /// No description provided for @paywallBenefitSessionBody.
   ///
   /// In en, this message translates to:
-  /// **'A round timer with a tactical and a recovery cue on every break.'**
+  /// **'Warm-up, timed rounds and cool-down in your planned sessions, with a corner cue on every drill break.'**
   String get paywallBenefitSessionBody;
 
   /// No description provided for @paywallContinue.
@@ -5706,6 +5706,180 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Session progress'**
   String get sessionPlayerProgress;
+
+  /// No description provided for @sessionPlayerDrillRoundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Drill round {round} of {rounds}'**
+  String sessionPlayerDrillRoundOf(int round, int rounds);
+
+  /// No description provided for @sessionPlayerConditioningRoundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Conditioning {round} of {rounds}'**
+  String sessionPlayerConditioningRoundOf(int round, int rounds);
+
+  /// No description provided for @sessionPlayerStrengthRoundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength {round} of {rounds}'**
+  String sessionPlayerStrengthRoundOf(int round, int rounds);
+
+  /// No description provided for @sessionPlayerEasyCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy cardio'**
+  String get sessionPlayerEasyCardio;
+
+  /// No description provided for @sessionPlayerMobility.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility'**
+  String get sessionPlayerMobility;
+
+  /// No description provided for @sessionPlayerBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get sessionPlayerBreathing;
+
+  /// No description provided for @sessionPlayerNextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up: {what}'**
+  String sessionPlayerNextUp(String what);
+
+  /// No description provided for @sessionPlayerOpenDrill.
+  ///
+  /// In en, this message translates to:
+  /// **'Open drill: {title}'**
+  String sessionPlayerOpenDrill(String title);
+
+  /// No description provided for @cueWarmUpEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Get warm: Jog, skip or jump rope at an easy pace. Build up slowly until you feel warm and loose.'**
+  String get cueWarmUpEasy;
+
+  /// No description provided for @cueWarmUpMobility.
+  ///
+  /// In en, this message translates to:
+  /// **'Loosen up: Arm circles, hip circles, leg swings and torso twists. Use the full range, never force it.'**
+  String get cueWarmUpMobility;
+
+  /// No description provided for @cueFinisherCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Core finisher: Plank, side plank on each side, dead bug, glute bridge. 40 seconds each, then go around again until time is up.'**
+  String get cueFinisherCore;
+
+  /// No description provided for @cueFinisherForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it clean: Stop a hold the moment your form goes. Breathe steadily and never hold your breath.'**
+  String get cueFinisherForm;
+
+  /// No description provided for @cueCoolDownWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Come down: Walk around and let your breathing settle. Take a few sips of water.'**
+  String get cueCoolDownWalk;
+
+  /// No description provided for @cueCoolDownStretch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch: Hips, hamstrings, calves, shoulders and chest. Hold each for 30 seconds, breathe slowly and don’t bounce.'**
+  String get cueCoolDownStretch;
+
+  /// No description provided for @cueCondBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Fight pace on the bag: Hit in combinations, then move your feet. Keep your hands up.'**
+  String get cueCondBag;
+
+  /// No description provided for @cueCondShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Fight pace, shadow: Move your feet and throw your techniques fast and clean. Finish every rep.'**
+  String get cueCondShadow;
+
+  /// No description provided for @cueIntervalSprawl.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprawls: Hips down, legs back, pop up fast. Pick a pace you can hold for the full two minutes.'**
+  String get cueIntervalSprawl;
+
+  /// No description provided for @cueIntervalBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Bag burst: Hit the bag as hard and fast as you can, in combinations. Don’t pace yourself, you rest next.'**
+  String get cueIntervalBag;
+
+  /// No description provided for @cueIntervalShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow burst: Shadowbox or shadow your moves at full speed. Big movement, fast hands, never stand still.'**
+  String get cueIntervalShadow;
+
+  /// No description provided for @cueStrengthSquat.
+  ///
+  /// In en, this message translates to:
+  /// **'Goblet squat: Hold a dumbbell at your chest. Sit down between your hips, chest up, then stand tall. No weight needed.'**
+  String get cueStrengthSquat;
+
+  /// No description provided for @cueStrengthPushUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-up: Body in one straight line. Lower your chest to the floor and press back up. Drop to your knees if you need to.'**
+  String get cueStrengthPushUp;
+
+  /// No description provided for @cueStrengthRow.
+  ///
+  /// In en, this message translates to:
+  /// **'One-arm row: One hand and knee on a bench, a dumbbell in the other hand. Pull your elbow to your hip. Switch arms halfway through the round.'**
+  String get cueStrengthRow;
+
+  /// No description provided for @cueStrengthHinge.
+  ///
+  /// In en, this message translates to:
+  /// **'Hip hinge (RDL): Dumbbells in front of your thighs, soft knees. Push your hips back, keep your back flat, then stand tall.'**
+  String get cueStrengthHinge;
+
+  /// No description provided for @cueStrengthSplitSquat.
+  ///
+  /// In en, this message translates to:
+  /// **'Split squat: One foot forward, one back. Lower straight down, back knee toward the floor, then push up. Switch legs halfway through the round.'**
+  String get cueStrengthSplitSquat;
+
+  /// No description provided for @cueStrengthPlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Plank: Forearms on the floor, body in a straight line, glutes and belly tight. Hold it.'**
+  String get cueStrengthPlank;
+
+  /// No description provided for @cueRecoveryCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy cardio: Walk, cycle or jog slowly. You should be able to talk the whole time.'**
+  String get cueRecoveryCardio;
+
+  /// No description provided for @cueRecoveryHips.
+  ///
+  /// In en, this message translates to:
+  /// **'Hips and back: Cat-cow, a deep lunge with a reach, and a seated figure-four stretch. Move slowly and breathe.'**
+  String get cueRecoveryHips;
+
+  /// No description provided for @cueRecoveryShoulders.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulders and legs: Arm circles, a doorway chest stretch, hamstring and calf stretches. Hold each for 30 seconds.'**
+  String get cueRecoveryShoulders;
+
+  /// No description provided for @cueRecoveryBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe: Lie on your back. Breathe in through your nose for 4 seconds, out slowly for 6. Let your body get heavy.'**
+  String get cueRecoveryBreathing;
 
   /// No description provided for @sessionFinishTitle.
   ///

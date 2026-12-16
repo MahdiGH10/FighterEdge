@@ -29,7 +29,7 @@ class TemplateSetValidator {
   static const int maxEstimatedMinutes = 180;
   static const double minEnergyMet = 1;
   static const double maxEnergyMet = 20;
-  static const int maxRounds = 30;
+  static const int maxRounds = 40;
   static const int maxBlockMinutes = 120;
   static const int maxRoundSeconds = 600;
 

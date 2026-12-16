@@ -9,7 +9,13 @@ import 'package:fighter_edge/features/fight_camp/domain/fight_camp.dart';
 import 'package:fighter_edge/features/fight_camp/domain/weight_cut_policy.dart';
 import 'package:fighter_edge/features/training_plan/data/legacy_session_slot.dart';
 import 'package:fighter_edge/features/training_plan/data/stored_training_plan.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/discipline.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/experience_level.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/plan_inputs.dart';
 import 'package:fighter_edge/features/training_plan/domain/models/session_kind.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/session_template.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/training_goal.dart';
+import 'package:fighter_edge/features/training_plan/domain/session_status_resolver.dart';
 import 'package:fighter_edge/features/training_plan/domain/models/session_status.dart';
 import 'package:fighter_edge/features/training_plan/presentation/plan_controller.dart';
 import 'package:fighter_edge/models/training_log_entry.dart';
@@ -69,6 +75,56 @@ void main() {
   setUp(() {
     repo = InMemoryDataRepository();
     addTearDown(repo.dispose);
+  });
+
+  group('a plan saved with the empty-block template set', () {
+    test('plays the guided content now and keeps its history', () async {
+      // Saved by a build that shipped version 1 of the set (one empty timed
+      // block per session), with a skip on Monday.
+      await repo.saveTrainingPlan(
+        _uid,
+        StoredTrainingPlan(
+          origin: PlanOrigin.onboarding,
+          generatorVersion: 1,
+          templateSetVersion: 1,
+          inputs: PlanInputs(
+            disciplines: const [Discipline.boxing],
+            goal: TrainingGoal.buildFitness,
+            level: ExperienceLevel.intermediate,
+            weekdays: const [
+              DateTime.monday,
+              DateTime.wednesday,
+              DateTime.friday,
+            ],
+            startDate: DateTime(2026, 10, 12),
+          ),
+          adjustments: [
+            const SessionAdjustment.skipped('2026-10-19.skill'),
+          ],
+        ),
+      );
+      final rig = await _rig(repo: repo, at: DateTime(2026, 10, 21, 9));
+
+      final sessions = [
+        for (final day in rig.plan.weekDays())
+          for (final row in day.rows) row.session,
+      ];
+      expect(sessions, isNotEmpty);
+      for (final session in sessions) {
+        expect(session.templateId, startsWith('starter2.'));
+        expect(session.templateVersion, 2);
+        expect(session.blocks.length, greaterThan(1), reason: session.id);
+        expect(session.blocks.first.kind, BlockKind.warmUp);
+        expect(session.blocks.last.kind, BlockKind.coolDown);
+      }
+      final skill = sessions.firstWhere((s) => s.kind == SessionKind.skill);
+      expect(skill.blocks.any((b) => b.drillIds.contains('jab')), isTrue);
+      // The skip made before the update is still a skip.
+      expect(
+        rig.plan.rows.where((r) => r.status == SessionStatus.skipped),
+        hasLength(1),
+      );
+    });
   });
 
   group('one-time migration', () {

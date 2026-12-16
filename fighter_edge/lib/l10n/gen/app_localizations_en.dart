@@ -2885,11 +2885,11 @@ class LEn extends L {
       'If you don\'t subscribe after the trial, your plan and logs stay readable. Logging and sessions need a subscription.';
 
   @override
-  String get paywallBenefitSessionTitle => 'Corner cues';
+  String get paywallBenefitSessionTitle => 'Guided sessions';
 
   @override
   String get paywallBenefitSessionBody =>
-      'A round timer with a tactical and a recovery cue on every break.';
+      'Warm-up, timed rounds and cool-down in your planned sessions, with a corner cue on every drill break.';
 
   @override
   String get paywallContinue => 'Continue';
@@ -3313,6 +3313,124 @@ class LEn extends L {
 
   @override
   String get sessionPlayerProgress => 'Session progress';
+
+  @override
+  String sessionPlayerDrillRoundOf(int round, int rounds) {
+    return 'Drill round $round of $rounds';
+  }
+
+  @override
+  String sessionPlayerConditioningRoundOf(int round, int rounds) {
+    return 'Conditioning $round of $rounds';
+  }
+
+  @override
+  String sessionPlayerStrengthRoundOf(int round, int rounds) {
+    return 'Strength $round of $rounds';
+  }
+
+  @override
+  String get sessionPlayerEasyCardio => 'Easy cardio';
+
+  @override
+  String get sessionPlayerMobility => 'Mobility';
+
+  @override
+  String get sessionPlayerBreathing => 'Breathing';
+
+  @override
+  String sessionPlayerNextUp(String what) {
+    return 'Next up: $what';
+  }
+
+  @override
+  String sessionPlayerOpenDrill(String title) {
+    return 'Open drill: $title';
+  }
+
+  @override
+  String get cueWarmUpEasy =>
+      'Get warm: Jog, skip or jump rope at an easy pace. Build up slowly until you feel warm and loose.';
+
+  @override
+  String get cueWarmUpMobility =>
+      'Loosen up: Arm circles, hip circles, leg swings and torso twists. Use the full range, never force it.';
+
+  @override
+  String get cueFinisherCore =>
+      'Core finisher: Plank, side plank on each side, dead bug, glute bridge. 40 seconds each, then go around again until time is up.';
+
+  @override
+  String get cueFinisherForm =>
+      'Keep it clean: Stop a hold the moment your form goes. Breathe steadily and never hold your breath.';
+
+  @override
+  String get cueCoolDownWalk =>
+      'Come down: Walk around and let your breathing settle. Take a few sips of water.';
+
+  @override
+  String get cueCoolDownStretch =>
+      'Stretch: Hips, hamstrings, calves, shoulders and chest. Hold each for 30 seconds, breathe slowly and don’t bounce.';
+
+  @override
+  String get cueCondBag =>
+      'Fight pace on the bag: Hit in combinations, then move your feet. Keep your hands up.';
+
+  @override
+  String get cueCondShadow =>
+      'Fight pace, shadow: Move your feet and throw your techniques fast and clean. Finish every rep.';
+
+  @override
+  String get cueIntervalSprawl =>
+      'Sprawls: Hips down, legs back, pop up fast. Pick a pace you can hold for the full two minutes.';
+
+  @override
+  String get cueIntervalBag =>
+      'Bag burst: Hit the bag as hard and fast as you can, in combinations. Don’t pace yourself, you rest next.';
+
+  @override
+  String get cueIntervalShadow =>
+      'Shadow burst: Shadowbox or shadow your moves at full speed. Big movement, fast hands, never stand still.';
+
+  @override
+  String get cueStrengthSquat =>
+      'Goblet squat: Hold a dumbbell at your chest. Sit down between your hips, chest up, then stand tall. No weight needed.';
+
+  @override
+  String get cueStrengthPushUp =>
+      'Push-up: Body in one straight line. Lower your chest to the floor and press back up. Drop to your knees if you need to.';
+
+  @override
+  String get cueStrengthRow =>
+      'One-arm row: One hand and knee on a bench, a dumbbell in the other hand. Pull your elbow to your hip. Switch arms halfway through the round.';
+
+  @override
+  String get cueStrengthHinge =>
+      'Hip hinge (RDL): Dumbbells in front of your thighs, soft knees. Push your hips back, keep your back flat, then stand tall.';
+
+  @override
+  String get cueStrengthSplitSquat =>
+      'Split squat: One foot forward, one back. Lower straight down, back knee toward the floor, then push up. Switch legs halfway through the round.';
+
+  @override
+  String get cueStrengthPlank =>
+      'Plank: Forearms on the floor, body in a straight line, glutes and belly tight. Hold it.';
+
+  @override
+  String get cueRecoveryCardio =>
+      'Easy cardio: Walk, cycle or jog slowly. You should be able to talk the whole time.';
+
+  @override
+  String get cueRecoveryHips =>
+      'Hips and back: Cat-cow, a deep lunge with a reach, and a seated figure-four stretch. Move slowly and breathe.';
+
+  @override
+  String get cueRecoveryShoulders =>
+      'Shoulders and legs: Arm circles, a doorway chest stretch, hamstring and calf stretches. Hold each for 30 seconds.';
+
+  @override
+  String get cueRecoveryBreathing =>
+      'Breathe: Lie on your back. Breathe in through your nose for 4 seconds, out slowly for 6. Let your body get heavy.';
 
   @override
   String get sessionFinishTitle => 'How hard was it?';
