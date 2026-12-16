@@ -5806,7 +5806,7 @@ abstract class L {
   /// No description provided for @cueIntervalSprawl.
   ///
   /// In en, this message translates to:
-  /// **'Sprawls: Hips down, legs back, pop up fast. Go hard for the full two minutes.'**
+  /// **'Sprawls: Hips down, legs back, pop up fast. Pick a pace you can hold for the full two minutes.'**
   String get cueIntervalSprawl;
 
   /// No description provided for @cueIntervalBag.

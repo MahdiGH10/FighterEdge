@@ -3416,7 +3416,7 @@ class LDe extends L {
 
   @override
   String get cueIntervalSprawl =>
-      'Sprawls: Hüfte runter, Beine nach hinten, schnell wieder hoch. Gib die vollen zwei Minuten Gas.';
+      'Sprawls: Hüfte runter, Beine nach hinten, schnell wieder hoch. Wähl ein Tempo, das du die vollen zwei Minuten hältst.';
 
   @override
   String get cueIntervalBag =>

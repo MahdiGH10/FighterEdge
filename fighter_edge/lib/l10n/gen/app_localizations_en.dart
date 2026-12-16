@@ -3382,7 +3382,7 @@ class LEn extends L {
 
   @override
   String get cueIntervalSprawl =>
-      'Sprawls: Hips down, legs back, pop up fast. Go hard for the full two minutes.';
+      'Sprawls: Hips down, legs back, pop up fast. Pick a pace you can hold for the full two minutes.';
 
   @override
   String get cueIntervalBag =>
