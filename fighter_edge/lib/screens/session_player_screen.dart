@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -7,8 +8,10 @@ import 'package:provider/provider.dart';
 import '../billing/subscription.dart';
 import '../controllers/auth_controller.dart';
 import '../features/training_plan/domain/models/discipline.dart';
+import '../features/training_plan/domain/models/experience_level.dart';
 import '../features/training_plan/domain/models/planned_session.dart';
 import '../features/training_plan/domain/models/session_template.dart';
+import '../features/training_plan/presentation/plan_controller.dart';
 import '../features/training_plan/presentation/plan_labels.dart';
 import '../features/training_plan/presentation/session_cue_labels.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -23,8 +26,13 @@ import '../training/corner_cues.dart';
 import '../training/drills/drill.dart';
 import '../training/drills/drill_catalog.dart';
 import '../training/reaction/coach_voice.dart';
+import '../training/reaction/coach_voice_choice.dart';
+import '../training/reaction/selectable_coach_voice.dart';
 import '../training/session/session_player.dart';
+import '../training/session/stage_callouts.dart';
+import '../training/session/strike_caller.dart';
 import '../widgets/glass_surface.dart';
+import '../widgets/grouped_list.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/premium_effects.dart';
 import '../widgets/primary_button.dart';
@@ -54,22 +62,52 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   late final SessionPlayer _player;
   Timer? _repaint;
   int _seenStage = 0;
+  String _shownTime = '';
+
+  /// The voice, kept so calls can be cut off when the screen goes.
+  CoachVoice? _voice;
+
+  /// The stage "Get ready!" was last said before (a recorded voice only).
+  int _getReadyFor = -1;
+
+  /// Calls: the caller of the current stage, if the switch is on and the
+  /// stage takes calls, and which stage it belongs to.
+  StrikeCaller? _caller;
+  int _callerStage = -1;
+  final _random = Random();
+
+  /// Bumped to cut off a call in progress: a call that wakes up to a changed
+  /// generation says nothing more.
+  int _callGeneration = 0;
+  bool _speaking = false;
+
+  /// How often the clock is checked. The screen repaints when the second
+  /// changes; stage changes and calls are caught within this.
+  static const _tick = Duration(milliseconds: 250);
 
   @override
   void initState() {
     super.initState();
+    _voice = _optional<CoachVoice>();
     _player = SessionPlayer(widget.session)..start();
-    _repaint = Timer.periodic(const Duration(seconds: 1), (_) {
+    _repaint = Timer.periodic(_tick, (_) {
       if (!mounted) return;
       _checkStage();
-      setState(() {});
+      _sayGetReady();
+      _callStrikes();
+      final shown = _time(_player.snapshot().remaining);
+      if (shown != _shownTime) setState(() {});
     });
+    if (_optional<AppState>()?.calledStrikes ?? false) {
+      unawaited(_voice?.prepare());
+    }
     AppHaptics.commit();
   }
 
   @override
   void dispose() {
     _repaint?.cancel();
+    _stopCalls();
     super.dispose();
   }
 
@@ -139,33 +177,164 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   /// Felt, announced and called the moment the stage changes (the round
   /// timer's haptic switch and coach voice, and a screen reader message).
+  /// A recorded voice says "Time!" and "Rest" with its own clips.
   void _checkStage() {
     final snapshot = _player.snapshot();
     if (snapshot.stageIndex == _seenStage) return;
+    final stages = _player.stages;
+    final from = _seenStage < stages.length ? stages[_seenStage] : null;
     _seenStage = snapshot.stageIndex;
+    _stopCalls();
     final l = L.of(context);
     final stage = snapshot.stage;
+    final haptics = _optional<AppState>()?.timerHaptics ?? true;
+    final clips = _recordedVoice;
+    final lines = clips
+        ? StageCallouts.atChange(
+            from: from,
+            to: stage,
+            gotReady: _getReadyFor == snapshot.stageIndex,
+          )
+        : null;
     if (stage == null) {
-      if (_optional<AppState>()?.timerHaptics ?? true) AppHaptics.success();
-      _say(l.timerCallTime);
+      if (haptics) AppHaptics.success();
+      _sayAll(lines ?? [l.timerCallTime]);
       _announce(l.timerAnnounceDone);
       return;
     }
-    if (_optional<AppState>()?.timerHaptics ?? true) AppHaptics.commit();
+    if (haptics) AppHaptics.commit();
     final round = stage.round;
-    _say(
-      stage.isRest
-          ? l.timerCallRest
-          : round != null
-              ? l.timerNextRound(round)
-              : _stageLabel(l, stage),
+    _sayAll(
+      lines ??
+          [
+            stage.isRest
+                ? l.timerCallRest
+                : round != null
+                    ? l.timerNextRound(round)
+                    : _stageLabel(l, stage),
+          ],
     );
     _announce(_stageSummary(l, stage));
   }
 
-  void _say(String line) {
-    final voice = _optional<CoachVoice>();
-    if (voice != null && voice.isAvailable) unawaited(voice.say(line));
+  /// Whether the chosen voice is one of the recorded ones.
+  bool get _recordedVoice =>
+      _optional<SelectableCoachVoice>()?.choice.usesClips ?? false;
+
+  /// "Get ready!" a few seconds before work, in a recorded voice.
+  void _sayGetReady() {
+    final snapshot = _player.snapshot();
+    final stage = snapshot.stage;
+    final stages = _player.stages;
+    final nextIndex = snapshot.stageIndex + 1;
+    if (stage == null || !snapshot.isRunning || nextIndex >= stages.length) {
+      return;
+    }
+    if (_getReadyFor == nextIndex || !_recordedVoice) return;
+    if (!StageCallouts.getReadyDue(
+      stage: stage,
+      next: stages[nextIndex],
+      remaining: snapshot.remaining,
+    )) {
+      return;
+    }
+    _getReadyFor = nextIndex;
+    _sayAll(const [CoachLines.getReady]);
+  }
+
+  /// Says [lines] one after the other, unless something cuts them off.
+  void _sayAll(List<String> lines) {
+    final voice = _voice;
+    if (voice == null || !voice.isAvailable || lines.isEmpty) return;
+    unawaited(_speak(voice, lines));
+  }
+
+  Future<void> _speak(CoachVoice voice, List<String> lines) async {
+    final generation = ++_callGeneration;
+    _speaking = false;
+    for (final line in lines) {
+      if (generation != _callGeneration) return;
+      await voice.say(line);
+    }
+  }
+
+  // -- Called strikes --------------------------------------------------------
+
+  /// The calls the stage takes, or null: this stage's drill (or the
+  /// conditioning mix), cut down to what the discipline does.
+  StrikePlan? _strikePlan(SessionStage stage) => StrikePlan.forStage(
+        stage,
+        discipline: widget.session.discipline,
+        level: _optional<PlanController>()?.inputs?.level ??
+            ExperienceLevel.intermediate,
+        intensity: widget.session.intensity,
+      );
+
+  /// Calls what is due: one move or a short run of them, in the chosen voice.
+  void _callStrikes() {
+    final snapshot = _player.snapshot();
+    final stage = snapshot.stage;
+    final voice = _voice;
+    final on = _optional<AppState>()?.calledStrikes ?? false;
+    if (!on || stage == null || voice == null || !voice.isAvailable) {
+      _caller = null;
+      _callerStage = -1;
+      return;
+    }
+    if (!snapshot.isRunning) return;
+    final into = stage.length - snapshot.remaining;
+    if (_callerStage != snapshot.stageIndex) {
+      _callerStage = snapshot.stageIndex;
+      final plan = _strikePlan(stage);
+      _caller = plan == null
+          ? null
+          : StrikeCaller(plan, random: _random, elapsed: into);
+    }
+    final call = _caller?.poll(
+      elapsed: into,
+      length: stage.length,
+      busy: _speaking,
+    );
+    if (call != null) unawaited(_call(voice, call));
+  }
+
+  Future<void> _call(CoachVoice voice, StrikeCall call) async {
+    final generation = ++_callGeneration;
+    _speaking = true;
+    try {
+      for (final line in call.lines) {
+        if (generation != _callGeneration) return;
+        await voice.say(line);
+      }
+    } finally {
+      if (generation == _callGeneration) _speaking = false;
+    }
+  }
+
+  /// Cuts off a call in progress and any still due. Safe to call at any time.
+  void _stopCalls() {
+    _callGeneration++;
+    if (_speaking) unawaited(_voice?.stop());
+    _speaking = false;
+  }
+
+  /// Put the athlete back in the round after a pause.
+  void _resumeCalls() {
+    final snapshot = _player.snapshot();
+    final stage = snapshot.stage;
+    if (stage == null) return;
+    _caller?.resume(stage.length - snapshot.remaining);
+  }
+
+  void _toggleCalledStrikes(bool on) {
+    unawaited(_optional<AppState>()?.setCalledStrikes(on));
+    if (on) {
+      unawaited(_voice?.prepare());
+    } else {
+      _stopCalls();
+      _caller = null;
+      _callerStage = -1;
+    }
   }
 
   void _announce(String message) {
@@ -203,6 +372,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   Future<void> _finish() async {
     _player.pause();
+    _stopCalls();
     setState(() {});
     final spent = _player.activeElapsed;
     final saved = await showSessionFinishSheet(
@@ -262,8 +432,20 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       ],
       if (drill != null) _DrillCard(drill: drill),
       for (final cue in cues) _CueBlock(cue: cue),
+      if (_offersCalls(shown)) ...[
+        const SizedBox(height: Insets.md),
+        _CallStrikesSwitch(
+          value: context.watch<AppState>().calledStrikes,
+          onChanged: _toggleCalledStrikes,
+        ),
+      ],
     ];
   }
+
+  /// Whether the switch for called strikes shows: the stage (or, in a rest,
+  /// the round coming) takes calls, and there is a voice to hear them.
+  bool _offersCalls(SessionStage stage) =>
+      (_voice?.isAvailable ?? false) && _strikePlan(stage) != null;
 
   /// The next few work stages. Rests are left out, and so is the stage a
   /// rest has just announced.
@@ -304,6 +486,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final snapshot = _player.snapshot();
     final stage = snapshot.stage;
     final title = PlanLabels.title(l, widget.session);
+    _shownTime = _time(snapshot.remaining);
     final total = _player.totalLength.inMicroseconds;
     final progress = total == 0
         ? 0.0
@@ -423,9 +606,13 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
                             onPressed: snapshot.isDone
                                 ? _finish
                                 : () {
-                                    snapshot.isRunning
-                                        ? _player.pause()
-                                        : _player.start();
+                                    if (snapshot.isRunning) {
+                                      _player.pause();
+                                      _stopCalls();
+                                    } else {
+                                      _player.start();
+                                      _resumeCalls();
+                                    }
                                     AppHaptics.selection();
                                     setState(() {});
                                   },
@@ -571,6 +758,35 @@ class _DrillCard extends StatelessWidget {
               color: AppAccessibility.textMuted(context),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The opt-in for called strikes: a card with a switch, off until chosen.
+class _CallStrikesSwitch extends StatelessWidget {
+  const _CallStrikesSwitch({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return AppCard(
+      key: const ValueKey('session-call-strikes'),
+      padding: EdgeInsets.zero,
+      child: GroupedRow(
+        title: l.sessionPlayerCallStrikes,
+        subtitle: l.sessionPlayerCallStrikesHint,
+        trailing: Semantics(
+          label: l.sessionPlayerCallStrikes,
+          child: Switch.adaptive(
+            value: value,
+            activeTrackColor: AppColors.textSecondary,
+            onChanged: onChanged,
+          ),
         ),
       ),
     );

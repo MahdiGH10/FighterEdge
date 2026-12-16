@@ -1101,6 +1101,8 @@
   "sessionPlayerStatusPaused": "Pausiert",
   "sessionPlayerComingUp": "Als Nächstes",
   "sessionPlayerFinishHint": "Beende die Einheit und halte deine Belastung fest.",
+  "sessionPlayerCallStrikes": "Aktionen ansagen",
+  "sessionPlayerCallStrikesHint": "Dein Corner ruft dir in den Runden die Aktionen zu, auf Englisch.",
   "sessionPlayerTimeLeft": "Noch {time}",
   "@sessionPlayerTimeLeft": {"placeholders": {"time": {"type": "String"}}},
   "sessionPlayerProgress": "Fortschritt der Einheit",

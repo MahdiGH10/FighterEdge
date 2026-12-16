@@ -116,6 +116,7 @@ class AppState extends ChangeNotifier {
   String? _userId;
   bool _useMetricUnits = true;
   bool _timerHaptics = true;
+  bool _calledStrikes = false;
   bool _safeCutGuidance = true;
 
   void setUser(String? userId) {
@@ -295,6 +296,10 @@ class AppState extends ChangeNotifier {
   // ---- Settings ----
   bool get useMetricUnits => _useMetricUnits;
   bool get timerHaptics => _timerHaptics;
+
+  /// Whether the corner calls strikes in a session's rounds. Off until the
+  /// athlete switches it on.
+  bool get calledStrikes => _calledStrikes;
   bool get safeCutGuidance => _safeCutGuidance;
 
   String get weightUnitLabel => _useMetricUnits ? 'kg' : 'lb';
@@ -320,6 +325,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('settings.timerHaptics', value);
+  }
+
+  Future<void> setCalledStrikes(bool value) async {
+    _calledStrikes = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('settings.calledStrikes', value);
   }
 
   Future<void> setSafeCutGuidance(bool value) async {
@@ -533,6 +545,7 @@ class AppState extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       _useMetricUnits = prefs.getBool('settings.useMetricUnits') ?? true;
       _timerHaptics = prefs.getBool('settings.timerHaptics') ?? true;
+      _calledStrikes = prefs.getBool('settings.calledStrikes') ?? false;
       _safeCutGuidance = prefs.getBool('settings.safeCutGuidance') ?? true;
       notifyListeners();
     } catch (_) {

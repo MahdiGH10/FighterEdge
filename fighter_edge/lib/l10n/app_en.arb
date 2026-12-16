@@ -1246,6 +1246,8 @@
   "sessionPlayerStatusPaused": "Paused",
   "sessionPlayerComingUp": "Coming up",
   "sessionPlayerFinishHint": "Finish and record your effort.",
+  "sessionPlayerCallStrikes": "Call strikes",
+  "sessionPlayerCallStrikesHint": "Your corner calls moves out loud during rounds, in English.",
   "sessionPlayerTimeLeft": "Time left {time}",
   "@sessionPlayerTimeLeft": {"placeholders": {"time": {"type": "String"}}},
   "sessionPlayerProgress": "Session progress",

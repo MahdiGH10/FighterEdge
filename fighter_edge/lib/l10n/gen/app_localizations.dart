@@ -5695,6 +5695,18 @@ abstract class L {
   /// **'Finish and record your effort.'**
   String get sessionPlayerFinishHint;
 
+  /// No description provided for @sessionPlayerCallStrikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Call strikes'**
+  String get sessionPlayerCallStrikes;
+
+  /// No description provided for @sessionPlayerCallStrikesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your corner calls moves out loud during rounds, in English.'**
+  String get sessionPlayerCallStrikesHint;
+
   /// No description provided for @sessionPlayerTimeLeft.
   ///
   /// In en, this message translates to:
