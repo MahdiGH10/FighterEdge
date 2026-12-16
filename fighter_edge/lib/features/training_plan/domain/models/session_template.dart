@@ -5,7 +5,20 @@ import 'session_kind.dart';
 import 'training_phase.dart';
 
 /// The kind of a block inside a session.
-enum BlockKind { warmUp, drillRounds, conditioning, strength, main, coolDown }
+///
+/// [easyCardio], [mobility] and [breathing] are the three steps of a
+/// recovery session.
+enum BlockKind {
+  warmUp,
+  drillRounds,
+  conditioning,
+  strength,
+  main,
+  coolDown,
+  easyCardio,
+  mobility,
+  breathing,
+}
 
 /// One block of a session template: either a timed block ([minutes]) or
 /// timed rounds ([rounds] x [workSec] with [restSec] between).
@@ -28,10 +41,12 @@ class BlockTemplate {
   final int? workSec;
   final int? restSec;
 
-  /// Ids from the drill catalog. Empty for the launch placeholder set.
+  /// Ids from the drill catalog. Round [n] of a rounds block uses
+  /// `drillIds[(n - 1) % drillIds.length]`.
   final List<String> drillIds;
 
-  /// l10n keys of the cues to show, never literal text.
+  /// l10n keys of the cues to show, never literal text. A timed block shows
+  /// all of them; a rounds block cycles through them, one per round.
   final List<String> cueKeys;
 
   /// Whether this block is rounds rather than a single timed block.

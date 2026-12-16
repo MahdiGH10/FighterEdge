@@ -284,43 +284,7 @@ class _DrillLibraryScreenState extends State<DrillLibraryScreen> {
     );
   }
 
-  Future<void> _showDrill(Drill drill) {
-    return showGlassSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => ConstrainedBox(
-        // Tall, but never the whole screen: the glass stays a sheet.
-        constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(sheetContext).height * .85),
-        child: ListenableBuilder(
-          listenable: _store,
-          builder: (context, _) => _DrillDetail(
-            drill: drill,
-            progress: _store.progressOf(drill.id),
-            nextInPath: _nextForDetail(drill),
-            onProgress: (p) {
-              if (p == DrillProgress.sharp) {
-                AppHaptics.success();
-              } else {
-                AppHaptics.commit();
-              }
-              _store.setProgress(drill.id, p);
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  Drill? _nextForDetail(Drill drill) {
-    final discipline = _store.discipline;
-    if (discipline == null) return null;
-    final path = LearningPath.forDiscipline(discipline);
-    final index = path.drillIds.indexOf(drill.id);
-    if (index < 0 || index + 1 >= path.drillIds.length) return null;
-    return DrillCatalog.byId(path.drillIds[index + 1]);
-  }
+  Future<void> _showDrill(Drill drill) => _presentDrill(context, _store, drill);
 
   Future<void> _showLocked(Drill drill) {
     final l = L.of(context);
@@ -920,6 +884,67 @@ class _ProgressPips extends StatelessWidget {
             ],
           );
   }
+}
+
+/// Opens the detail sheet of [drill] with its own progress store, for screens
+/// outside the library (the session player). Progress marks work as they do
+/// in the library.
+Future<void> showDrillDetailSheet(BuildContext context, Drill drill) async {
+  final store = DrillProgressStore(
+    userId: context.read<AuthController>().user?.id,
+  );
+  await store.load();
+  if (!context.mounted) {
+    store.dispose();
+    return;
+  }
+  try {
+    await _presentDrill(context, store, drill);
+  } finally {
+    store.dispose();
+  }
+}
+
+Future<void> _presentDrill(
+  BuildContext context,
+  DrillProgressStore store,
+  Drill drill,
+) {
+  return showGlassSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (sheetContext) => ConstrainedBox(
+      // Tall, but never the whole screen: the glass stays a sheet.
+      constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * .85),
+      child: ListenableBuilder(
+        listenable: store,
+        builder: (context, _) => _DrillDetail(
+          drill: drill,
+          progress: store.progressOf(drill.id),
+          nextInPath: _nextInPath(store, drill),
+          onProgress: (p) {
+            if (p == DrillProgress.sharp) {
+              AppHaptics.success();
+            } else {
+              AppHaptics.commit();
+            }
+            store.setProgress(drill.id, p);
+          },
+        ),
+      ),
+    ),
+  );
+}
+
+Drill? _nextInPath(DrillProgressStore store, Drill drill) {
+  final discipline = store.discipline;
+  if (discipline == null) return null;
+  final path = LearningPath.forDiscipline(discipline);
+  final index = path.drillIds.indexOf(drill.id);
+  if (index < 0 || index + 1 >= path.drillIds.length) return null;
+  return DrillCatalog.byId(path.drillIds[index + 1]);
 }
 
 class _DrillDetail extends StatelessWidget {

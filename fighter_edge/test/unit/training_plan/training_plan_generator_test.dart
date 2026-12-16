@@ -937,7 +937,7 @@ void main() {
     });
   });
 
-  group('generic launch set', () {
+  group('starter template set', () {
     test('plans every goal and level without gaps', () {
       for (final goal in TrainingGoal.values) {
         for (final level in ExperienceLevel.values) {
@@ -952,23 +952,22 @@ void main() {
           );
           for (final s in week.sessions) {
             expect(s.templateId, isNotNull, reason: '$goal $level ${s.kind}');
-            expect(s.templateId, startsWith('generic.'));
+            expect(s.templateId, startsWith('starter2.'));
+            expect(s.templateVersion, GenericTemplateSet.version);
+            // Everything but a gym class has real blocks.
+            expect(s.blocks.isEmpty, s.kind == SessionKind.gymClass,
+                reason: '$goal $level ${s.kind}');
           }
         }
       }
     });
 
-    test('is marked as a placeholder awaiting sign-off', () {
-      expect(GenericTemplateSet.version, 1);
+    test('is version 2 and sets no energy values', () {
+      expect(GenericTemplateSet.version, 2);
       for (final t in GenericTemplateSet.instance.templates) {
-        expect(t.id, startsWith('generic.'));
-        // No invented methodology: no drills, no cues, no energy values.
+        expect(t.version, 2);
+        expect(t.id, startsWith('starter2.'));
         expect(t.energyMet, isNull);
-        for (final b in t.blocks) {
-          expect(b.drillIds, isEmpty);
-          expect(b.cueKeys, isEmpty);
-          expect(b.rounds, isNull);
-        }
       }
     });
   });

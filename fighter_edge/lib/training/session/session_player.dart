@@ -4,8 +4,9 @@ import '../../features/training_plan/domain/models/planned_session.dart';
 import '../../features/training_plan/domain/models/session_template.dart';
 import '../round_timer/round_timer_engine.dart';
 
-/// A neutral stage in a planned session. Cue keys are supplied by approved
-/// templates only; the player never generates coaching content.
+/// A stage in a planned session: one timed block, or one work or rest period
+/// of a rounds block. Drill ids and cue keys come from the template only; the
+/// player never generates coaching content.
 class SessionStage {
   const SessionStage(
     this.kind,
@@ -13,6 +14,8 @@ class SessionStage {
     this.round,
     this.rounds,
     this.isRest = false,
+    this.drillId,
+    this.cueKeys = const [],
   });
 
   final BlockKind kind;
@@ -20,6 +23,18 @@ class SessionStage {
   final int? round;
   final int? rounds;
   final bool isRest;
+
+  /// The drill of this work round (a drill catalog id), cycled through the
+  /// block's drills. Null for rests, timed blocks and blocks without drills.
+  final String? drillId;
+
+  /// l10n keys of what to do. A round of a rounds block has at most one (the
+  /// block's cues cycled like its drills); a timed block has all of its
+  /// block's cues. Empty for rests.
+  final List<String> cueKeys;
+
+  /// The one cue of a round, or the first of a timed block.
+  String? get cueKey => cueKeys.isEmpty ? null : cueKeys.first;
 }
 
 class SessionPlayerSnapshot {
@@ -42,9 +57,9 @@ class SessionPlayerSnapshot {
   final bool isDone;
 }
 
-/// Runs the plan's timed blocks on the wall-time-anchored [RoundTimerEngine].
-/// The current launch templates have only an uncoached main block. Warm-up,
-/// rounds and cool-down appear only when an approved template supplies them.
+/// Runs the plan's blocks on the wall-time-anchored [RoundTimerEngine]: a
+/// stage for each timed block and a work and a rest stage for each round.
+/// A session with no blocks is one plain timer.
 class SessionPlayer {
   SessionPlayer(PlannedSession session, {Clock? clock})
       : stages = List.unmodifiable(_stages(session)),
@@ -71,6 +86,10 @@ class SessionPlayer {
               Duration(seconds: block.workSec!),
               round: round,
               rounds: rounds,
+              drillId: _cycled(block.drillIds, round),
+              cueKeys: [
+                if (_cycled(block.cueKeys, round) case final cue?) cue,
+              ],
             ),
           );
           if (round < rounds && (block.restSec ?? 0) > 0) {
@@ -86,7 +105,13 @@ class SessionPlayer {
           }
         }
       } else if ((block.minutes ?? 0) > 0) {
-        result.add(SessionStage(block.kind, Duration(minutes: block.minutes!)));
+        result.add(
+          SessionStage(
+            block.kind,
+            Duration(minutes: block.minutes!),
+            cueKeys: block.cueKeys,
+          ),
+        );
       }
     }
     if (result.isEmpty) {
@@ -102,6 +127,11 @@ class SessionPlayer {
     }
     return result;
   }
+
+  /// Round [round] (from 1) of [items], going round again when the rounds
+  /// outnumber the items.
+  static String? _cycled(List<String> items, int round) =>
+      items.isEmpty ? null : items[(round - 1) % items.length];
 
   static Duration _length(List<SessionStage> stages) =>
       stages.fold(Duration.zero, (sum, stage) => sum + stage.length);

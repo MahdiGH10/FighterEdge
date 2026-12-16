@@ -13,8 +13,6 @@ import '../data/mock_data.dart';
 import '../features/training_plan/domain/models/planned_session.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../models/timer_style.dart';
-import '../routing/app_navigation.dart';
-import '../routing/app_router.dart';
 import '../state/app_state.dart';
 import '../theme/app_accessibility.dart';
 import '../theme/app_colors.dart';
@@ -30,7 +28,7 @@ import '../widgets/premium_effects.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/progress_ring.dart';
 import '../widgets/stat_card.dart';
-import 'paywall_screen.dart';
+import 'corner_cue_widgets.dart';
 import 'session_finish_sheet.dart';
 
 /// The round timer.
@@ -414,14 +412,14 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
                 key: ValueKey('cue-${stage.round}'),
                 child:
                     context.watch<AuthController>().allows(Feature.cornerCoach)
-                        ? _CornerCueCard(
+                        ? CornerCueCard(
                             cue: CornerCues.forRest(
                               style: _style.name,
                               upcomingRound: stage.round + 1,
                               rounds: _style.rounds,
                             ),
                           )
-                        : const _CornerCueTeaser(),
+                        : const CornerCueTeaser(),
               ),
             ],
           ],
@@ -562,92 +560,6 @@ class _DoneCard extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CornerCueCard extends StatelessWidget {
-  final CornerCue cue;
-  const _CornerCueCard({required this.cue});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      child: AppCard(
-        accent: AppColors.warning,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              L.of(context).timerYourCorner,
-              style: AppType.micro(
-                weight: FontWeight.w800,
-                color: AppAccessibility.textMuted(context),
-                spacing: .8,
-              ),
-            ),
-            const SizedBox(height: Insets.sm),
-            Text(cue.tactical, style: AppType.headline()),
-            const SizedBox(height: Insets.sm),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(AppIcons.wind,
-                    size: IconSizes.inline,
-                    color: AppAccessibility.textSecondary(context)),
-                const SizedBox(width: Insets.sm),
-                Expanded(
-                  child: Text(
-                    cue.recovery,
-                    style: AppType.callout(
-                        color: AppAccessibility.textSecondary(context)),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// What a free account sees in the rest instead of the cue: one quiet line,
-/// never a blocking lock in the middle of a session.
-class _CornerCueTeaser extends StatelessWidget {
-  const _CornerCueTeaser();
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      onTap: () => AppNavigation.push(
-        context,
-        AppRoutes.paywall,
-        extra: const PaywallRouteArgs(
-          highlight: Feature.cornerCoach,
-          trigger: PaywallTrigger.cornerCoach,
-        ),
-        fallbackBuilder: (_) => const PaywallScreen(
-          highlight: Feature.cornerCoach,
-          trigger: PaywallTrigger.cornerCoach,
-        ),
-      ),
-      child: Row(
-        children: [
-          const Icon(AppIcons.megaphoneSimple,
-              size: IconSizes.inline, color: AppColors.premium),
-          const SizedBox(width: Insets.sm),
-          Expanded(
-            child: Text(
-              L.of(context).timerCornerTeaser,
-              style: AppType.subhead(
-                  color: AppAccessibility.textSecondary(context)),
-            ),
-          ),
-          Icon(AppIcons.caretRight, color: AppAccessibility.textMuted(context)),
         ],
       ),
     );
