@@ -1,3 +1,6 @@
+// Must stay the first import: see options.ts.
+import "./options";
+
 import { timingSafeEqual } from "node:crypto";
 
 import { initializeApp } from "firebase-admin/app";
@@ -104,7 +107,13 @@ export const syncEntitlement = onCall(
  * free (audit M-4).
  */
 export const reconcileEntitlements = onSchedule(
-  { schedule: "every 6 hours", secrets: [REVENUECAT_API_KEY], timeoutSeconds: 300 },
+  {
+    schedule: "every 6 hours",
+    secrets: [REVENUECAT_API_KEY],
+    timeoutSeconds: 300,
+    // One run at a time: two overlapping runs would settle the same profiles.
+    maxInstances: 1,
+  },
   async () => {
     const counts = await reconcileExpiredEntitlements(getFirestore(), {
       apiKey: usableApiKey(REVENUECAT_API_KEY.value()),
