@@ -16,6 +16,7 @@ import 'package:fighter_edge/privacy/data_consent.dart';
 import 'package:fighter_edge/privacy/health_consent_screen.dart';
 import 'package:fighter_edge/screens/home_shell.dart';
 import 'package:fighter_edge/screens/onboarding/onboarding_draft_store.dart';
+import 'package:fighter_edge/screens/onboarding/setup_progress.dart';
 import 'package:fighter_edge/widgets/primary_button.dart';
 import 'package:fighter_edge/widgets/skeleton.dart';
 
@@ -298,6 +299,27 @@ void main() {
       expect(draft.keys, isNot(contains('userId')));
     });
 
+    testWidgets('every question step is reported, as a number only',
+        (tester) async {
+      tallView(tester);
+      final repo = await makeRepo();
+      final telemetry = MemoryTelemetry();
+      await tester
+          .pumpWidget(FighterEdgeApp(authRepo: repo, telemetry: telemetry));
+      await settle(tester);
+      await welcomeAndConsent(tester);
+      await questionsToReveal(tester);
+
+      final steps = [
+        for (final r in telemetry.records)
+          if (r.event == TelemetryEvent.onboardingStepViewed)
+            r.parameters['step'],
+      ];
+      expect(steps.toSet(),
+          {for (var i = 1; i <= SetupProgress.questionUnits; i++) i},
+          reason: 'none dropped by the allow-list, including the last');
+    });
+
     testWidgets('onboarding events carry a step number and nothing else',
         (tester) async {
       tallView(tester);
@@ -364,6 +386,41 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(OnboardingDraftStore.key(user.id)), isNull);
     });
+
+    for (final provider in ['Google', 'Apple']) {
+      testWidgets(
+          'Continue with $provider on the save path moves the answers into '
+          'the new account', (tester) async {
+        tallView(tester);
+        final repo = await makeRepo();
+        final fuel = _SpyEdgeFuelRepository();
+        await tester
+            .pumpWidget(FighterEdgeApp(authRepo: repo, edgeFuelRepo: fuel));
+        await settle(tester);
+        await welcomeAndConsent(tester);
+        await questionsToReveal(tester);
+
+        await tap(tester, 'Save my plan');
+        // One tap options lead; the email form follows them.
+        expect(find.text('Continue with Google'), findsOneWidget);
+        expect(find.text('Continue with Apple'), findsOneWidget);
+        expect(find.text('More ways to sign in'), findsNothing);
+        expect(find.text('Email me a sign-in code'), findsNothing);
+        expect(
+          tester.getTopLeft(find.text('Continue with Google')).dy,
+          lessThan(tester.getTopLeft(find.byType(TextField).first).dy),
+        );
+        await tap(tester, 'Continue with $provider');
+
+        final user = repo.currentUser!;
+        expect(user.hasHealthDataConsent, isTrue);
+        expect(fuel.confirmedPlanFor, [user.id]);
+        expect(await guestDraft(), isNull);
+        expect(user.onboardingComplete, isFalse);
+        expect(find.text('Your plan is saved.'), findsOneWidget);
+        expect(find.text('Continue read-only'), findsOneWidget);
+      });
+    }
 
     testWidgets(
         'a guest who signs in to an account that is not set up yet '

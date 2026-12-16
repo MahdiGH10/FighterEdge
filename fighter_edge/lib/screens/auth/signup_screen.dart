@@ -18,6 +18,7 @@ import '../../widgets/password_strength_meter.dart';
 import '../../widgets/primary_button.dart';
 import '../legal_screen.dart';
 import 'auth_widgets.dart';
+import 'social_auth_section.dart';
 import '../../legal/legal_links.dart';
 
 /// How the sign-up route is reached. [savingPlan] is the guest path: the
@@ -166,6 +167,16 @@ class _SignupScreenState extends State<SignupScreen> {
                             style: AppType.subhead(
                                 color: AppColors.textSecondary)),
                         const SizedBox(height: Insets.xl),
+                        // Saving a plan: the one-tap ways come first, the
+                        // form is the fallback. Same accounts, same answers.
+                        if (widget.savingPlan &&
+                            SocialAuthSection.isAvailable(auth,
+                                collapseMoreWays: false)) ...[
+                          const SocialAuthSection(collapseMoreWays: false),
+                          const SizedBox(height: Insets.xl),
+                          const OrDivider(),
+                          const SizedBox(height: Insets.xl),
+                        ],
                         AppTextField(
                           controller: _name,
                           label: l.signupName,

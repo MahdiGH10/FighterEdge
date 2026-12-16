@@ -112,6 +112,12 @@ void main() {
       expect(find.text(l.signupSaveTitle), findsOneWidget);
       expect(find.text(l.signupSaveSubtitle), findsOneWidget);
       expect(find.text(l.signupTitle), findsNothing);
+      // Google and Apple lead; the sign-up button is still reachable below.
+      expect(find.text(l.authContinueGoogle), findsOneWidget);
+      expect(find.text(l.authContinueApple), findsOneWidget);
+      expect(find.text(l.authEmailCode), findsNothing);
+      await tester.scrollUntilVisible(find.text(l.authCreateAccount).last, 200,
+          scrollable: find.byType(Scrollable).first);
       expect(tester.takeException(), isNull);
     });
   }
