@@ -295,8 +295,11 @@ describe("firestore.rules", { skip: !emulator && "no Firestore emulator" }, () =
       consents: { aiCoach: { version: 3, grantedAt: new Date("2026-09-28") } },
     });
     await seedProfile("bob", { plan: "free" });
-    // A profile that still carries it can be edited as usual...
-    await assertSucceeds(profile("alice", ownerDb("alice")).update({ goal: "x" }));
+    // A profile that still carries it can be edited as usual (a non-health
+    // field: health fields need the health consent, which alice lacks)...
+    await assertSucceeds(
+      profile("alice", ownerDb("alice")).update({ displayName: "Alice" }),
+    );
     // ...and the record can be removed,
     await assertSucceeds(
       profile("alice", ownerDb("alice")).update({
