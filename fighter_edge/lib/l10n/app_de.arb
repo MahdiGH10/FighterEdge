@@ -228,6 +228,9 @@
   "healthConsentAgree": "Ich willige ein",
   "healthConsentSignOut": "Jetzt nicht, abmelden",
   "healthConsentDeleteAccount": "Stattdessen mein Konto löschen",
+  "healthConsentGuestWhere": "Nur auf diesem Handy, bis du deinen Plan in einem Konto speicherst. Danach in deinem Konto bei Google Firebase. Nur du kannst sie lesen.",
+  "healthConsentGuestWithdraw": "Bis du ein Konto anlegst, verlässt nichts dieses Handy. Danach kannst du deine Einwilligung jederzeit unter Einstellungen > Datenschutz widerrufen. Ohne diese Daten funktioniert die App nicht, deshalb löscht ein Widerruf dein Konto und seine Daten.",
+  "healthConsentGuestDecline": "Jetzt nicht",
   "settingsHealthData": "Gesundheitsdaten",
   "settingsHealthDataGranted": "Eingewilligt am {date}",
   "settingsHealthDataGrantedNoDate": "Du hast eingewilligt",
@@ -330,6 +333,8 @@
   "startHaveAccount": "Ich habe schon ein Konto",
   "signupTitle": "Starte dein Camp",
   "signupSubtitle": "Halte Training, Gewicht, Ernährung und mehr fest.",
+  "signupSaveTitle": "Speichere deinen Plan",
+  "signupSaveSubtitle": "Lege ein Konto an, damit dein Plan und dein Fortschritt erhalten bleiben.",
   "signupName": "Name",
   "signupConfirmPassword": "Passwort bestätigen",
   "signupCreating": "Wird erstellt …",
@@ -721,6 +726,10 @@
   "planReadyWeekFootnote": "Die übrigen Tage sind frei. Du kannst jede Einheit später verschieben oder auslassen.",
   "planReadyCalories": "Tägliche Kalorien",
   "planReadyMissingTarget": "Deine Trainingswoche steht. Ergänze deine Körperdaten unter Fuel, um ein Tagesziel zu berechnen.",
+  "planReadyGuestNote": "Speichere ihn in einem Konto, um ihn zu behalten. Bis dahin bleibt er auf diesem Handy.",
+  "planReadySavePlan": "Meinen Plan speichern",
+  "planReadySaved": "Dein Plan ist gespeichert.",
+  "guestDraftDiscarded": "Dieses Konto hat schon einen Plan. Wir haben ihn behalten und deine hier eingegebenen Antworten gelöscht.",
   "@onboardingStep": {
     "placeholders": {
       "current": {

@@ -8,16 +8,16 @@ import '../../theme/app_typography.dart';
 
 /// The shape of first-run setup, in one place.
 ///
-/// The athlete sees ONE bar from the sign-up form to the last question:
-/// account, welcome pages, health-data consent, then the onboarding questions.
-/// Every screen in that run builds its [SetupProgressHeader] from these
-/// numbers, so adding a question changes the total everywhere at once.
+/// The athlete sees ONE bar from the first welcome page to the last question:
+/// welcome pages, health-data consent, then the onboarding questions. The
+/// account comes after it, when the plan is ready to be saved. Every screen in
+/// that run builds its [SetupProgressHeader] from these numbers, so adding a
+/// question changes the total everywhere at once.
 class SetupProgress {
   const SetupProgress._();
 
-  /// Units on the bar: one each for the account, the welcome pages and the
-  /// consent screen, then one per onboarding question.
-  static const accountUnits = 1;
+  /// Units on the bar: one each for the welcome pages and the consent screen,
+  /// then one per onboarding question.
   static const welcomeUnits = 1;
   static const consentUnits = 1;
 
@@ -25,38 +25,29 @@ class SetupProgress {
   /// step count from here.
   static const questionUnits = 8;
 
-  static const total =
-      accountUnits + welcomeUnits + consentUnits + questionUnits;
+  static const total = welcomeUnits + consentUnits + questionUnits;
 
   /// The welcome pages share their one unit between them.
   static const welcomePages = 3;
 
-  /// A little fill on the sign-up form, so the bar reads as started.
-  static const _accountStartFill = .5;
-
   /// 1-based step shown as "Step n of N".
-  static const accountStep = 1;
-  static const welcomeStep = accountStep + accountUnits;
+  static const welcomeStep = 1;
   static const consentStep = welcomeStep + welcomeUnits;
   static const firstQuestionStep = consentStep + consentUnits;
 
-  /// Fill (0..1) while the account form is on screen.
-  static double accountFill() => _accountStartFill / total;
-
-  /// Fill on welcome page [page] (0-based). The account is already done, and
-  /// each page adds a third of the welcome unit.
+  /// Fill on welcome page [page] (0-based): each page adds a third of the
+  /// welcome unit.
   static double welcomeFill(int page) {
     final done = (page + 1).clamp(1, welcomePages) / welcomePages;
-    return (accountUnits + welcomeUnits * done) / total;
+    return welcomeUnits * done / total;
   }
 
   /// Fill on the consent screen: everything before it, and the consent itself.
-  static double consentFill() =>
-      (accountUnits + welcomeUnits + consentUnits) / total;
+  static double consentFill() => (welcomeUnits + consentUnits) / total;
 
   /// Fill on onboarding question [index] (0-based).
   static double questionFill(int index) =>
-      (accountUnits + welcomeUnits + consentUnits + index + 1) / total;
+      (welcomeUnits + consentUnits + index + 1) / total;
 }
 
 /// "Step n of N" and the bar under it, for every screen of first-run setup.
@@ -74,14 +65,7 @@ class SetupProgressHeader extends StatelessWidget {
   const SetupProgressHeader({super.key, required this.step, required this.fill})
       : assert(fill >= 0 && fill <= 1);
 
-  /// The sign-up form: step 1, a small starting fill.
-  SetupProgressHeader.account({Key? key})
-      : this(
-            key: key,
-            step: SetupProgress.accountStep,
-            fill: SetupProgress.accountFill());
-
-  /// Welcome page [page] (0-based): step 2, the bar advances in thirds.
+  /// Welcome page [page] (0-based): step 1, the bar advances in thirds.
   SetupProgressHeader.welcome({Key? key, required int page})
       : this(
             key: key,

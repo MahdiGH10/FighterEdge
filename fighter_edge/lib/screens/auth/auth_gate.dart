@@ -7,6 +7,7 @@ import '../../models/app_user.dart';
 import '../../privacy/health_consent_screen.dart';
 import '../../widgets/brand_logo.dart';
 import '../home_shell.dart';
+import '../onboarding/guest_draft_discarder.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'start_screen.dart';
 import 'verify_email_screen.dart';
@@ -37,6 +38,12 @@ class AuthGate extends StatelessWidget {
       return const OnboardingScreen();
     }
 
+    // An account that finished setup is never overwritten by answers given as
+    // a guest on this phone: the discarder deletes them and says so.
+    return GuestDraftDiscarder(child: _setUp(auth, user));
+  }
+
+  Widget _setUp(AuthController auth, AppUser user) {
     // Accounts that finished setup before the consent step existed are asked
     // once, before anything else (Art. 9 GDPR).
     if (!user.hasHealthDataConsent) {

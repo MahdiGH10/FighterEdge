@@ -636,6 +636,17 @@ class LEn extends L {
   String get healthConsentDeleteAccount => 'Delete my account instead';
 
   @override
+  String get healthConsentGuestWhere =>
+      'On this phone only, until you save your plan in an account. Then in your account on Google Firebase. Only you can read it.';
+
+  @override
+  String get healthConsentGuestWithdraw =>
+      'Nothing leaves this phone until you create an account. After that, you can withdraw your consent at any time in Settings > Privacy. The app can\'t work without this data, so withdrawing deletes your account and its data.';
+
+  @override
+  String get healthConsentGuestDecline => 'Not now';
+
+  @override
   String get settingsHealthData => 'Health data';
 
   @override
@@ -934,13 +945,20 @@ class LEn extends L {
   String get startGetStarted => 'Get started';
 
   @override
-  String get startHaveAccount => 'I have an account';
+  String get startHaveAccount => 'I already have an account';
 
   @override
   String get signupTitle => 'Start your camp';
 
   @override
   String get signupSubtitle => 'Track training, weight, nutrition and more.';
+
+  @override
+  String get signupSaveTitle => 'Save your plan';
+
+  @override
+  String get signupSaveSubtitle =>
+      'Create an account to keep your plan and your progress.';
 
   @override
   String get signupName => 'Name';
@@ -2101,6 +2119,20 @@ class LEn extends L {
   @override
   String get planReadyMissingTarget =>
       'Your training week is ready. Add body details in Fuel to calculate a daily target.';
+
+  @override
+  String get planReadyGuestNote =>
+      'Save it in an account to keep it. Until then it stays on this phone.';
+
+  @override
+  String get planReadySavePlan => 'Save my plan';
+
+  @override
+  String get planReadySaved => 'Your plan is saved.';
+
+  @override
+  String get guestDraftDiscarded =>
+      'This account already has a plan, so we kept it and deleted the answers you entered here.';
 
   @override
   String get profileFreePlan => 'Free plan';

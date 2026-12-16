@@ -65,16 +65,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Sign up and walk the onboarding questions.
+    // Walk the onboarding questions as a guest.
     await tester.tap(find.text('Get started'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(0), 'Ayoub');
-    await tester.enterText(find.byType(TextField).at(1), 'trial@test.com');
-    await tester.enterText(find.byType(TextField).at(2), 'journey-pass-1');
-    await tester.enterText(find.byType(TextField).at(3), 'journey-pass-1');
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
-    await tester.tap(find.byType(PrimaryButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -104,6 +96,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your first plan is ready.'), findsOneWidget);
     await tester.tap(find.text('Start my plan'));
+    await tester.pumpAndSettle();
+
+    // The plan comes first; saving it creates the account.
+    await tester.tap(find.text('Save my plan'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'Ayoub');
+    await tester.enterText(find.byType(TextField).at(1), 'trial@test.com');
+    await tester.enterText(find.byType(TextField).at(2), 'journey-pass-1');
+    await tester.enterText(find.byType(TextField).at(3), 'journey-pass-1');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.tap(find.byType(PrimaryButton));
     await tester.pumpAndSettle();
 
     // The plan reveal is the entry gate, and the store offers a trial.

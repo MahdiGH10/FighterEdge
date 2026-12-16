@@ -240,6 +240,9 @@
   "healthConsentAgree": "I agree",
   "healthConsentSignOut": "Not now, sign out",
   "healthConsentDeleteAccount": "Delete my account instead",
+  "healthConsentGuestWhere": "On this phone only, until you save your plan in an account. Then in your account on Google Firebase. Only you can read it.",
+  "healthConsentGuestWithdraw": "Nothing leaves this phone until you create an account. After that, you can withdraw your consent at any time in Settings > Privacy. The app can't work without this data, so withdrawing deletes your account and its data.",
+  "healthConsentGuestDecline": "Not now",
   "settingsHealthData": "Health data",
   "settingsHealthDataGranted": "You agreed on {date}",
   "@settingsHealthDataGranted": {
@@ -379,9 +382,11 @@
   "authMoreWays": "More ways to sign in",
   "startPromise": "Training, food and fight week, built around you.",
   "startGetStarted": "Get started",
-  "startHaveAccount": "I have an account",
+  "startHaveAccount": "I already have an account",
   "signupTitle": "Start your camp",
   "signupSubtitle": "Track training, weight, nutrition and more.",
+  "signupSaveTitle": "Save your plan",
+  "signupSaveSubtitle": "Create an account to keep your plan and your progress.",
   "signupName": "Name",
   "signupConfirmPassword": "Confirm password",
   "signupCreating": "Creating…",
@@ -826,6 +831,10 @@
   "planReadyDisclaimer": "Targets are estimates, not medical advice. Review your inputs anytime in EdgeFuel.",
   "planReadyCalories": "Daily calories",
   "planReadyMissingTarget": "Your training week is ready. Add body details in Fuel to calculate a daily target.",
+  "planReadyGuestNote": "Save it in an account to keep it. Until then it stays on this phone.",
+  "planReadySavePlan": "Save my plan",
+  "planReadySaved": "Your plan is saved.",
+  "guestDraftDiscarded": "This account already has a plan, so we kept it and deleted the answers you entered here.",
   "@onboardingStep": {
     "placeholders": {
       "current": {

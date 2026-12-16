@@ -28,6 +28,7 @@ void main() {
         AppRoutes.root,
         AppRoutes.login,
         AppRoutes.signup,
+        AppRoutes.setup,
         AppRoutes.forgotPassword,
         AppRoutes.magicLink,
         AppRoutes.legal(LegalDocument.terms),
@@ -38,7 +39,24 @@ void main() {
       }
     });
 
+    test('guest setup is open to a signed-out user and nothing else is', () {
+      expect(authRedirect(AuthStatus.unauthenticated, AppRoutes.setup), isNull);
+      // The rest of the app still needs a session, guest setup or not.
+      for (final route in [
+        AppRoutes.paywall,
+        AppRoutes.weightTracker,
+        AppRoutes.fuelSetup,
+        AppRoutes.fightSetup,
+        AppRoutes.roundTimer,
+      ]) {
+        expect(authRedirect(AuthStatus.unauthenticated, route), AppRoutes.root,
+            reason: route);
+      }
+    });
+
     test('moves a user who just signed in off the signed-out screens', () {
+      expect(authRedirect(AuthStatus.authenticated, AppRoutes.setup),
+          AppRoutes.root);
       expect(authRedirect(AuthStatus.authenticated, AppRoutes.signup),
           AppRoutes.root);
       expect(authRedirect(AuthStatus.authenticated, AppRoutes.login),

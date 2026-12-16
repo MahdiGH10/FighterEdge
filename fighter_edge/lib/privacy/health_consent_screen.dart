@@ -26,12 +26,31 @@ import 'data_consent.dart';
 /// There is no "continue without" path, because every plan is built from
 /// this data. Declining is still one tap: sign out, or, for an account that
 /// already holds data, delete it.
+///
+/// A guest (setup before any account) sees the same screen with [onGuestAgree]
+/// and [onGuestDecline]: agreeing is recorded on the phone only, and it moves
+/// to the account when one is created. There is no account to sign out of or
+/// delete, so declining just leaves setup.
 class HealthConsentScreen extends StatelessWidget {
   /// Whether the account may already hold health data (it finished setup
   /// before this screen existed), so deleting it is offered.
   final bool existingAccount;
 
-  const HealthConsentScreen({super.key, this.existingAccount = false});
+  /// Set when there is no account yet: called instead of writing the consent
+  /// to an account.
+  final VoidCallback? onGuestAgree;
+
+  /// Leaves setup without agreeing. Used with [onGuestAgree].
+  final VoidCallback? onGuestDecline;
+
+  const HealthConsentScreen({
+    super.key,
+    this.existingAccount = false,
+    this.onGuestAgree,
+    this.onGuestDecline,
+  }) : assert((onGuestAgree == null) == (onGuestDecline == null));
+
+  bool get _guest => onGuestAgree != null;
 
   @override
   Widget build(BuildContext context) {
@@ -54,20 +73,28 @@ class HealthConsentScreen extends StatelessWidget {
               l.healthConsentAgree,
               icon: AppIcons.check,
               expand: true,
-              onPressed: auth.isBusy
-                  ? null
-                  : () => auth.setDataConsent(
-                        DataConsentPurpose.healthData,
-                        granted: true,
-                      ),
+              onPressed: _guest
+                  ? onGuestAgree
+                  : auth.isBusy
+                      ? null
+                      : () => auth.setDataConsent(
+                            DataConsentPurpose.healthData,
+                            granted: true,
+                          ),
             ),
             TextButton(
-              onPressed: auth.isBusy ? null : auth.signOut,
+              onPressed: _guest
+                  ? onGuestDecline
+                  : auth.isBusy
+                      ? null
+                      : auth.signOut,
               style: TextButton.styleFrom(
                 foregroundColor: secondary,
                 minimumSize: const Size(0, AppAccessibility.minTouchTarget),
               ),
-              child: Text(l.healthConsentSignOut),
+              child: Text(_guest
+                  ? l.healthConsentGuestDecline
+                  : l.healthConsentSignOut),
             ),
           ],
         ),
@@ -109,7 +136,9 @@ class HealthConsentScreen extends StatelessWidget {
                     ),
                     _Point(
                       title: l.healthConsentWhereTitle,
-                      body: l.healthConsentWhere,
+                      body: _guest
+                          ? l.healthConsentGuestWhere
+                          : l.healthConsentWhere,
                       last: true,
                     ),
                   ],
@@ -117,7 +146,7 @@ class HealthConsentScreen extends StatelessWidget {
               ),
               const SizedBox(height: Insets.md),
               Text(
-                l.healthConsentWithdraw,
+                _guest ? l.healthConsentGuestWithdraw : l.healthConsentWithdraw,
                 style: AppType.subhead(color: secondary),
               ),
               Align(

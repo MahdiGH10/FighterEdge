@@ -9,14 +9,15 @@ import 'package:fighter_edge/theme/app_icons.dart';
 import '../helpers/test_harness.dart';
 
 /// Headless end-to-end journey (runs under `flutter test`), through
-/// onboarding to the dashboard, then proving the honest no-checkout path when
+/// guest onboarding, the account at the plan reveal, to the dashboard, then proving the honest no-checkout path when
 /// billing is unconfigured (audit M-6). `integration_test/app_flow_test.dart`
 /// runs the same onboarding on-device, then diverges to exercise a
 /// configured store purchase and the server-owned entitlement boundary
 /// instead — the two together cover both paywall paths.
 void main() {
   testWidgets(
-    'signup -> hit Pro gate -> checkout intent stays locked -> sign out',
+    'guest setup -> save plan (signup) -> hit Pro gate -> checkout stays locked '
+    '-> sign out',
     (tester) async {
       tester.view.physicalSize = const Size(1400, 3400);
       tester.view.devicePixelRatio = 1.0;
@@ -27,19 +28,9 @@ void main() {
       await tester.pumpWidget(FighterEdgeApp(authRepo: repo));
       await tester.pumpAndSettle();
 
-      // Start -> signup.
+      // Start -> setup as a guest: no account yet.
       expect(find.text('Get started'), findsOneWidget);
       await tester.tap(find.text('Get started'));
-      await tester.pumpAndSettle();
-
-      // Create the account.
-      await tester.enterText(find.byType(TextField).at(0), 'Ayoub');
-      await tester.enterText(find.byType(TextField).at(1), 'journey@test.com');
-      await tester.enterText(find.byType(TextField).at(2), 'journey-pass-1');
-      await tester.enterText(find.byType(TextField).at(3), 'journey-pass-1');
-      await tester.tap(find.byType(Checkbox));
-      await tester.pump();
-      await tester.tap(find.byType(PrimaryButton));
       await tester.pumpAndSettle();
 
       // The value pages come before any questions.
@@ -55,10 +46,10 @@ void main() {
 
       // Explicit consent comes before the first question about the body.
       expect(find.text('Your body data, your call'), findsOneWidget);
-      expect(repo.currentUser!.hasHealthDataConsent, isFalse);
       await tester.tap(find.text('I agree'));
       await tester.pumpAndSettle();
-      expect(repo.currentUser!.hasHealthDataConsent, isTrue);
+      // Consent is recorded on the phone; there is no account to hold it.
+      expect(repo.currentUser, isNull);
 
       // First-run setup creates a clean personal starting point.
       expect(
@@ -96,7 +87,32 @@ void main() {
       await tester.tap(find.text('Start my plan'));
       await tester.pumpAndSettle();
 
-      // Activation moment: the saved target is explained before entering the app.
+      // The plan is shown before any account exists, and nothing was saved.
+      expect(
+        find.text('Your first Fighter Edge plan is ready'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('kcal'), findsWidgets);
+      expect(repo.currentUser, isNull);
+      expect(find.text('Continue read-only'), findsNothing);
+      await tester.tap(find.text('Save my plan'));
+      await tester.pumpAndSettle();
+
+      // Create the account that keeps it.
+      expect(find.text('Save your plan'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).at(0), 'Ayoub');
+      await tester.enterText(find.byType(TextField).at(1), 'journey@test.com');
+      await tester.enterText(find.byType(TextField).at(2), 'journey-pass-1');
+      await tester.enterText(find.byType(TextField).at(3), 'journey-pass-1');
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      await tester.tap(find.byType(PrimaryButton));
+      await tester.pumpAndSettle();
+
+      // The account now holds the consent and the plan was written to it;
+      // setup itself finishes after the paywall, as before.
+      expect(repo.currentUser!.hasHealthDataConsent, isTrue);
+      expect(repo.currentUser!.onboardingComplete, isFalse);
       expect(
         find.text('Your first Fighter Edge plan is ready'),
         findsOneWidget,

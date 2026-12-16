@@ -11,8 +11,9 @@ import 'package:fighter_edge/widgets/skeleton.dart';
 
 import '../helpers/test_harness.dart';
 
-/// One setup bar from the sign-up form to the last question, and the actions
-/// of each first-run screen pinned at the bottom.
+/// One setup bar from the first welcome page to the last question (the account
+/// comes after it, at the plan reveal), and the actions of each first-run
+/// screen pinned at the bottom.
 void main() {
   /// 390x844 logical, like the phone the screens are designed on.
   void phone(WidgetTester tester) {
@@ -38,21 +39,20 @@ void main() {
   }
 
   group('the numbers', () {
-    test('11 steps: account, welcome, consent and 8 questions', () {
-      expect(SetupProgress.total, 11);
+    test('10 steps: welcome, consent and 8 questions', () {
+      expect(SetupProgress.total, 10);
       expect(SetupProgress.questionUnits, 8);
     });
 
     test('the bar only ever moves forward, and ends full', () {
       final fills = [
-        SetupProgress.accountFill(),
         for (var page = 0; page < SetupProgress.welcomePages; page++)
           SetupProgress.welcomeFill(page),
         SetupProgress.consentFill(),
         for (var i = 0; i < SetupProgress.questionUnits; i++)
           SetupProgress.questionFill(i),
       ];
-      expect(fills.first, greaterThan(0), reason: 'sign-up starts with fill');
+      expect(fills.first, greaterThan(0), reason: 'the first page has fill');
       for (var i = 1; i < fills.length; i++) {
         expect(fills[i], greaterThanOrEqualTo(fills[i - 1]));
       }
@@ -68,23 +68,19 @@ void main() {
     });
   });
 
-  testWidgets('sign-up shows step 1 of 11 with a small starting fill',
-      (tester) async {
+  testWidgets('the sign-up form is not part of the setup bar', (tester) async {
     phone(tester);
     await tester
         .pumpWidget(wrapApp(const SignupScreen(), repo: await makeRepo()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Step 1 of 11'), findsOneWidget);
-    expect(header(tester).step, 1);
-    expect(header(tester).fill, greaterThan(0));
-    expect(header(tester).fill, lessThan(SetupProgress.welcomeFill(0)));
+    expect(find.byType(SetupProgressHeader), findsNothing);
   });
 
   testWidgets('the fill is the brand ramp, not flat crimson', (tester) async {
     phone(tester);
-    await tester
-        .pumpWidget(wrapApp(const SignupScreen(), repo: await makeRepo()));
+    final repo = await makeRepo(signedIn: true, healthConsent: false);
+    await tester.pumpWidget(wrapApp(const OnboardingScreen(), repo: repo));
     await tester.pumpAndSettle();
 
     final fill = find.descendant(
@@ -97,7 +93,7 @@ void main() {
     expect(fill, findsOneWidget);
   });
 
-  testWidgets('welcome pages: step 2, already filled, no page dots',
+  testWidgets('welcome pages: step 1, already filled, no page dots',
       (tester) async {
     phone(tester);
     final repo = await makeRepo(signedIn: true, healthConsent: false);
@@ -105,15 +101,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Your camp, organised.'), findsOneWidget);
-    expect(find.text('Step 2 of 11'), findsOneWidget);
+    expect(find.text('Step 1 of 10'), findsOneWidget);
     final first = header(tester).fill;
-    expect(first, greaterThan(SetupProgress.accountFill()),
-        reason: 'the account is done, so the first page already shows fill');
+    expect(first, greaterThan(0), reason: 'the first page already shows fill');
     expect(find.bySemanticsLabel(RegExp('Page \\d of 3')), findsNothing);
 
     await tapContinue(tester);
     expect(find.text('Fuel that matches the work.'), findsOneWidget);
-    expect(find.text('Step 2 of 11'), findsOneWidget);
+    expect(find.text('Step 1 of 10'), findsOneWidget);
     final second = header(tester).fill;
     expect(second, greaterThan(first));
 
@@ -134,7 +129,7 @@ void main() {
   });
 
   group('health consent', () {
-    testWidgets('a new account sees step 3 and a pinned I agree',
+    testWidgets('a new account sees step 2 and a pinned I agree',
         (tester) async {
       phone(tester);
       final repo = await makeRepo(signedIn: true, healthConsent: false);
@@ -146,7 +141,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HealthConsentScreen), findsOneWidget);
-      expect(find.text('Step 3 of 11'), findsOneWidget);
+      expect(find.text('Step 2 of 10'), findsOneWidget);
       expect(header(tester).fill, SetupProgress.consentFill());
       expect(find.widgetWithText(PrimaryButton, 'I agree'), findsOneWidget);
       expectInBottomThird(
@@ -212,25 +207,25 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('the first question is step 4; Continue is pinned',
+    testWidgets('the first question is step 3; Continue is pinned',
         (tester) async {
       phone(tester);
       await toQuestions(tester);
 
-      expect(find.text('Step 4 of 11'), findsOneWidget);
+      expect(find.text('Step 3 of 10'), findsOneWidget);
       expect(find.text('Back'), findsNothing,
           reason: 'nothing to go back to on the first question');
       expectInBottomThird(
           tester, find.widgetWithText(PrimaryButton, 'Continue'));
     });
 
-    testWidgets('the health check is its own step: 7 of 11, and Back returns',
+    testWidgets('the health check is its own step: 6 of 10, and Back returns',
         (tester) async {
       phone(tester);
       await toQuestions(tester);
       await tapContinue(tester);
       await tapContinue(tester);
-      expect(find.text('Step 6 of 11'), findsOneWidget);
+      expect(find.text('Step 5 of 10'), findsOneWidget);
       expect(find.text('Tell us your starting point.'), findsOneWidget);
       expect(find.text('Kidney disease'), findsNothing);
 
@@ -238,7 +233,7 @@ void main() {
       await tester.enterText(find.byType(TextField).at(1), '180');
       await tester.enterText(find.byType(TextField).at(2), '80');
       await tapContinue(tester);
-      expect(find.text('Step 7 of 11'), findsOneWidget);
+      expect(find.text('Step 6 of 10'), findsOneWidget);
       expect(find.text('Quick health check'), findsOneWidget);
       expect(find.text('Kidney disease'), findsOneWidget);
       expect(find.text('Back'), findsOneWidget);
@@ -261,7 +256,7 @@ void main() {
       for (var i = 0; i < 4; i++) {
         await tapContinue(tester);
       }
-      expect(find.text('Step 11 of 11'), findsOneWidget);
+      expect(find.text('Step 10 of 10'), findsOneWidget);
       expect(header(tester).fill, 1.0);
       expect(
           find.widgetWithText(PrimaryButton, 'Start my plan'), findsOneWidget);

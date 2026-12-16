@@ -15,7 +15,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Get started'), findsOneWidget);
-    expect(find.text('I have an account'), findsOneWidget);
+    expect(find.text('I already have an account'), findsOneWidget);
     // Sign-in is one tap away, not the first thing shown.
     expect(find.text('Welcome back'), findsNothing);
   });

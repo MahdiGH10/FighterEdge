@@ -19,6 +19,7 @@ import '../screens/auth/magic_link_screen.dart';
 import '../screens/auth/verify_email_screen.dart';
 import '../screens/auth/signup_screen.dart';
 import '../screens/legal_screen.dart';
+import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/notifications/notification_settings_screen.dart';
 import '../screens/paywall_screen.dart';
 import '../screens/profile_screen.dart';
@@ -37,6 +38,9 @@ class AppRoutes {
   static const magicLink = '/auth/magic-link';
   static const verifyEmail = '/auth/verify-email';
   static const signup = '/auth/signup';
+
+  /// First-run setup before any account exists (guest mode).
+  static const setup = '/setup';
   static String legal(LegalDocument doc) => '/legal/${doc.slug}';
   static const paywall = '/paywall';
   static const profile = '/profile';
@@ -59,6 +63,7 @@ const _signedOutRoutes = {
   AppRoutes.forgotPassword,
   AppRoutes.magicLink,
   AppRoutes.signup,
+  AppRoutes.setup,
   AppRoutes.gallery,
 };
 
@@ -69,6 +74,7 @@ const _signedOutOnlyRoutes = {
   AppRoutes.forgotPassword,
   AppRoutes.magicLink,
   AppRoutes.signup,
+  AppRoutes.setup,
 };
 
 /// Guards direct navigation (deep links, `go`) against the session.
@@ -161,7 +167,17 @@ GoRouter createAppRouter({AuthController? auth}) {
         path: AppRoutes.signup,
         pageBuilder: (context, state) => _appPage(
           state: state,
-          child: const SignupScreen(),
+          child: SignupScreen(
+            savingPlan: state.extra is SignupRouteArgs &&
+                (state.extra as SignupRouteArgs).savingPlan,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.setup,
+        pageBuilder: (context, state) => _appPage(
+          state: state,
+          child: const OnboardingScreen(),
         ),
       ),
       GoRoute(

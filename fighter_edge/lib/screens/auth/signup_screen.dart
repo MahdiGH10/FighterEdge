@@ -17,12 +17,23 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/password_strength_meter.dart';
 import '../../widgets/primary_button.dart';
 import '../legal_screen.dart';
-import '../onboarding/setup_progress.dart';
 import 'auth_widgets.dart';
 import '../../legal/legal_links.dart';
 
+/// How the sign-up route is reached. [savingPlan] is the guest path: the
+/// person already built a plan on this phone and is creating the account to
+/// keep it.
+class SignupRouteArgs {
+  final bool savingPlan;
+  const SignupRouteArgs({this.savingPlan = false});
+}
+
 class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+  /// The account is being made to save a plan built as a guest, so the screen
+  /// says so instead of starting a camp.
+  final bool savingPlan;
+
+  const SignupScreen({super.key, this.savingPlan = false});
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
@@ -128,19 +139,6 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
       body: Column(
         children: [
-          // Step 1 of the one setup bar (account, welcome, consent, then the
-          // questions), with a small starting fill.
-          Center(
-            child: ConstrainedBox(
-              constraints:
-                  const BoxConstraints(maxWidth: LayoutTokens.authContentWidth),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    Insets.xl, Insets.sm, Insets.xl, Insets.md),
-                child: SetupProgressHeader.account(),
-              ),
-            ),
-          ),
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -155,9 +153,16 @@ class _SignupScreenState extends State<SignupScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SizedBox(height: Insets.sm),
-                        Text(l.signupTitle, style: AppType.title1()),
+                        Text(
+                            widget.savingPlan
+                                ? l.signupSaveTitle
+                                : l.signupTitle,
+                            style: AppType.title1()),
                         const SizedBox(height: Insets.xs),
-                        Text(l.signupSubtitle,
+                        Text(
+                            widget.savingPlan
+                                ? l.signupSaveSubtitle
+                                : l.signupSubtitle,
                             style: AppType.subhead(
                                 color: AppColors.textSecondary)),
                         const SizedBox(height: Insets.xl),
