@@ -288,7 +288,7 @@ void main() {
     // The paywall sells outcomes the app really delivers.
     const outcomes = {
       'Your camp week',
-      'Session mode',
+      'Corner cues',
       'Fuel for training days',
       'Weekly review',
       'Safe weight path',

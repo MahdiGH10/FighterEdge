@@ -238,7 +238,7 @@ abstract class L {
   /// No description provided for @settingsUpgradeProSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Full drill library, session mode, and training-day fuel'**
+  /// **'Drill library, corner cues, and training-day fuel'**
   String get settingsUpgradeProSubtitle;
 
   /// No description provided for @settingsSectionTraining.
@@ -3358,7 +3358,7 @@ abstract class L {
   /// No description provided for @fuelFoodHint.
   ///
   /// In en, this message translates to:
-  /// **'Optional now — shapes meal suggestions once recipes launch.'**
+  /// **'Optional. Used to leave out recipes that don\'t fit you.'**
   String get fuelFoodHint;
 
   /// No description provided for @fuelDietType.
@@ -3748,7 +3748,7 @@ abstract class L {
   /// No description provided for @profileProDescription.
   ///
   /// In en, this message translates to:
-  /// **'Camp plans, session mode, and the full drill library'**
+  /// **'Camp plans, corner cues, and the drill library'**
   String get profileProDescription;
 
   /// No description provided for @profileUpgrade.
@@ -3802,7 +3802,7 @@ abstract class L {
   /// No description provided for @paywallBenefitDrillsBody.
   ///
   /// In en, this message translates to:
-  /// **'Every striking, wrestling, BJJ and clinch drill, with how to train it.'**
+  /// **'Striking, wrestling, BJJ and clinch drills, each with key points, common mistakes and how to train it.'**
   String get paywallBenefitDrillsBody;
 
   /// No description provided for @paywallAnnualPlan.
@@ -4984,13 +4984,13 @@ abstract class L {
   /// No description provided for @paywallBenefitSessionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Session mode'**
+  /// **'Corner cues'**
   String get paywallBenefitSessionTitle;
 
   /// No description provided for @paywallBenefitSessionBody.
   ///
   /// In en, this message translates to:
-  /// **'Rounds and rest timed for you, with a tactical and a recovery cue on every break.'**
+  /// **'A round timer with a tactical and a recovery cue on every break.'**
   String get paywallBenefitSessionBody;
 
   /// No description provided for @paywallContinue.
@@ -5572,7 +5572,7 @@ abstract class L {
   /// No description provided for @dayOneUnlockDrills.
   ///
   /// In en, this message translates to:
-  /// **'Every drill in the library, with how to train it'**
+  /// **'Striking, wrestling, BJJ and clinch drills, each with how to train it'**
   String get dayOneUnlockDrills;
 
   /// No description provided for @dayOneUnlockReview.

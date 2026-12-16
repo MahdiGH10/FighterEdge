@@ -150,7 +150,7 @@ enum Feature {
   /// so it can be reasoned about, priced, and server-verified on its own.
   edgeFuelPremiumRecipes,
 
-  /// Every drill in the library beyond the free starters.
+  /// The drills beyond the free starters.
   fullTechniqueLibrary,
 
   /// Tactical and recovery cues on each rest in the round timer.
@@ -169,8 +169,8 @@ extension FeatureInfo on Feature {
   String get pitch => switch (this) {
         Feature.edgeFuelPremiumRecipes => 'Every recipe, scaled to your '
             'servings and checked against your allergens',
-        Feature.fullTechniqueLibrary => 'Every drill across striking, '
-            'wrestling, BJJ and clinch, with a way to drill each one',
+        Feature.fullTechniqueLibrary => 'Striking, wrestling, BJJ and '
+            'clinch drills, with a way to drill each one',
         Feature.cornerCoach => 'A tactical and a recovery cue on every rest '
             'in the round timer',
       };

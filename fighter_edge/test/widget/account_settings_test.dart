@@ -81,7 +81,7 @@ void main() {
     await openSettings(tester);
 
     expect(
-      find.text('Full drill library, session mode, and training-day fuel'),
+      find.text('Drill library, corner cues, and training-day fuel'),
       findsOneWidget,
     );
     expect(find.textContaining('recipe libraries'), findsNothing);

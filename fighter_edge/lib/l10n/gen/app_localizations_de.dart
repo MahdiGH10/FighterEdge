@@ -82,7 +82,7 @@ class LDe extends L {
 
   @override
   String get settingsUpgradeProSubtitle =>
-      'Alle Drills, Session-Modus und Ernährung für Trainingstage';
+      'Alle Drills, Corner-Hinweise und Ernährung für Trainingstage';
 
   @override
   String get settingsSectionTraining => 'Trainingseinstellungen';
@@ -1916,7 +1916,7 @@ class LDe extends L {
 
   @override
   String get fuelFoodHint =>
-      'Jetzt optional — später für Mahlzeitenvorschläge, sobald Rezepte verfügbar sind.';
+      'Optional. Damit lassen wir Rezepte weg, die nicht zu dir passen.';
 
   @override
   String get fuelDietType => 'Ernährungsweise';
@@ -2132,7 +2132,7 @@ class LDe extends L {
 
   @override
   String get profileProDescription =>
-      'Camp-Pläne, Session-Modus und alle Drills';
+      'Camp-Pläne, Corner-Hinweise und die Drill-Bibliothek';
 
   @override
   String get profileUpgrade => 'Upgrade';
@@ -2160,7 +2160,7 @@ class LDe extends L {
 
   @override
   String get paywallBenefitDrillsBody =>
-      'Jeder Drill für Striking, Ringen, BJJ und Clinch, mit Trainingsanleitung.';
+      'Drills für Striking, Ringen, BJJ und Clinch, jeweils mit Kernpunkten, häufigen Fehlern und Trainingsanleitung.';
 
   @override
   String get paywallAnnualPlan => 'Jahresabo';
@@ -2915,11 +2915,11 @@ class LDe extends L {
       'Wenn du nach dem Test kein Abo abschließt, bleiben dein Plan und deine Einträge lesbar. Eintragen und Einheiten brauchen ein Abo.';
 
   @override
-  String get paywallBenefitSessionTitle => 'Einheiten-Modus';
+  String get paywallBenefitSessionTitle => 'Corner-Hinweise';
 
   @override
   String get paywallBenefitSessionBody =>
-      'Runden und Pausen werden für dich getimt, mit einem taktischen und einem Erholungs-Tipp in jeder Pause.';
+      'Ein Rundentimer mit einem taktischen und einem Erholungs-Tipp in jeder Pause.';
 
   @override
   String get paywallContinue => 'Weiter';
@@ -3274,7 +3274,7 @@ class LDe extends L {
 
   @override
   String get dayOneUnlockDrills =>
-      'Alle Drills der Bibliothek, mit Anleitung zum Üben';
+      'Drills für Striking, Ringen, BJJ und Clinch, jeweils mit Anleitung zum Üben';
 
   @override
   String get dayOneUnlockReview =>
