@@ -1,3 +1,6 @@
+// Must stay the first import: see options.ts.
+import "./options";
+
 import { getAuth } from "firebase-admin/auth";
 import { Firestore, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
