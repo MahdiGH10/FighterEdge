@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fighter_edge/screens/onboarding/setup_progress.dart';
 
 import 'package:fighter_edge/observability/telemetry.dart';
 
@@ -43,10 +44,20 @@ void main() {
     );
     expect(
       safeTelemetryParameters(TelemetryEvent.onboardingStepViewed, {
-        'step': 8,
+        'step': 9,
       }),
       isEmpty,
     );
+    for (var step = 1; step <= SetupProgress.questionUnits; step++) {
+      expect(
+        safeTelemetryParameters(TelemetryEvent.onboardingStepViewed, {
+          'step': step,
+          'age': 28,
+        }),
+        {'step': step},
+        reason: 'every question step is reported, and only as a number',
+      );
+    }
     expect(
       safeTelemetryParameters(TelemetryEvent.paywallViewed, {
         'status': 'active',

@@ -9,16 +9,18 @@ import '../../theme/app_theme.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/brand_logo.dart';
 import '../../widgets/primary_button.dart';
+import '../onboarding/onboarding_screen.dart';
 import 'auth_widgets.dart';
 import 'login_screen.dart';
-import 'signup_screen.dart';
 
 /// The first thing a signed-out person sees: the brand, one line on what the
 /// app does, one way in for someone new and a quiet way in for someone who
 /// already has an account.
 ///
 /// New people are the ones who need a decision made for them, so "Get started"
-/// is the only crimson control and sits at the bottom, under the thumb.
+/// is the only crimson control and sits at the bottom, under the thumb. It
+/// opens the setup questions as a guest: the account comes after the plan, not
+/// before it.
 class StartScreen extends StatelessWidget {
   const StartScreen({super.key});
 
@@ -49,8 +51,8 @@ class StartScreen extends StatelessWidget {
                   expand: true,
                   onPressed: () => AppNavigation.push(
                     context,
-                    AppRoutes.signup,
-                    fallbackBuilder: (_) => const SignupScreen(),
+                    AppRoutes.setup,
+                    fallbackBuilder: (_) => const OnboardingScreen(),
                   ),
                 ),
                 const SizedBox(height: Insets.xs),

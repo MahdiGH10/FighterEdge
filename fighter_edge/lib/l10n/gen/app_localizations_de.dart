@@ -642,6 +642,17 @@ class LDe extends L {
   String get healthConsentDeleteAccount => 'Stattdessen mein Konto löschen';
 
   @override
+  String get healthConsentGuestWhere =>
+      'Nur auf diesem Handy, bis du deinen Plan in einem Konto speicherst. Danach in deinem Konto bei Google Firebase. Nur du kannst sie lesen.';
+
+  @override
+  String get healthConsentGuestWithdraw =>
+      'Bis du ein Konto anlegst, verlässt nichts dieses Handy. Danach kannst du deine Einwilligung jederzeit unter Einstellungen > Datenschutz widerrufen. Ohne diese Daten funktioniert die App nicht, deshalb löscht ein Widerruf dein Konto und seine Daten.';
+
+  @override
+  String get healthConsentGuestDecline => 'Jetzt nicht';
+
+  @override
   String get settingsHealthData => 'Gesundheitsdaten';
 
   @override
@@ -950,6 +961,13 @@ class LDe extends L {
   @override
   String get signupSubtitle =>
       'Halte Training, Gewicht, Ernährung und mehr fest.';
+
+  @override
+  String get signupSaveTitle => 'Speichere deinen Plan';
+
+  @override
+  String get signupSaveSubtitle =>
+      'Lege ein Konto an, damit dein Plan und dein Fortschritt erhalten bleiben.';
 
   @override
   String get signupName => 'Name';
@@ -2123,6 +2141,20 @@ class LDe extends L {
   @override
   String get planReadyMissingTarget =>
       'Deine Trainingswoche steht. Ergänze deine Körperdaten unter Fuel, um ein Tagesziel zu berechnen.';
+
+  @override
+  String get planReadyGuestNote =>
+      'Speichere ihn in einem Konto, um ihn zu behalten. Bis dahin bleibt er auf diesem Handy.';
+
+  @override
+  String get planReadySavePlan => 'Meinen Plan speichern';
+
+  @override
+  String get planReadySaved => 'Dein Plan ist gespeichert.';
+
+  @override
+  String get guestDraftDiscarded =>
+      'Dieses Konto hat schon einen Plan. Wir haben ihn behalten und deine hier eingegebenen Antworten gelöscht.';
 
   @override
   String get profileFreePlan => 'Kostenloser Plan';

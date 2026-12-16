@@ -211,7 +211,8 @@ bool _isSafeEventValue(TelemetryEvent event, String key, Object value) {
       }
       return false;
     case TelemetryEvent.onboardingStepViewed:
-      if (key == 'step') return value is int && value >= 1 && value <= 7;
+      // One per question (SetupProgress.questionUnits is 8).
+      if (key == 'step') return value is int && value >= 1 && value <= 8;
       return false;
     case TelemetryEvent.onboardingCompleted:
       if (key == 'days_per_week') {

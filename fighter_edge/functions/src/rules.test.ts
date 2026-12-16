@@ -514,6 +514,98 @@ describe("firestore.rules", { skip: !emulator && "no Firestore emulator" }, () =
       .collection("entries").doc("first").set({ id: "first", deleted: false }));
   });
 
+  // Value before account: the app builds the plan on the phone, and only
+  // when "Save my plan" creates the account does it write anything. This is
+  // that exact write sequence, from the first profile document to the last
+  // onboarding answer, each step as the client makes it.
+  it("accepts the guest-onboarding write sequence for a brand-new account", async () => {
+    const db = ownerDb("new");
+    const base = db.collection("users").doc("new");
+
+    // 1. Sign-up seeds the free profile.
+    await assertSucceeds(
+      profile("new", db).set(
+        {
+          email: "a@example.test",
+          displayName: "A",
+          plan: "free",
+          createdAt: serverTime(),
+        },
+        { merge: true },
+      ),
+    );
+
+    // Nothing health-related is accepted before the consent is on the
+    // account: not the plan, the body, the weigh-in nor the answers.
+    await assertFails(planDoc("new", db).set(plan));
+    await assertFails(base.collection("nutritionProfile").doc("current")
+      .set({ schemaVersion: 1, confirmed: true, screeningStatus: "completed", safetyFlags: {}, currentWeightKg: 72 }));
+    await assertFails(base.collection("weights").doc("first")
+      .set({ date: "2026-10-26T00:00:00Z", kg: 72 }));
+    await assertFails(profile("new", db).set(
+      { goal: "Lose weight safely", experienceLevel: "Beginner", weeklyTrainingDays: 4, startingWeightKg: 72 },
+      { merge: true },
+    ));
+
+    // 2. The consent recorded on the phone is written with the server's time.
+    await assertSucceeds(
+      profile("new", db).set(
+        { consents: { healthData: { version: 1, grantedAt: serverTime() } } },
+        { merge: true },
+      ),
+    );
+
+    // 3. The answers: nutrition setup, plan inputs, first weigh-in, empty day.
+    await assertSucceeds(base.collection("nutritionProfile").doc("current")
+      .set({ schemaVersion: 1, confirmed: true, screeningStatus: "completed", safetyFlags: {}, currentWeightKg: 72, ageYears: 28, heightCm: 178 }));
+    await assertSucceeds(base.collection("nutritionTargets").doc("current")
+      .set({ status: "success", policyVersion: 1, calculatedAt: "2026-10-26", targetCalories: 2400 }));
+    await assertSucceeds(planDoc("new", db).set(plan));
+    await assertSucceeds(base.collection("weights").doc("first")
+      .set({ date: "2026-10-26T00:00:00Z", kg: 72 }));
+    await assertSucceeds(base.collection("meals").doc("2026-10-26")
+      .set({ date: "2026-10-26", meals: [], updatedAt: serverTime() }));
+
+    // 4. Onboarding completes after the paywall.
+    await assertSucceeds(profile("new", db).set(
+      {
+        goal: "Lose weight safely",
+        experienceLevel: "Beginner",
+        weeklyTrainingDays: 4,
+        startingWeightKg: 72,
+        onboardingComplete: true,
+        onboardedAt: serverTime(),
+      },
+      { merge: true },
+    ));
+
+    // Done is done: it cannot be reopened, and a free account can no longer
+    // write the onboarding-only records.
+    await assertFails(profile("new", db).update({ onboardingComplete: false }));
+    await assertFails(planDoc("new", db).set(plan));
+    await assertFails(base.collection("nutritionProfile").doc("current")
+      .set({ schemaVersion: 1, confirmed: true, screeningStatus: "completed", safetyFlags: {} }));
+  });
+
+  it("never lets guest answers overwrite an account that finished setup", async () => {
+    await seedPaid("existing", { plan: "free", onboardingComplete: true });
+    const db = ownerDb("existing");
+    const base = db.collection("users").doc("existing");
+    await assertFails(profile("existing", db).set(
+      { goal: "Gain muscle", weeklyTrainingDays: 6, onboardingComplete: false },
+      { merge: true },
+    ));
+    await assertFails(profile("existing", db).set(
+      { goal: "Gain muscle", weeklyTrainingDays: 6 },
+      { merge: true },
+    ));
+    await assertFails(planDoc("existing", db).set(plan));
+    await assertFails(base.collection("nutritionProfile").doc("current")
+      .set({ schemaVersion: 1, confirmed: true, screeningStatus: "completed", safetyFlags: {} }));
+    await assertFails(base.collection("weights").doc("first")
+      .set({ date: "2026-10-26T00:00:00Z", kg: 72 }));
+  });
+
   it("denies malformed records even when paid and consented", async () => {
     await seedPaid("alice");
     const db = ownerDb("alice");

@@ -33,7 +33,7 @@ void main() {
       // Exactly one crimson control; the account link is plain text.
       expect(find.byType(PrimaryButton), findsOneWidget);
       expect(find.widgetWithText(PrimaryButton, 'Get started'), findsOneWidget);
-      expect(find.text('I have an account'), findsOneWidget);
+      expect(find.text('I already have an account'), findsOneWidget);
     });
 
     testWidgets('keeps the primary action in the bottom third', (tester) async {
@@ -49,7 +49,8 @@ void main() {
       expect(top, greaterThan(844 * 2 / 3));
     });
 
-    testWidgets('Get started opens sign-up', (tester) async {
+    testWidgets('Get started opens the setup as a guest, not sign-up',
+        (tester) async {
       useTallScreen(tester);
       final repo = await makeRepo();
       await tester.pumpWidget(wrapApp(const StartScreen(), repo: repo));
@@ -57,17 +58,19 @@ void main() {
 
       await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
-      expect(find.text('Start your camp'), findsOneWidget);
+      expect(find.text('Your camp, organised.'), findsOneWidget);
+      expect(find.text('Start your camp'), findsNothing);
+      expect(repo.currentUser, isNull);
     });
 
-    testWidgets('I have an account opens login, which can go back',
+    testWidgets('I already have an account opens login, which can go back',
         (tester) async {
       useTallScreen(tester);
       final repo = await makeRepo();
       await tester.pumpWidget(wrapApp(const StartScreen(), repo: repo));
       await tester.pump();
 
-      await tester.tap(find.text('I have an account'));
+      await tester.tap(find.text('I already have an account'));
       await tester.pumpAndSettle();
       expect(find.text('Welcome back'), findsOneWidget);
 

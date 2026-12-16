@@ -1201,6 +1201,24 @@ abstract class L {
   /// **'Delete my account instead'**
   String get healthConsentDeleteAccount;
 
+  /// No description provided for @healthConsentGuestWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone only, until you save your plan in an account. Then in your account on Google Firebase. Only you can read it.'**
+  String get healthConsentGuestWhere;
+
+  /// No description provided for @healthConsentGuestWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing leaves this phone until you create an account. After that, you can withdraw your consent at any time in Settings > Privacy. The app can\'t work without this data, so withdrawing deletes your account and its data.'**
+  String get healthConsentGuestWithdraw;
+
+  /// No description provided for @healthConsentGuestDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get healthConsentGuestDecline;
+
   /// No description provided for @settingsHealthData.
   ///
   /// In en, this message translates to:
@@ -1720,7 +1738,7 @@ abstract class L {
   /// No description provided for @startHaveAccount.
   ///
   /// In en, this message translates to:
-  /// **'I have an account'**
+  /// **'I already have an account'**
   String get startHaveAccount;
 
   /// No description provided for @signupTitle.
@@ -1734,6 +1752,18 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Track training, weight, nutrition and more.'**
   String get signupSubtitle;
+
+  /// No description provided for @signupSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your plan'**
+  String get signupSaveTitle;
+
+  /// No description provided for @signupSaveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account to keep your plan and your progress.'**
+  String get signupSaveSubtitle;
 
   /// No description provided for @signupName.
   ///
@@ -3732,6 +3762,30 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Your training week is ready. Add body details in Fuel to calculate a daily target.'**
   String get planReadyMissingTarget;
+
+  /// No description provided for @planReadyGuestNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Save it in an account to keep it. Until then it stays on this phone.'**
+  String get planReadyGuestNote;
+
+  /// No description provided for @planReadySavePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Save my plan'**
+  String get planReadySavePlan;
+
+  /// No description provided for @planReadySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan is saved.'**
+  String get planReadySaved;
+
+  /// No description provided for @guestDraftDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already has a plan, so we kept it and deleted the answers you entered here.'**
+  String get guestDraftDiscarded;
 
   /// No description provided for @profileFreePlan.
   ///

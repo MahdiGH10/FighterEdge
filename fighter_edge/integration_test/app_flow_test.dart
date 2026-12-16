@@ -13,7 +13,8 @@ import 'package:fighter_edge/widgets/bottom_nav.dart';
 import 'package:fighter_edge/widgets/primary_button.dart';
 
 /// Full end-to-end journey against the local backend, on a real device or
-/// emulator: signup → consent → onboarding → dashboard → a store purchase
+/// emulator: guest setup (welcome → consent → questions → plan reveal, no
+/// account) → signup to save the plan → dashboard → a store purchase
 /// that does *not* grant Pro by itself → the simulated webhook grants it →
 /// sign out.
 ///
@@ -34,7 +35,8 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'signup, onboarding, a store purchase, the server grants Pro, sign out',
+    'guest onboarding, signup to save the plan, a store purchase, the server '
+    'grants Pro, sign out',
     (tester) async {
       // A tap that misses its target only prints a warning by default, so
       // _retrying never saw it: once, the signup button was tapped while the
@@ -56,31 +58,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Land on the start screen, go to signup.
+      // 1. Land on the start screen and start as a guest: no account yet.
       expect(find.text('Get started'), findsOneWidget);
       await _tapVisible(tester, find.text('Get started'));
 
-      // 2. Create an account.
-      await _enterTextVisible(tester, find.byType(TextField).at(0), 'Ayoub');
-      await _enterTextVisible(
-        tester,
-        find.byType(TextField).at(1),
-        'journey@test.com',
-      );
-      await _enterTextVisible(
-        tester,
-        find.byType(TextField).at(2),
-        'journey-pass-1',
-      );
-      await _enterTextVisible(
-        tester,
-        find.byType(TextField).at(3),
-        'journey-pass-1',
-      );
-      await _tapVisible(tester, find.byType(Checkbox));
-      await _tapVisible(tester, find.byType(PrimaryButton));
-
-      // 3. The value pages come before any questions.
+      // 2. The value pages come before any questions.
       expect(find.text('Your camp, organised.'), findsOneWidget);
       await _tapVisible(tester, find.text('Continue'));
       expect(find.text('Fuel that matches the work.'), findsOneWidget);
@@ -88,14 +70,13 @@ void main() {
       expect(find.text('See your progress.'), findsOneWidget);
       await _tapVisible(tester, find.text('Build my plan'));
 
-      // 4. Explicit consent comes before the first question about the body
-      // (Art. 9 GDPR — audit finding, fixed in Phase 2 slice 2).
+      // 3. Explicit consent comes before the first question about the body
+      // (Art. 9 GDPR). It is recorded on the phone: there is no account yet.
       expect(find.text('Your body data, your call'), findsOneWidget);
-      expect(repo.currentUser!.hasHealthDataConsent, isFalse);
       await _tapVisible(tester, find.text('I agree'));
-      expect(repo.currentUser!.hasHealthDataConsent, isTrue);
+      expect(repo.currentUser, isNull);
 
-      // 5. Onboarding questions.
+      // 4. Onboarding questions.
       expect(
         find.text('What should Fighter Edge build first?'),
         findsOneWidget,
@@ -125,6 +106,35 @@ void main() {
       await _tapVisible(tester, find.text('Continue'));
       expect(find.text('Your first plan is ready.'), findsOneWidget);
       await _tapVisible(tester, find.text('Start my plan'));
+
+      // 5. The plan is shown before any account exists; saving it creates one.
+      expect(
+        find.text('Your first Fighter Edge plan is ready'),
+        findsOneWidget,
+      );
+      expect(repo.currentUser, isNull);
+      await _tapVisible(tester, find.text('Save my plan'));
+      await _enterTextVisible(tester, find.byType(TextField).at(0), 'Ayoub');
+      await _enterTextVisible(
+        tester,
+        find.byType(TextField).at(1),
+        'journey@test.com',
+      );
+      await _enterTextVisible(
+        tester,
+        find.byType(TextField).at(2),
+        'journey-pass-1',
+      );
+      await _enterTextVisible(
+        tester,
+        find.byType(TextField).at(3),
+        'journey-pass-1',
+      );
+      await _tapVisible(tester, find.byType(Checkbox));
+      await _tapVisible(tester, find.byType(PrimaryButton));
+      // The consent and the answers move into the new account.
+      await _pumpUntilFound(tester, find.text('Your plan is saved.'));
+      expect(repo.currentUser!.hasHealthDataConsent, isTrue);
 
       // 6. The plan reveal gates entry. A store purchase moves onboarding on,
       // but the server profile remains free until the webhook confirms access.

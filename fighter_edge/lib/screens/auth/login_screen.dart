@@ -18,8 +18,8 @@ import '../../widgets/press_scale.dart';
 import '../../widgets/primary_button.dart';
 import 'auth_widgets.dart';
 import 'forgot_password_screen.dart';
-import 'magic_link_screen.dart';
 import 'signup_screen.dart';
+import 'social_auth_section.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -39,7 +39,6 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Apple and the emailed code stay tucked away until asked for: Google is
   /// the one most people want, and three provider buttons beside a form is a
   /// wall of choices.
-  bool _moreWays = false;
 
   String? get _emailError {
     if (!_attempted || validateEmailAddress(_email.text) == null) return null;
@@ -84,20 +83,11 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _social(Future<void> Function() action) async {
-    try {
-      await action();
-    } catch (e) {
-      if (mounted) showAuthError(context, e);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
     final auth = context.watch<AuthController>();
-    final hasMoreWays = auth.supportsApple || auth.supportsMagicLink;
-    final hasSecondaryAuth = auth.supportsGoogle || hasMoreWays;
+    final hasSecondaryAuth = SocialAuthSection.isAvailable(auth);
     final quietLink = AppType.subhead(
         weight: FontWeight.w600,
         color: AppAccessibility.textSecondary(context));
@@ -204,51 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: Insets.xl),
                             const OrDivider(),
                             const SizedBox(height: Insets.xl),
-                            if (auth.supportsGoogle)
-                              SocialButton(
-                                google: true,
-                                label: l.authContinueGoogle,
-                                onPressed: auth.isBusy
-                                    ? null
-                                    : () => _social(auth.signInWithGoogle),
-                              ),
-                            if (hasMoreWays && !_moreWays)
-                              Center(
-                                child: TextButton(
-                                  onPressed: () =>
-                                      setState(() => _moreWays = true),
-                                  child: Text(l.authMoreWays, style: quietLink),
-                                ),
-                              ),
-                            if (hasMoreWays && _moreWays) ...[
-                              if (auth.supportsApple) ...[
-                                if (auth.supportsGoogle)
-                                  const SizedBox(height: Insets.md),
-                                SocialButton(
-                                  icon: AppIcons.appleLogo,
-                                  label: l.authContinueApple,
-                                  onPressed: auth.isBusy
-                                      ? null
-                                      : () => _social(auth.signInWithApple),
-                                ),
-                              ],
-                              if (auth.supportsMagicLink) ...[
-                                if (auth.supportsGoogle || auth.supportsApple)
-                                  const SizedBox(height: Insets.md),
-                                SocialButton(
-                                  icon: AppIcons.envelopeSimple,
-                                  label: l.authEmailCode,
-                                  onPressed: auth.isBusy
-                                      ? null
-                                      : () => AppNavigation.push(
-                                            context,
-                                            AppRoutes.magicLink,
-                                            fallbackBuilder: (_) =>
-                                                const MagicLinkScreen(),
-                                          ),
-                                ),
-                              ],
-                            ],
+                            const SocialAuthSection(),
                           ],
                           const SizedBox(height: Insets.xl),
                           Wrap(

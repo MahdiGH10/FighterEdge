@@ -12,8 +12,12 @@ import '../../features/edge_fuel/domain/models/nutrition_setup_draft.dart';
 import '../../features/edge_fuel/domain/models/nutrition_target.dart';
 import '../../features/edge_fuel/presentation/nutrition_copy.dart';
 import '../../features/training_plan/presentation/plan_controller.dart';
+import '../../models/app_user.dart';
 import '../../observability/telemetry.dart';
+import '../../privacy/data_consent.dart';
 import '../../privacy/health_consent_screen.dart';
+import '../../routing/app_navigation.dart';
+import '../../routing/app_router.dart';
 import '../../state/app_state.dart';
 import '../../state/first_run_controller.dart';
 import '../../theme/app_accessibility.dart';
@@ -25,6 +29,8 @@ import '../../widgets/premium_effects.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/skeleton.dart';
 import '../auth/auth_widgets.dart';
+import '../auth/login_screen.dart';
+import '../auth/signup_screen.dart';
 import '../paywall_screen.dart';
 
 import 'onboarding_steps.dart';
@@ -34,6 +40,19 @@ import 'plan_ready_view.dart';
 import 'setup_progress.dart';
 import 'welcome_pages.dart';
 
+/// First-run setup: welcome pages, health-data consent, the questions, then
+/// the plan reveal and the paywall.
+///
+/// It runs in two modes, told apart by whether an account exists:
+///
+/// * **Guest** (no account yet): everything runs on the phone. Consent is
+///   recorded locally, the answers are kept in the guest draft, and the plan
+///   is built in memory. Nothing health-related is sent anywhere. The reveal
+///   ends in "Save my plan", which creates the account.
+/// * **Signed in**: as it has always been. If a guest draft is waiting on the
+///   phone (the account was just created from the reveal), it is moved into
+///   the account first: consent, then the answers, then the guest draft is
+///   deleted. An account that already finished setup is never touched.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -66,6 +85,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _draftAccountInitialized = false;
   int _draftGeneration = 0;
   bool _draftLoaded = false;
+
+  /// Guest mode: the person agreed to health-data use on this phone. It
+  /// becomes the account's consent record when the account is created.
+  bool _guestConsent = false;
+
+  /// A guest draft waits here until the new account's profile has been read,
+  /// so an existing account is never mistaken for an empty one.
+  Map<String, dynamic>? _pendingGuestDraft;
+
+  /// The guest draft is being moved into the account.
+  bool _adopting = false;
+
+  /// The plan from the guest draft is now saved to the account.
+  bool _planSaved = false;
   bool _submitting = false;
   bool _finishing = false;
   bool _trialOpening = false;
@@ -99,14 +132,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final userId = Provider.of<AuthController>(context).user?.id;
-    if (_draftAccountInitialized && userId == _draftUserId) return;
+    final user = Provider.of<AuthController>(context).user;
+    final userId = user?.id;
+    if (_draftAccountInitialized && userId == _draftUserId) {
+      final pending = _pendingGuestDraft;
+      if (pending != null && user != null && user.entitlementConfirmed) {
+        _pendingGuestDraft = null;
+        _restoreAccountDraft(user.id, _draftGeneration, guest: pending);
+      }
+      return;
+    }
     _draftAccountInitialized = true;
     _draftUserId = userId;
-    _draftLoaded = userId == null;
+    _draftLoaded = false;
+    _adopting = false;
+    _pendingGuestDraft = null;
     _resetDraft();
     final generation = ++_draftGeneration;
-    if (userId != null) _restoreDraft(userId, generation);
+    if (userId == null) {
+      _restoreGuestDraft(generation);
+    } else {
+      _restoreAccountDraft(userId, generation);
+    }
   }
 
   void _resetDraft() {
@@ -121,6 +168,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _safetyFlags = const NutritionSafetyFlags();
     _screeningStatus = NutritionScreeningStatus.unanswered;
     _completedPlan = null;
+    _planSaved = false;
+    _guestConsent = false;
     _error = null;
     _age.clear();
     _height.clear();
@@ -128,13 +177,109 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _targetWeight.clear();
   }
 
-  Future<void> _restoreDraft(String userId, int generation) async {
+  /// No account: pick up where the guest left off. A draft only exists once
+  /// consent was given on this phone, so one without it is not resumed.
+  Future<void> _restoreGuestDraft(int generation) async {
+    final draft = await _draftStore.readGuest();
+    if (!mounted || generation != _draftGeneration) return;
+    final consented = OnboardingDraftStore.coversCurrentConsent(draft);
+    setState(() {
+      _guestConsent = consented;
+      if (draft != null && consented) _applyDraft(draft);
+      _draftLoaded = true;
+    });
+    _showGuestPlan();
+  }
+
+  /// The plan reveal reads the training week from [PlanController]. A guest
+  /// has no account to load it from, so it is rebuilt in memory from the
+  /// answers (the generator is deterministic).
+  void _showGuestPlan() {
+    final plan = _completedPlan;
+    if (plan == null || !mounted) return;
+    context.read<PlanController>().startFresh(
+          weeklyTrainingDays: plan.days,
+          goal: plan.campGoal,
+          level: plan.level,
+        );
+  }
+
+  Future<void> _restoreAccountDraft(
+    String userId,
+    int generation, {
+    Map<String, dynamic>? guest,
+  }) async {
+    final guestDraft = guest ?? await _draftStore.readGuest();
+    if (!mounted || generation != _draftGeneration) return;
+    if (guestDraft != null) {
+      final user = context.read<AuthController>().user;
+      if (user == null || user.id != userId) return;
+      if (!user.entitlementConfirmed) {
+        // The profile has not been read yet: it may be an account that is
+        // already set up. Wait for it (see didChangeDependencies).
+        _pendingGuestDraft = guestDraft;
+        return;
+      }
+      if (await _adoptGuestDraft(user, guestDraft, generation)) return;
+      if (!mounted || generation != _draftGeneration) return;
+    }
     final draft = await _draftStore.read(userId);
     if (!mounted || generation != _draftGeneration) return;
     setState(() {
       if (draft != null) _applyDraft(draft);
       _draftLoaded = true;
     });
+  }
+
+  /// Moves the guest's answers into the account that was just created or
+  /// signed into: consent first (with the server's time), then the same
+  /// writes the signed-in setup makes, then the guest draft is deleted.
+  ///
+  /// Returns false when the draft was not used: the account already finished
+  /// setup, so it is left exactly as it is, or the draft's consent no longer
+  /// covers the wording shown today. The guest draft is deleted either way.
+  Future<bool> _adoptGuestDraft(
+    AppUser user,
+    Map<String, dynamic> guest,
+    int generation,
+  ) async {
+    if (user.onboardingComplete ||
+        !OnboardingDraftStore.coversCurrentConsent(guest)) {
+      await _draftStore.clearGuest();
+      return false;
+    }
+    final auth = context.read<AuthController>();
+    setState(() {
+      _applyDraft(guest);
+      _draftLoaded = true;
+      _adopting = true;
+    });
+    final wasReady = _completedPlan != null;
+    final detailed = _completedPlan?.target != null;
+    // The plan is made again below, against the account.
+    _completedPlan = null;
+    try {
+      if (!user.hasHealthDataConsent) {
+        await auth.setDataConsent(DataConsentPurpose.healthData, granted: true);
+      }
+      if (!mounted || generation != _draftGeneration) return true;
+      await _persistDraft();
+      // The account's own copy is on the phone; only now is the guest draft
+      // redundant.
+      await _draftStore.clearGuest();
+      if (wasReady) {
+        await _submit(createNutritionTarget: detailed);
+        if (mounted && _completedPlan != null) _planSaved = true;
+      }
+    } catch (_) {
+      // The draft stays on the phone; the consent screen or the review step
+      // asks again.
+    } finally {
+      if (mounted && generation == _draftGeneration) {
+        setState(() => _adopting = false);
+      }
+    }
+    return true;
   }
 
   T _savedEnum<T extends Enum>(List<T> values, Object? name, T fallback) =>
@@ -182,12 +327,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _persistDraft() {
     final userId = _draftUserId;
-    if (!_draftLoaded ||
-        userId == null ||
-        context.read<AuthController>().user?.hasHealthDataConsent != true) {
-      return _draftWrites;
-    }
+    // Nothing about the body is stored before explicit consent: for an
+    // account that is its own record, for a guest the local one.
+    final consented = userId == null
+        ? _guestConsent
+        : context.read<AuthController>().user?.hasHealthDataConsent == true;
+    if (!_draftLoaded || !consented) return _draftWrites;
     final draft = <String, dynamic>{
+      if (userId == null) 'consent': OnboardingDraftStore.guestConsentRecord(),
       'showWelcome': _showWelcome,
       'step': _step,
       'campGoal': _campGoal,
@@ -205,7 +352,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'ready': _completedPlan != null,
       'target': _completedPlan?.target?.toJson(),
     };
-    _draftWrites = _draftWrites.then((_) => _draftStore.write(userId, draft));
+    _draftWrites = _draftWrites.then((_) => userId == null
+        ? _draftStore.writeGuest(draft)
+        : _draftStore.write(userId, draft));
     return _draftWrites;
   }
 
@@ -222,7 +371,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
-    if (!_draftLoaded) {
+    final guest = _draftUserId == null;
+    if (!_draftLoaded || _adopting) {
       // A question step in outline, not a bare spinner: the page does not
       // jump when the saved draft lands.
       return const Scaffold(
@@ -243,17 +393,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
     // Every step after this one asks about the body, so nothing is collected
     // before explicit consent (Art. 9 GDPR).
-    if (!(auth.user?.hasHealthDataConsent ?? false)) {
-      return const HealthConsentScreen();
+    if (guest ? !_guestConsent : !(auth.user?.hasHealthDataConsent ?? false)) {
+      return guest
+          ? HealthConsentScreen(
+              onGuestAgree: _agreeAsGuest,
+              onGuestDecline: _leaveSetup,
+            )
+          : const HealthConsentScreen();
     }
     final completedPlan = _completedPlan;
     if (completedPlan != null) {
       return PlanReadyView(
         plan: completedPlan,
         isBusy: auth.isBusy || _submitting || _finishing || _trialOpening,
-        onContinueReadOnly: auth.billingAvailable ? null : _finishOnboarding,
+        onContinueReadOnly:
+            guest || auth.billingAvailable ? null : _finishOnboarding,
         trialDays: TrialGate.offeredDays(auth.billingProducts),
         onStartTrial: _startTrial,
+        saved: _planSaved,
+        onSavePlan: guest ? _savePlan : null,
+        onSignIn: guest ? _signIn : null,
       );
     }
     final step = OnboardingStepContent.fromIndex(
@@ -409,6 +568,36 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  /// Guest mode: consent is recorded on the phone only. It is written to the
+  /// account, with the server's time, once the account exists.
+  void _agreeAsGuest() {
+    setState(() => _guestConsent = true);
+    _persistDraft();
+  }
+
+  /// Guest mode: leaves setup without agreeing. Nothing was stored.
+  void _leaveSetup() => Navigator.of(context).maybePop();
+
+  /// Guest mode: "Save my plan" creates the account the plan is kept in.
+  void _savePlan() {
+    AppNavigation.push<void>(
+      context,
+      AppRoutes.signup,
+      extra: const SignupRouteArgs(savingPlan: true),
+      fallbackBuilder: (_) => const SignupScreen(savingPlan: true),
+    );
+  }
+
+  /// Guest mode: signing in to an account that exists. If that account has
+  /// not finished setup it takes the answers given here.
+  void _signIn() {
+    AppNavigation.push<void>(
+      context,
+      AppRoutes.login,
+      fallbackBuilder: (_) => const LoginScreen(),
+    );
+  }
+
   void _continue() {
     if (!_validateCurrentStep()) return;
     if (_step < _stepCount - 1) {
@@ -507,10 +696,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     try {
       NutritionTarget? nutritionTarget;
-      if (createNutritionTarget && userId != null) {
+      if (createNutritionTarget) {
         nutritionTarget = await _saveInitialEdgeFuelPlan(userId);
         if (nutritionTarget == null) return;
-      } else if (!createNutritionTarget && userId != null) {
+      } else if (userId != null) {
         // Skipping detailed targets still records the screening outcome. A
         // previous target cannot become eligible through unanswered flags.
         await context.read<EdgeFuelRepository>().saveProfileDraft(
@@ -522,7 +711,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             );
       }
 
-      await state.startFreshCamp(startingWeightKg: currentWeight);
+      // A guest has no account to write to yet: the first weigh-in and the
+      // empty meal day are written once the account exists. The plan itself
+      // is only the training week, built in memory.
+      if (userId != null) {
+        await state.startFreshCamp(startingWeightKg: currentWeight);
+      }
       plan.startFresh(
         weeklyTrainingDays: _days,
         goal: _campGoal,
@@ -565,7 +759,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  Future<NutritionTarget?> _saveInitialEdgeFuelPlan(String userId) async {
+  /// Works out the confirmed target and, for an account, saves it. A guest
+  /// ([userId] null) gets the target for the reveal and nothing is stored.
+  Future<NutritionTarget?> _saveInitialEdgeFuelPlan(String? userId) async {
     final l = L.of(context);
     final profileDraft = _buildConfirmedNutritionDraft();
     final profile = profileDraft.toProfile();
@@ -579,10 +775,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       now: DateTime.now(),
     );
     if (!target.isSuccess) {
-      await context.read<EdgeFuelRepository>().saveProfileDraft(
-            userId,
-            profileDraft.copyWith(confirmed: false),
-          );
+      if (userId != null) {
+        await context.read<EdgeFuelRepository>().saveProfileDraft(
+              userId,
+              profileDraft.copyWith(confirmed: false),
+            );
+      }
       final reason = target.reasons.isEmpty
           ? l.setupReviewNeeded
           : NutritionCopy.reasonL(l, target.reasons.first);
@@ -590,8 +788,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return null;
     }
 
-    final repo = context.read<EdgeFuelRepository>();
-    await repo.saveConfirmedPlan(userId, profileDraft, target);
+    if (userId != null) {
+      final repo = context.read<EdgeFuelRepository>();
+      await repo.saveConfirmedPlan(userId, profileDraft, target);
+    }
     return target;
   }
 
