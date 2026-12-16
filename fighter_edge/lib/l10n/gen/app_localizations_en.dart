@@ -82,7 +82,7 @@ class LEn extends L {
 
   @override
   String get settingsUpgradeProSubtitle =>
-      'Full drill library, session mode, and training-day fuel';
+      'Drill library, corner cues, and training-day fuel';
 
   @override
   String get settingsSectionTraining => 'Training preferences';
@@ -1896,7 +1896,7 @@ class LEn extends L {
 
   @override
   String get fuelFoodHint =>
-      'Optional now — shapes meal suggestions once recipes launch.';
+      'Optional. Used to leave out recipes that don\'t fit you.';
 
   @override
   String get fuelDietType => 'Diet type';
@@ -2110,7 +2110,7 @@ class LEn extends L {
 
   @override
   String get profileProDescription =>
-      'Camp plans, session mode, and the full drill library';
+      'Camp plans, corner cues, and the drill library';
 
   @override
   String get profileUpgrade => 'Upgrade';
@@ -2134,11 +2134,11 @@ class LEn extends L {
   String get fuelRecipesTitle => 'Recipes for your day';
 
   @override
-  String get paywallBenefitDrillsTitle => 'Full Drill Library';
+  String get paywallBenefitDrillsTitle => 'Drill library';
 
   @override
   String get paywallBenefitDrillsBody =>
-      'Every striking, wrestling, BJJ and clinch drill, with how to train it.';
+      'Striking, wrestling, BJJ and clinch drills, each with key points, common mistakes and how to train it.';
 
   @override
   String get paywallAnnualPlan => 'Annual plan';
@@ -2885,11 +2885,11 @@ class LEn extends L {
       'If you don\'t subscribe after the trial, your plan and logs stay readable. Logging and sessions need a subscription.';
 
   @override
-  String get paywallBenefitSessionTitle => 'Session mode';
+  String get paywallBenefitSessionTitle => 'Corner cues';
 
   @override
   String get paywallBenefitSessionBody =>
-      'Rounds and rest timed for you, with a tactical and a recovery cue on every break.';
+      'A round timer with a tactical and a recovery cue on every break.';
 
   @override
   String get paywallContinue => 'Continue';
@@ -3241,7 +3241,7 @@ class LEn extends L {
 
   @override
   String get dayOneUnlockDrills =>
-      'Every drill in the library, with how to train it';
+      'Striking, wrestling, BJJ and clinch drills, each with how to train it';
 
   @override
   String get dayOneUnlockReview =>

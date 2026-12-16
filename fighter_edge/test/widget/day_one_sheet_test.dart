@@ -92,7 +92,9 @@ void main() {
     expect(find.text('NOW UNLOCKED'), findsOneWidget);
     expect(find.text('Corner cues on every rest in the round timer'),
         findsOneWidget);
-    expect(find.text('Every drill in the library, with how to train it'),
+    expect(
+        find.text(
+            'Striking, wrestling, BJJ and clinch drills, each with how to train it'),
         findsOneWidget);
 
     // Closing it spends it: the flag is gone, now and after a restart.

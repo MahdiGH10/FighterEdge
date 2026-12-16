@@ -714,7 +714,7 @@ class _PlanTile extends StatelessWidget {
 }
 
 /// What the subscription is for, as outcomes the athlete can check against
-/// the app: the camp week, session mode, fuel for training days, the weekly
+/// the app: the camp week, corner cues, fuel for training days, the weekly
 /// review, the safe weight path and drills. When a shipped locked feature
 /// brought the athlete here, its outcome leads the list.
 class _Benefits extends StatelessWidget {
