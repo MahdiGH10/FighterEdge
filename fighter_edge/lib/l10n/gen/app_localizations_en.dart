@@ -3307,6 +3307,13 @@ class LEn extends L {
   String get sessionPlayerFinishHint => 'Finish and record your effort.';
 
   @override
+  String get sessionPlayerCallStrikes => 'Call strikes';
+
+  @override
+  String get sessionPlayerCallStrikesHint =>
+      'Your corner calls moves out loud during rounds, in English.';
+
+  @override
   String sessionPlayerTimeLeft(String time) {
     return 'Time left $time';
   }

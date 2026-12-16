@@ -3341,6 +3341,13 @@ class LDe extends L {
       'Beende die Einheit und halte deine Belastung fest.';
 
   @override
+  String get sessionPlayerCallStrikes => 'Aktionen ansagen';
+
+  @override
+  String get sessionPlayerCallStrikesHint =>
+      'Dein Corner ruft dir in den Runden die Aktionen zu, auf Englisch.';
+
+  @override
   String sessionPlayerTimeLeft(String time) {
     return 'Noch $time';
   }
