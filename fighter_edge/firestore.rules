@@ -367,16 +367,23 @@ service cloud.firestore {
         ]);
     }
 
-    // `consents.<purpose>` is the athlete's own explicit consent (health
-    // data, AI coach). They may give or withdraw it, but a new record must
-    // carry the server's clock, so consent can't be backdated.
+    // `consents.<purpose>` is the athlete's own explicit consent to health
+    // data use. They may give or withdraw it, but a new record must carry
+    // the server's clock, so consent can't be backdated. `aiCoach` belongs to
+    // the removed AI coach: a stored record may stay as it is or be removed,
+    // never be granted again.
     function consentsValid(before) {
       let after = request.resource.data.get('consents', {});
       let prior = before.get('consents', {});
       return after is map &&
         after.keys().hasOnly(['healthData', 'aiCoach']) &&
         consentKeptOrFresh(after, prior, 'healthData') &&
-        consentKeptOrFresh(after, prior, 'aiCoach');
+        consentKeptOrRemoved(after, prior, 'aiCoach');
+    }
+
+    function consentKeptOrRemoved(after, prior, purpose) {
+      return !(purpose in after) ||
+        (prior is map && purpose in prior && after[purpose] == prior[purpose]);
     }
 
     function consentKeptOrFresh(after, prior, purpose) {

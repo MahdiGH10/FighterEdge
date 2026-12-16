@@ -19,23 +19,35 @@ void main() {
           'version': DataConsentPurpose.healthData.currentVersion,
           'grantedAt': at.millisecondsSinceEpoch,
         },
-        'aiCoach': {
-          'version': DataConsentPurpose.aiCoach.currentVersion,
-          'grantedAt': null,
-        },
       });
 
       expect(consents.allows(DataConsentPurpose.healthData), isTrue);
-      expect(consents.allows(DataConsentPurpose.aiCoach), isTrue);
       expect(
         consents.recordFor(DataConsentPurpose.healthData)?.grantedAt,
         at.toLocal(),
       );
+    });
+
+    test('a pending server timestamp still counts as consent', () {
+      final consents = DataConsents.fromProfile({
+        'healthData': {
+          'version': DataConsentPurpose.healthData.currentVersion,
+          'grantedAt': null,
+        },
+      });
+      expect(consents.allows(DataConsentPurpose.healthData), isTrue);
       expect(
-        consents.recordFor(DataConsentPurpose.aiCoach)?.grantedAt,
+        consents.recordFor(DataConsentPurpose.healthData)?.grantedAt,
         isNull,
-        reason: 'a pending server timestamp still counts as consent',
       );
+    });
+
+    test('ignores the removed AI coach consent on old profiles', () {
+      final consents = DataConsents.fromProfile(const {
+        'aiCoach': {'version': 3, 'grantedAt': 0},
+      });
+      expect(consents, DataConsents.none);
+      expect(consents.toJson(), isEmpty);
     });
 
     test('an older wording is asked again', () {
@@ -68,14 +80,15 @@ void main() {
       expect(consents.recordFor(DataConsentPurpose.healthData)?.grantedAt, at);
     });
 
-    test('grant and withdraw are per purpose', () {
-      final granted = DataConsents.none
-          .granted(DataConsentPurpose.healthData)
-          .granted(DataConsentPurpose.aiCoach);
-      final withdrawn = granted.withdrawn(DataConsentPurpose.aiCoach);
-
-      expect(withdrawn.allows(DataConsentPurpose.healthData), isTrue);
-      expect(withdrawn.allows(DataConsentPurpose.aiCoach), isFalse);
+    test('grant and withdraw', () {
+      final granted = DataConsents.none.granted(DataConsentPurpose.healthData);
+      expect(granted.allows(DataConsentPurpose.healthData), isTrue);
+      expect(
+        granted
+            .withdrawn(DataConsentPurpose.healthData)
+            .allows(DataConsentPurpose.healthData),
+        isFalse,
+      );
     });
 
     test('round-trips through the local account store', () {
@@ -85,7 +98,7 @@ void main() {
 
       expect(restored, consents);
       expect(
-        restored.recordFor(DataConsentPurpose.aiCoach)?.grantedAt,
+        restored.recordFor(DataConsentPurpose.healthData)?.grantedAt,
         at.toLocal(),
       );
     });
@@ -102,7 +115,7 @@ void main() {
 
     test('a new account holds no consent', () {
       expect(base.hasHealthDataConsent, isFalse);
-      expect(base.consents.allows(DataConsentPurpose.aiCoach), isFalse);
+      expect(base.consents, DataConsents.none);
     });
 
     test('copyWith and JSON keep consents', () {
@@ -110,11 +123,10 @@ void main() {
         consents: DataConsents.none.granted(DataConsentPurpose.healthData),
       );
       expect(user.hasHealthDataConsent, isTrue);
-      expect(user.consents.allows(DataConsentPurpose.aiCoach), isFalse);
 
       final restored = AppUser.fromJson(user.toJson());
       expect(restored.hasHealthDataConsent, isTrue);
-      expect(restored.consents.allows(DataConsentPurpose.aiCoach), isFalse);
+      expect(restored.consents, user.consents);
     });
   });
 }
