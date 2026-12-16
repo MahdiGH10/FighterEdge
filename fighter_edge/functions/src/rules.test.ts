@@ -280,18 +280,38 @@ describe("firestore.rules", { skip: !emulator && "no Firestore emulator" }, () =
         { merge: true },
       ),
     );
-    await assertSucceeds(
-      profile("alice", db).set(
-        { consents: { aiCoach: { version: 1, grantedAt: serverTime() } } },
-        { merge: true },
-      ),
-    );
     // Other profile edits leave recorded consents alone and still pass.
     await assertSucceeds(profile("alice", db).update({ goal: "Make weight" }));
     await assertSucceeds(
       profile("alice", db).update({
+        "consents.healthData": firebase.firestore.FieldValue.delete(),
+      }),
+    );
+  });
+
+  it("keeps or removes a legacy AI coach consent but never grants one", async () => {
+    await seedProfile("alice", {
+      plan: "free",
+      consents: { aiCoach: { version: 3, grantedAt: new Date("2026-09-28") } },
+    });
+    await seedProfile("bob", { plan: "free" });
+    // A profile that still carries it can be edited as usual (a non-health
+    // field: health fields need the health consent, which alice lacks)...
+    await assertSucceeds(
+      profile("alice", ownerDb("alice")).update({ displayName: "Alice" }),
+    );
+    // ...and the record can be removed,
+    await assertSucceeds(
+      profile("alice", ownerDb("alice")).update({
         "consents.aiCoach": firebase.firestore.FieldValue.delete(),
       }),
+    );
+    // but nobody can grant it again.
+    await assertFails(
+      profile("bob", ownerDb("bob")).set(
+        { consents: { aiCoach: { version: 3, grantedAt: serverTime() } } },
+        { merge: true },
+      ),
     );
   });
 

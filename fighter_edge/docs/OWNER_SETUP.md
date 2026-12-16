@@ -1,9 +1,5 @@
 # Owner setup guide
 
-> This guide includes historical AI provider setup. The current app does not
-> offer an AI coach. Check `CLAUDE_CODE_HANDOFF.md` and the deploy workflow
-> before acting on any older AI or release instructions below.
-
 These steps need your own logins (Firebase, RevenueCat, Google Cloud and
 GitHub), so only you can do them. Run the commands from the `fighter_edge/`
 folder unless a step says otherwise.
@@ -37,11 +33,10 @@ firebase login
 firebase functions:secrets:set REVENUECAT_API_KEY --project fighter-edge-app
 ```
 
-Paste the value when asked. Then check that all three secrets exist. These
+Paste the value when asked. Then check that both secrets exist. These
 commands show only version numbers, never the values:
 
 ```sh
-firebase functions:secrets:get OPENROUTER_API_KEY --project fighter-edge-app
 firebase functions:secrets:get REVENUECAT_WEBHOOK_AUTH --project fighter-edge-app
 firebase functions:secrets:get REVENUECAT_API_KEY --project fighter-edge-app
 ```
@@ -97,7 +92,6 @@ them in:
 | 5 | Your developer name, exactly as the app stores show it | |
 | 6 | The date the pages take effect | Usually the day you publish them |
 | 7 | Where your database is stored | Firebase console > Firestore > the database's **Location**, for example `eur3` or `nam5` |
-| 8 | Whether the AI coach will keep using free AI models | Free models may keep what users type. The pages and the app say so while that is true. If you change providers, the app's AI consent text must change too. |
 
 ### 2.2 Settings to change
 
@@ -108,15 +102,14 @@ The pages promise these, so set them:
   to **2 months**.
 - **Data processing agreements:** accept them for Firebase and Google
   Analytics (Firebase console > Project settings, "Data Processing Terms"),
-  and on the RevenueCat and OpenRouter websites.
+  and on the RevenueCat website.
 
 ### 2.3 What the app already does
 
 The pages promise two things that the app now handles itself:
 
-- It asks users for clear permission before it collects health data, and
-  again before the AI coach sends anything to the AI provider. Users can
-  take back either permission in **Settings > Privacy**.
+- It asks users for clear permission before it collects health data. Users
+  can take it back in **Settings > Privacy**.
 - Deleting an account also deletes the user's RevenueCat record and removes
   their account from the billing history. Once RevenueCat is live, this
   needs a real `REVENUECAT_API_KEY`. With `unset`, the app can't reach
@@ -263,11 +256,10 @@ There is also a fallback that uses a stored key (the `FIREBASE_SERVICE_ACCOUNT`
 secret). Use it only if the setup above is impossible for you: a stored key
 can leak, and the setup above has none.
 
-## 4. Protect the AI budget
+## 4. App Check and spending limits
 
-The app now proves to the server that requests come from the real app
-(Firebase App Check), and the server limits how much each account and the
-whole app can spend on AI each day. Some switches need you.
+The app proves to the server that requests come from the real app
+(Firebase App Check). Some switches need you.
 
 ### 4.1 Register the apps in App Check
 
@@ -291,49 +283,19 @@ users have updated. Then check Firebase console > **App Check** > **APIs** >
 
 Then, in `functions/.env.fighter-edge-app`, change `ENFORCE_APP_CHECK=false`
 to `ENFORCE_APP_CHECK=true`, commit, and deploy the functions. From then on,
-the AI coach and the purchase sync refuse requests that don't come from the
-real app. **Older app versions without App Check lose the AI coach at that
-moment**, which is why you wait.
+the purchase sync refuses requests that don't come from the real app. On an
+older app version without App Check, Pro would then only arrive through the
+RevenueCat webhook, a little later, which is why you wait.
 
 Leave App Check enforcement for Firestore off in the console for now.
 Turning it on would lock users of older app versions out of their own data.
 
 ### 4.3 Set spending limits
 
-- **OpenRouter:** open **Keys**, edit the key the functions use, and set a
-  **credit limit**. OpenRouter then stops that key at the limit.
 - **Google Cloud:** open **Billing > Budgets & alerts** and create a monthly
   budget with email alerts at 50%, 90% and 100%.
-
-### 4.4 The daily AI budget
-
-The server adds up the AI tokens used each day, for all users together, in
-Firestore under `aiStats/<date>`. These totals contain counts only, never
-user data. When a day reaches its budget, the AI pauses until midnight UTC.
-
-- The default budget is 2,000,000 tokens a day.
-- To change it, create the Firestore document `config/edgeFuelAi` (if it
-  doesn't exist) and set the number field `dailyTokenBudget`.
-- To switch the AI off completely, set the boolean field `enabled` to
-  `false` in the same document.
-
-Each account also has daily limits: 6 Fighter Briefs, 20 chat messages,
-25 AI requests in total.
-
-### 4.5 Move to a paid AI model before launch
-
-You approved this. The free models can be withdrawn at any time, and their
-providers may keep what users type.
-
-1. Add credits to your OpenRouter account.
-2. Ask Claude to pick the model and update the app. It will use the
-   `aiStats` totals to estimate the cost per user. Then, in
-   `functions/.env.fighter-edge-app`, the `OPENROUTER_MODELS` line gets the
-   paid model and `OPENROUTER_DATA_COLLECTION=deny` is switched on. With
-   that setting, OpenRouter only uses providers that don't store or train on
-   what users type.
-3. The privacy policy (section 2.3) and the app's AI consent text both say
-   that free models may keep inputs. Claude updates both in the same change.
+- **Cloud Functions** already stop at 10 instances each (1 for the six-hourly
+  billing check), set in `functions/src/options.ts`.
 
 ## 5. Automatic Play Store uploads (optional)
 

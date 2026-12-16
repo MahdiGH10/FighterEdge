@@ -9,13 +9,13 @@ import 'package:flutter/foundation.dart';
 /// entered or sent, never assumed.
 enum DataConsentPurpose {
   /// Storing and using health, body, nutrition and training data.
-  healthData('healthData', currentVersion: 1),
-
-  /// Legacy. The AI coach was removed from the app, but existing accounts
-  /// still carry this consent on their profile (the Firestore rules accept it
-  /// and withdrawal must keep working), so the purpose stays defined. Nothing
-  /// asks for it any more.
-  aiCoach('aiCoach', currentVersion: 3);
+  ///
+  /// The removed AI coach had its own purpose, `aiCoach`. Profiles that still
+  /// carry it keep it until the account is deleted: [DataConsents.fromProfile]
+  /// ignores the key, consent writes merge one purpose at a time so they
+  /// leave it alone, and the Firestore rules accept it unchanged or removed
+  /// but never newly granted.
+  healthData('healthData', currentVersion: 1);
 
   const DataConsentPurpose(this.key, {required this.currentVersion});
 

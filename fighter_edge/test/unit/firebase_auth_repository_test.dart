@@ -358,23 +358,32 @@ void main() {
       await sub.cancel();
     });
 
-    test('withdrawing one consent keeps the others', () async {
-      final auth = MockFirebaseAuth(mockUser: athlete());
-      final r = repo(auth: auth);
+    test('consent writes leave a legacy AI coach record alone', () async {
+      // The AI coach is gone, but old profiles still carry its consent.
+      // Merging one purpose at a time must not touch it (the rules accept it
+      // only unchanged or removed).
+      await firestore.collection('users').doc('athlete-1').set({
+        'plan': 'free',
+        'consents': {
+          'aiCoach': {
+            'version': 3,
+            'grantedAt': Timestamp.fromDate(DateTime.utc(2026, 9, 28)),
+          },
+        },
+      });
+      final r = repo(auth: MockFirebaseAuth(mockUser: athlete()));
       await r.signInWithGoogle();
       await r.setDataConsent(DataConsentPurpose.healthData, granted: true);
-      await r.setDataConsent(DataConsentPurpose.aiCoach, granted: true);
       await pumpEventQueue();
       expect((await storedConsents()).keys,
           unorderedEquals(['healthData', 'aiCoach']));
 
       final user =
-          await r.setDataConsent(DataConsentPurpose.aiCoach, granted: false);
+          await r.setDataConsent(DataConsentPurpose.healthData, granted: false);
       await pumpEventQueue();
 
-      expect(user.consents.allows(DataConsentPurpose.aiCoach), isFalse);
-      expect(user.hasHealthDataConsent, isTrue);
-      expect((await storedConsents()).keys, ['healthData']);
+      expect(user.hasHealthDataConsent, isFalse);
+      expect((await storedConsents()).keys, ['aiCoach']);
     });
 
     test('hydrates a stored consent on sign-in', () async {
@@ -391,7 +400,6 @@ void main() {
           .signInWithGoogle();
 
       expect(user.hasHealthDataConsent, isTrue);
-      expect(user.consents.allows(DataConsentPurpose.aiCoach), isFalse);
       expect(
         user.consents.recordFor(DataConsentPurpose.healthData)?.grantedAt,
         DateTime.utc(2026, 9, 1).toLocal(),
