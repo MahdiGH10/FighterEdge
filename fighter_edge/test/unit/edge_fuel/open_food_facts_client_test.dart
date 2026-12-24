@@ -75,6 +75,19 @@ void main() {
           isNot(contains('cookie')));
     });
 
+    test('searches the app language first, then English', () async {
+      final asked = <String?>[];
+      final client = OpenFoodFactsClient(
+        httpClient: MockClient((r) async {
+          asked.add(r.url.queryParameters['langs']);
+          return json({'hits': []});
+        }),
+      );
+      await client.search('haferflocken', languageCode: 'de');
+      await client.search('oats', languageCode: 'en');
+      expect(asked, ['de,en', 'en']);
+    });
+
     test('drops unusable records and keeps the order', () async {
       final client = OpenFoodFactsClient(
         httpClient: MockClient((_) async => json({

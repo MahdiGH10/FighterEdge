@@ -20,7 +20,7 @@
 			<string>de</string>
 		</array>
 		<key>NSCameraUsageDescription</key>
-		<string>Fighter Edge uses the camera to read the barcode on packaged food. Nothing is recorded or sent.</string>
+		<string>Fighter Edge uses the camera to read the barcode on packaged food. The image is not recorded or sent.</string>
 		<key>CFBundleName</key>
 		<string>Fighter Edge</string>
 		<key>CFBundlePackageType</key>

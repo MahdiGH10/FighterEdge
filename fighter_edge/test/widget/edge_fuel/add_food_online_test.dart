@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -14,8 +15,10 @@ import 'package:fighter_edge/features/edge_fuel/data/food_catalog_repository.dar
 import 'package:fighter_edge/features/edge_fuel/data/open_food_facts_cache.dart';
 import 'package:fighter_edge/features/edge_fuel/data/open_food_facts_client.dart';
 import 'package:fighter_edge/features/edge_fuel/domain/models/food_log_entry.dart';
+import 'package:fighter_edge/features/edge_fuel/domain/policies/nutrition_display_mode.dart';
 import 'package:fighter_edge/features/edge_fuel/presentation/barcode_scanner.dart';
 import 'package:fighter_edge/features/edge_fuel/presentation/controllers/edge_fuel_controller.dart';
+import 'package:fighter_edge/features/edge_fuel/presentation/controllers/nutrition_mode_controller.dart';
 import 'package:fighter_edge/screens/nutrition_screen.dart';
 
 import '../../helpers/test_harness.dart';
@@ -23,12 +26,15 @@ import '../../helpers/test_harness.dart';
 class _FakeScanner implements BarcodeScanner {
   ScanOutcome outcome;
   int scans = 0;
+
+  /// When set, the "camera" stays open until the test completes it.
+  Completer<ScanOutcome>? pending;
   _FakeScanner(this.outcome);
 
   @override
   Future<ScanOutcome> scan(BuildContext context) async {
     scans++;
-    return outcome;
+    return pending == null ? outcome : await pending!.future;
   }
 }
 
@@ -134,7 +140,7 @@ void main() {
     expect(find.text('Packaged foods'), findsOneWidget);
     expect(find.text('Banana chips'), findsOneWidget);
     expect(find.text('Acme'), findsOneWidget, reason: 'brand under the name');
-    expect(find.text('Food data from Open Food Facts'), findsOneWidget);
+    expect(find.text('Food data from Open Food Facts (ODbL)'), findsOneWidget);
     // Bundled first, packaged below.
     expect(tester.getTopLeft(find.text('Banana, raw')).dy,
         lessThan(tester.getTopLeft(find.text('Banana chips')).dy));
@@ -150,7 +156,7 @@ void main() {
 
     expect(find.text("Couldn't reach the food database."), findsOneWidget);
     expect(find.text('Banana, raw'), findsOneWidget);
-    expect(find.text('Food data from Open Food Facts'), findsNothing);
+    expect(find.text('Food data from Open Food Facts (ODbL)'), findsNothing);
     await tester.pump(const Duration(seconds: 30));
     expect(requests, hasLength(1));
 
@@ -192,7 +198,7 @@ void main() {
 
     expect(find.text('How much?'), findsOneWidget);
     expect(find.text('Acme'), findsOneWidget);
-    expect(find.text('Food data from Open Food Facts'), findsOneWidget);
+    expect(find.text('Food data from Open Food Facts (ODbL)'), findsOneWidget);
     expect(find.textContaining('Check the pack for allergens'), findsOneWidget);
     // The pack's own serving is the starting amount: 30 g of 400 kcal.
     expect(find.text('1 serving (30 g)'), findsOneWidget);
@@ -234,7 +240,8 @@ void main() {
       expect(requests.single.path, '/api/v2/product/4008400402222');
       expect(find.text('How much?'), findsOneWidget);
       expect(find.text('Hazelnut spread'), findsOneWidget);
-      expect(find.text('Food data from Open Food Facts'), findsOneWidget);
+      expect(
+          find.text('Food data from Open Food Facts (ODbL)'), findsOneWidget);
       expect(find.text('539 kcal'), findsOneWidget, reason: '100 g default');
     });
 
@@ -312,6 +319,84 @@ void main() {
     });
   });
 
+  testWidgets('a second tap while the camera is open is ignored',
+      (tester) async {
+    scanner.pending = Completer<ScanOutcome>();
+    await pumpNutrition(tester);
+    await openSheet(tester);
+
+    await tester.tap(find.byKey(const ValueKey('food-scan')));
+    await tester.tap(find.byKey(const ValueKey('food-scan')));
+    await tester.pump();
+    expect(scanner.scans, 1);
+
+    // Once it closes, scanning works again.
+    scanner.pending!.complete(const ScanCancelled());
+    scanner.pending = null;
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('food-scan')));
+    await tester.pumpAndSettle();
+    expect(scanner.scans, 2);
+  });
+
+  testWidgets('typing during a barcode lookup drops the late result',
+      (tester) async {
+    final answer = Completer<http.Response>();
+    scanner = _FakeScanner(const ScanFound('4008400402222'));
+    respond = (request) => request.url.path.startsWith('/api/')
+        ? answer.future
+        : Future.value(ok({'hits': []}));
+    await pumpNutrition(tester);
+    await openSheet(tester);
+
+    await tester.tap(find.byKey(const ValueKey('food-scan')));
+    await tester.pump();
+    expect(find.text('Looking up the product'), findsOneWidget);
+    // A tap during the lookup is ignored too.
+    await tester.tap(find.byKey(const ValueKey('food-scan')));
+    await tester.pump();
+    expect(scanner.scans, 1);
+
+    await tester.enterText(find.byType(TextField), 'banana');
+    await tester.pump();
+    expect(find.text('Looking up the product'), findsNothing);
+
+    answer.complete(ok({
+      'status': 1,
+      'product': hit('4008400402222', 'Hazelnut spread', kcal: 539),
+    }));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(find.text('How much?'), findsNothing);
+    expect(find.text('Banana, raw'), findsOneWidget);
+  });
+
+  testWidgets('with numbers hidden, no hint tells you to type macros',
+      (tester) async {
+    scanner = _FakeScanner(const ScanFound('4008400402222'));
+    respond = (request) async => request.url.path.startsWith('/api/')
+        ? http.Response('{"status":0}', 404)
+        : ok({'hits': []});
+    await pumpNutrition(tester);
+    await tester
+        .element(find.byType(NutritionScreen))
+        .read<NutritionModeController>()
+        .setMode(NutritionDisplayMode.hideNumbers);
+    await tester.pumpAndSettle();
+    await openSheet(tester);
+
+    await tester.tap(find.byKey(const ValueKey('food-scan')));
+    await tester.pumpAndSettle();
+    expect(find.text('Search by name instead.'), findsOneWidget);
+    expect(find.textContaining('enter the macros'), findsNothing);
+
+    await typeAndWait(tester, 'zzzzzz');
+    expect(find.text('Not in the food list yet'), findsOneWidget);
+    expect(
+        find.text('Try a simpler word ("rice", "chicken").'), findsOneWidget);
+    expect(find.textContaining('enter the macros'), findsNothing);
+  });
+
   group('small screen, large text', () {
     Future<void> small(WidgetTester tester) async {
       await pumpNutrition(tester);
@@ -332,7 +417,19 @@ void main() {
       await small(tester);
       await openSheet(tester);
       await typeAndWait(tester, 'long product');
-      expect(find.text('Food data from Open Food Facts'), findsOneWidget);
+      // Below the fold at this size: the list builds it when scrolled to.
+      await tester.scrollUntilVisible(
+        find.text('Food data from Open Food Facts (ODbL)'),
+        100,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .last,
+      );
+      expect(
+          find.text('Food data from Open Food Facts (ODbL)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

@@ -48,7 +48,10 @@ abstract interface class BarcodeScanner {
 /// The real scanner: a full-screen camera view.
 ///
 /// The camera runs on the phone only. Nothing is recorded; the image is read
-/// for a barcode and discarded, and only the digits are used.
+/// for a barcode and discarded, and only the digits are used. On Android the
+/// reading is done by Google ML Kit, which sends Google technical data about
+/// the device, app and scanner performance (never the image); the privacy pages
+/// say so.
 class CameraBarcodeScanner implements BarcodeScanner {
   const CameraBarcodeScanner();
 

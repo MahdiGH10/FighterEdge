@@ -63,8 +63,8 @@ class _Budget {
 
 /// Talks to Open Food Facts (free, no key) and nothing else.
 ///
-/// Only two things ever leave the phone: the words typed in the search box and
-/// a barcode. No account, device or meal data.
+/// Only two things ever go to Open Food Facts: the words typed in the search box
+/// and a barcode. No account, device or meal data.
 ///
 /// Open Food Facts documents about 10 searches and 100 product reads a minute
 /// per user. This client keeps under both on its own: it spends a small
@@ -124,6 +124,9 @@ class OpenFoodFactsClient {
 
     final uri = _searchEndpoint.replace(queryParameters: {
       'q': words,
+      // Without this the service searches English fields only: German names
+      // are missed. The app language first, then English.
+      'langs': languageCode == 'en' ? 'en' : '$languageCode,en',
       'page_size': '$searchPageSize',
       'fields': _searchFields,
     });

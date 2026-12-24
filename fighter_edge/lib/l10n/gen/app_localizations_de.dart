@@ -297,6 +297,14 @@ class LDe extends L {
       'Probier ein einfacheres Wort („Reis“, „Hähnchen“) oder gib die Nährwerte unten selbst ein.';
 
   @override
+  String get addFoodNotFoundHintNoNumbers =>
+      'Probier ein einfacheres Wort („Reis“, „Hähnchen“).';
+
+  @override
+  String get addFoodScanNotFoundHintNoNumbers =>
+      'Such stattdessen nach dem Namen.';
+
+  @override
   String get addFoodHowMuch => 'Wie viel?';
 
   @override
@@ -334,7 +342,8 @@ class LDe extends L {
   String get addFoodOnlineRetry => 'Nochmal versuchen';
 
   @override
-  String get addFoodOffAttribution => 'Lebensmitteldaten von Open Food Facts';
+  String get addFoodOffAttribution =>
+      'Lebensmitteldaten von Open Food Facts (ODbL)';
 
   @override
   String get addFoodOffAttributionHint =>

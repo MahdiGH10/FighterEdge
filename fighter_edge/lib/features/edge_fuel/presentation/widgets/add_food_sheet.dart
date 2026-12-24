@@ -88,6 +88,12 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
   _ScanNotice? _notice;
   bool _lookingUp = false;
 
+  /// A scan or its lookup is running: further taps are ignored.
+  bool _scanning = false;
+
+  /// Bumped when the athlete moves on, so a late lookup result is dropped.
+  int _scanGeneration = 0;
+
   String get _languageCode => Localizations.localeOf(context).languageCode;
 
   @override
@@ -110,8 +116,17 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
     super.dispose();
   }
 
+  /// The athlete typed or picked something else: whatever the scan was still
+  /// looking up no longer matters.
+  void _abandonScan() {
+    _scanGeneration++;
+    _scanning = false;
+    _lookingUp = false;
+  }
+
   void _onQuery(String value) {
     setState(() {
+      if (value.trim() != _query) _abandonScan();
       _query = value.trim();
       _notice = null;
     });
@@ -125,29 +140,40 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
       // Keep it on the phone so it works offline next time.
       unawaited(_online?.remember(food));
     }
-    setState(() => _selected = food);
+    setState(() {
+      _abandonScan();
+      _selected = food;
+    });
   }
 
   /// Opens the camera (the permission is asked here, on the athlete's tap),
   /// then looks the barcode up like any other food.
   Future<void> _scan() async {
+    if (_scanning) return;
+    _scanning = true;
+    final generation = _scanGeneration;
     AppHaptics.tap();
     FocusScope.of(context).unfocus();
-    final outcome = await context.read<BarcodeScanner>().scan(context);
-    if (!mounted) return;
-    switch (outcome) {
-      case ScanFound(:final code):
-        await _lookUp(code);
-      case ScanCancelled():
-        break;
-      case ScanPermissionDenied():
-        setState(() => _notice = _ScanNotice.denied);
-      case ScanUnavailable():
-        setState(() => _notice = _ScanNotice.unavailable);
+    try {
+      final outcome = await context.read<BarcodeScanner>().scan(context);
+      if (!mounted || generation != _scanGeneration) return;
+      switch (outcome) {
+        case ScanFound(:final code):
+          await _lookUp(code, generation);
+        case ScanCancelled():
+          break;
+        case ScanPermissionDenied():
+          setState(() => _notice = _ScanNotice.denied);
+        case ScanUnavailable():
+          setState(() => _notice = _ScanNotice.unavailable);
+      }
+    } finally {
+      // An abandoned scan already released the guard, possibly to a newer one.
+      if (generation == _scanGeneration) _scanning = false;
     }
   }
 
-  Future<void> _lookUp(String code) async {
+  Future<void> _lookUp(String code, int generation) async {
     final online = _online;
     if (online == null) {
       setState(() => _notice = _ScanNotice.offline);
@@ -162,12 +188,10 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
     try {
       food = await online.lookupBarcode(code, languageCode: _languageCode);
       if (food == null) notice = _ScanNotice.notFound;
-    } on OpenFoodFactsException {
-      notice = _ScanNotice.offline;
     } catch (_) {
       notice = _ScanNotice.offline;
     }
-    if (!mounted) return;
+    if (!mounted || generation != _scanGeneration) return;
     if (food != null) {
       AppHaptics.selection();
       setState(() {
@@ -348,6 +372,7 @@ class _ScanButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Tooltip(
         message: label,
@@ -379,10 +404,14 @@ class _ScanNoticeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
+    // With numbers hidden there is no manual entry to point at.
+    final numbers = context.watch<NutritionModeController>().numbersVisible;
     final (String? title, String body) = switch (notice) {
       _ScanNotice.notFound => (
           l.addFoodScanNotFoundTitle,
-          l.addFoodScanNotFoundHint
+          numbers
+              ? l.addFoodScanNotFoundHint
+              : l.addFoodScanNotFoundHintNoNumbers
         ),
       _ScanNotice.offline => (null, l.addFoodScanOffline),
       _ScanNotice.denied => (l.addFoodScanDeniedTitle, l.addFoodScanDeniedHint),
@@ -602,7 +631,9 @@ class _SearchResults extends StatelessWidget {
                     Text(l.addFoodNotFound, style: AppType.headline()),
                     const SizedBox(height: Insets.xs),
                     Text(
-                      l.addFoodNotFoundHint,
+                      numbers
+                          ? l.addFoodNotFoundHint
+                          : l.addFoodNotFoundHintNoNumbers,
                       style: AppType.callout(
                           color: AppAccessibility.textSecondary(context)),
                     ),
@@ -717,25 +748,28 @@ class _OffAttribution extends StatelessWidget {
   final double inset;
   const _OffAttribution({this.inset = Insets.xl});
 
+  Future<void> _open() async {
+    AppHaptics.tap();
+    try {
+      await launchUrl(openFoodFactsHomepage,
+          mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // No browser: the credit stays visible.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
     return Semantics(
       button: true,
       link: true,
+      onTap: _open,
       label: l.addFoodOffAttribution,
       hint: l.addFoodOffAttributionHint,
       excludeSemantics: true,
       child: InkWell(
-        onTap: () async {
-          AppHaptics.tap();
-          try {
-            await launchUrl(openFoodFactsHomepage,
-                mode: LaunchMode.externalApplication);
-          } catch (_) {
-            // No browser: the credit stays visible.
-          }
-        },
+        onTap: _open,
         child: ConstrainedBox(
           constraints:
               const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
@@ -1179,6 +1213,7 @@ class _SheetRow extends StatelessWidget {
         if (subtitle.isNotEmpty) subtitle
       ].join(', '),
       hint: semanticHint,
+      onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

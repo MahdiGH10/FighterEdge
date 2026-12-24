@@ -296,6 +296,13 @@ class LEn extends L {
       'Try a simpler word (\"rice\", \"chicken\"), or enter the macros yourself below.';
 
   @override
+  String get addFoodNotFoundHintNoNumbers =>
+      'Try a simpler word (\"rice\", \"chicken\").';
+
+  @override
+  String get addFoodScanNotFoundHintNoNumbers => 'Search by name instead.';
+
+  @override
   String get addFoodHowMuch => 'How much?';
 
   @override
@@ -332,7 +339,7 @@ class LEn extends L {
   String get addFoodOnlineRetry => 'Try again';
 
   @override
-  String get addFoodOffAttribution => 'Food data from Open Food Facts';
+  String get addFoodOffAttribution => 'Food data from Open Food Facts (ODbL)';
 
   @override
   String get addFoodOffAttributionHint => 'Opens the Open Food Facts website';

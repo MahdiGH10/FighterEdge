@@ -23,7 +23,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Barcode scanner on the food search: the camera reads a barcode on
-         the phone and nothing is recorded or sent. The permission is only
+         the phone; the image is not recorded or sent. The permission is only
          asked for when the athlete taps Scan, and the app works without a
          camera (search by name), so no camera is required to install. -->
     <uses-permission android:name="android.permission.CAMERA"/>

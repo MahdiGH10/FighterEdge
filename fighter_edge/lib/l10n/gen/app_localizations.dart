@@ -625,6 +625,18 @@ abstract class L {
   /// **'Try a simpler word (\"rice\", \"chicken\"), or enter the macros yourself below.'**
   String get addFoodNotFoundHint;
 
+  /// No description provided for @addFoodNotFoundHintNoNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a simpler word (\"rice\", \"chicken\").'**
+  String get addFoodNotFoundHintNoNumbers;
+
+  /// No description provided for @addFoodScanNotFoundHintNoNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name instead.'**
+  String get addFoodScanNotFoundHintNoNumbers;
+
   /// No description provided for @addFoodHowMuch.
   ///
   /// In en, this message translates to:
@@ -688,7 +700,7 @@ abstract class L {
   /// No description provided for @addFoodOffAttribution.
   ///
   /// In en, this message translates to:
-  /// **'Food data from Open Food Facts'**
+  /// **'Food data from Open Food Facts (ODbL)'**
   String get addFoodOffAttribution;
 
   /// No description provided for @addFoodOffAttributionHint.
