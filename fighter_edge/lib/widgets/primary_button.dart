@@ -195,7 +195,7 @@ class _ButtonContent extends StatelessWidget {
                     style: AppAccessibility.adjustStyle(
                       context,
                       style?.copyWith(color: color) ??
-                          AppType.callout(
+                          AppType.subhead(
                             weight: FontWeight.w700,
                             color: color,
                             spacing: 0,

@@ -40,6 +40,10 @@ void main() {
 
   testWidgets('Home keeps its scroll position across a tab switch',
       (tester) async {
+    // Home without a plan is short: a small window so that it scrolls.
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await openApp(tester);
 
     ScrollPosition homeScroll() =>

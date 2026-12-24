@@ -1,6 +1,7 @@
 import 'package:fighter_edge/theme/app_colors.dart';
 import 'package:fighter_edge/theme/app_icons.dart';
 import 'package:fighter_edge/theme/app_theme.dart';
+import 'package:fighter_edge/theme/mat_theme.dart';
 import 'package:fighter_edge/theme/glass_policy.dart';
 import 'package:fighter_edge/widgets/app_scaffold.dart';
 import 'package:fighter_edge/widgets/bottom_nav.dart';
@@ -54,13 +55,16 @@ void main() {
   });
 
   group('AppBottomNav', () {
-    testWidgets('is glass and keeps its labels', (tester) async {
+    testWidgets('is a solid bar and keeps its labels', (tester) async {
       await tester.pumpWidget(_app(Scaffold(
         bottomNavigationBar:
             AppBottomNav(items: _items, currentIndex: 0, onTap: (_) {}),
       )));
-      expect(find.byType(GlassSurface), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(find.byType(GlassSurface), findsNothing);
+      expect(find.byType(BackdropFilter), findsNothing);
+      final bar = tester.widget<Material>(find.descendant(
+          of: find.byType(AppBottomNav), matching: find.byType(Material)));
+      expect(bar.color, MatColors.deep);
       expect(find.text('Home'), findsOneWidget);
     });
 
