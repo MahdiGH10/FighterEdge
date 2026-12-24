@@ -1,0 +1,6 @@
+# Tags used by the suite. CI runs `golden` separately.
+tags:
+  golden:
+  # The design checks in test/design/. They run in the normal suite, but only
+  # for the screens listed in test/design/harness/redesigned.dart.
+  design:

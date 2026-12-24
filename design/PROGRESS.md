@@ -1,23 +1,27 @@
 # Progress
 
-Read BRIEF.md and DECISIONS.md first. Then continue at "Next".
+Read BRIEF.md and DECISIONS.md first. Then continue at "Next". Updated 2026-12-24 after the 13:30 restart.
 
 ## Environment
-- Windows, PowerShell 5.1. `$env:Path = "C:\Program Files\Git\cmd;C:\src\flutter\bin;$env:Path"`
-- Worktree `C:\Users\Mahdi\Downloads\FE-design`, app in `fighter_edge\`. Start commit: b7d404f (origin/main).
-- Only one agent runs flutter at a time. No flutter until feat/food-database is merged in.
+- Bash: `export PATH="/c/src/flutter/bin:$PATH"`. PowerShell 5.1 may also be there.
+- Worktree `C:\Users\Mahdi\Downloads\FE-design`, app in `fighter_edge\`. Base for every diff: **cb1a8f1** (origin/main b7d404f + feat/food-database 0dd31a3).
+- One agent runs flutter at a time, 4 agents at most. Never touch main or PR #148. Never push `snapshot-before-design-overhaul`. Never commit `design/references/`.
+- Before every commit: `git checkout -- fighter_edge/windows`.
+
+## Scope (approved by the owner)
+Redesign the 5 most important screens to the full bar, list the rest under "Remaining for a later run", then FINISH.
 
 ## Done
-- 0.1 BRIEF.md saved
-- 0.2 / 0.3 owned by the launching session
-- 0.4 branch design-overhaul; owner's uncommitted work on local-only branch snapshot-before-design-overhaul (d2aa28a)
-- 0.5 skills installed (uncommitted, .claude is ignored)
+- Step 0: brief, decisions, snapshot branch (local only), skills installed, SKILLS_DIGEST.md, baseline (design/qa/baseline.md: all pass)
+- 1.2 Reference Agent: 20 crops from 13 apps, REFERENCES.md
+- 1.1 Screenshot Agent: harness in fighter_edge/test/design, 171 states in design/before, matrix/token/emulator notes in design/qa
 
 ## In progress
-- 0.6 skills digest -> design/SKILLS_DIGEST.md
-- 1.2 Reference Agent -> design/references/, design/REFERENCES.md
+- 1.1 leftovers: guideline check finished and clean, design/SCREENS.md
 
 ## Next
-- wait for feat/food-database, merge it, record the base commit
-- 0.7 baseline (analyze, test, debug build) -> design/qa/baseline.md
-- 1.1 screenshot harness, then 1.3 UX, 1.4 slop
+- 1.3 UX Agent -> UX.md; 1.4 Slop Detective -> SLOP.md
+- Phase 2: three directions, jury. Phase 3: DESIGN.md + tokens. Phase 4/5: 5 screens. FINISH.
+
+## Remaining for a later run
+(filled in once the 5 screens are chosen)
