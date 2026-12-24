@@ -15,13 +15,16 @@ Redesign the 5 most important screens to the full bar, list the rest under "Rema
 - Step 0: brief, decisions, snapshot branch (local only), skills installed, SKILLS_DIGEST.md, baseline (design/qa/baseline.md: all pass)
 - 1.2 Reference Agent: 20 crops from 13 apps, REFERENCES.md
 - 1.1 Screenshot Agent: harness in fighter_edge/test/design, 171 states in design/before, matrix/token/emulator notes in design/qa
+- 1.1 finished: analyze clean, design tests pass, SCREENS.md. Before images re-rendered in full colour, fixture date fixed
+- 1.3 UX.md (25 findings), 1.4 SLOP.md (30 findings, 10 bans)
+- The 5 screens: session player, Home, round timer, Train Week tab, finish sheet + recap
+- 2.5a concepts in design/DIRECTIONS.md (A bout sheet, B the mat, C fight poster)
 
 ## In progress
-- 1.1 leftovers: guideline check finished and clean, design/SCREENS.md
+- 2.5b build design-direction-a, then -b, then -c (Home + session player); renders in design/directions/<letter>/ on each branch
 
 ## Next
-- 1.3 UX Agent -> UX.md; 1.4 Slop Detective -> SLOP.md
-- Phase 2: three directions, jury. Phase 3: DESIGN.md + tokens. Phase 4/5: 5 screens. FINISH.
+- 2.6 jury (3 blind agents, neutral names). Phase 3: DESIGN.md + tokens. Phase 4/5: the 5 screens. FINISH.
 
 ## Remaining for a later run
-(filled in once the 5 screens are chosen)
+Every screen in SCREENS.md after the first five. Next in line: Fuel Today, then setup and plan reveal.
