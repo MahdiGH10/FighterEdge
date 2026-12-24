@@ -19,12 +19,15 @@ Redesign the 5 most important screens to the full bar, list the rest under "Rema
 - 1.3 UX.md (25 findings), 1.4 SLOP.md (30 findings, 10 bans)
 - The 5 screens: session player, Home, round timer, Train Week tab, finish sheet + recap
 - 2.5a concepts in design/DIRECTIONS.md (A bout sheet, B the mat, C fight poster)
+- 2.5b directions built: A 0d9d094, B c63bc64, C 8fadb82 (branches design-direction-a/-b/-c, local)
+- 2.6 jury: C wins 4 / 5 / 9 (design/JURY.md). C merged into design-overhaul
 
 ## In progress
-- 2.5b all three directions built: A 0d9d094, B c63bc64, C 8fadb82. Jury key (secret until votes are in): A=T, B=K, C=M
+- 3.7 Design System Agent: design/DESIGN.md, theme tokens, core components (branch design-overhaul)
 
 ## Next
-- 2.6 jury running (3 blind agents, sheets in %TEMP%\jury). Then Phase 3: DESIGN.md + tokens. Phase 4/5: the 5 screens. FINISH.
+- Phase 4/5 per screen: builder, motion, tests, then new critics and judges. Order: session player, Home, round timer, Train Week, finish sheet
+- FINISH
 
 ## Remaining for a later run
 Every screen in SCREENS.md after the first five. Next in line: Fuel Today, then setup and plan reveal.
