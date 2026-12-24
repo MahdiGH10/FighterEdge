@@ -1,0 +1,1667 @@
+[
+ {
+  "id": "session_player_running",
+  "screen": "Session player",
+  "state": "drill round running",
+  "title": "Session player: drill round running",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_warmup",
+  "screen": "Session player",
+  "state": "first block of a planned session",
+  "title": "Session player: first block of a planned session",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_last10",
+  "screen": "Session player",
+  "state": "last 10 seconds of a round",
+  "title": "Session player: last 10 seconds of a round",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_rest",
+  "screen": "Session player",
+  "state": "resting, corner cue",
+  "title": "Session player: resting, corner cue",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_paused",
+  "screen": "Session player",
+  "state": "paused",
+  "title": "Session player: paused",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_done",
+  "screen": "Session player",
+  "state": "all blocks done",
+  "title": "Session player: all blocks done",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_conditioning",
+  "screen": "Session player",
+  "state": "conditioning round",
+  "title": "Session player: conditioning round",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_strength",
+  "screen": "Session player",
+  "state": "strength circuit",
+  "title": "Session player: strength circuit",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_strength_rest",
+  "screen": "Session player",
+  "state": "resting in a circuit, no corner",
+  "title": "Session player: resting in a circuit, no corner",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_long",
+  "screen": "Session player",
+  "state": "drill with a long name",
+  "title": "Session player: drill with a long name",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_long_last10",
+  "screen": "Session player",
+  "state": "last 10 seconds, long name",
+  "title": "Session player: last 10 seconds, long name",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_long_rest",
+  "screen": "Session player",
+  "state": "resting before a drill with a long name",
+  "title": "Session player: resting before a drill with a long name",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_cooldown",
+  "screen": "Session player",
+  "state": "cool-down",
+  "title": "Session player: cool-down",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_cardio",
+  "screen": "Session player",
+  "state": "easy cardio, a name of two words",
+  "title": "Session player: easy cardio, a name of two words",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_plain",
+  "screen": "Session player",
+  "state": "no blocks, one timer",
+  "title": "Session player: no blocks, one timer",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_rest_paused",
+  "screen": "Session player",
+  "state": "paused in a rest",
+  "title": "Session player: paused in a rest",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_rest_free",
+  "screen": "Session player",
+  "state": "resting on a free, read-only account",
+  "title": "Session player: resting on a free, read-only account",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_last10_paused",
+  "screen": "Session player",
+  "state": "paused in the last 10 seconds",
+  "title": "Session player: paused in the last 10 seconds",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_leave",
+  "screen": "Session player",
+  "state": "asked before leaving",
+  "title": "Session player: asked before leaving",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_player_done_skipped",
+  "screen": "Session player",
+  "state": "done, a round skipped",
+  "title": "Session player: done, a round skipped",
+  "source": "lib/screens/session_player_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Start session"
+ },
+ {
+  "id": "session_finish_effort",
+  "screen": "Finish sheet",
+  "state": "how hard was it",
+  "title": "Finish sheet: how hard was it",
+  "source": "lib/screens/session_finish_sheet.dart",
+  "use": "midWorkout",
+  "from": "Session player > Finish; Home > Log session; Train > Week > log a row"
+ },
+ {
+  "id": "session_finish_picked",
+  "screen": "Finish sheet",
+  "state": "effort picked",
+  "title": "Finish sheet: effort picked",
+  "source": "lib/screens/session_finish_sheet.dart",
+  "use": "midWorkout",
+  "from": "Session player > Finish; Home > Log session; Train > Week > log a row"
+ },
+ {
+  "id": "session_finish_recap",
+  "screen": "Finish sheet",
+  "state": "saved, recap",
+  "title": "Finish sheet: saved, recap",
+  "source": "lib/screens/session_finish_sheet.dart",
+  "use": "midWorkout",
+  "from": "Session player > Finish; Home > Log session; Train > Week > log a row"
+ },
+ {
+  "id": "round_timer_idle",
+  "screen": "Round timer",
+  "state": "ready to start",
+  "title": "Round timer: ready to start",
+  "source": "lib/screens/round_timer_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Tools > Round timer"
+ },
+ {
+  "id": "round_timer_running",
+  "screen": "Round timer",
+  "state": "work round running",
+  "title": "Round timer: work round running",
+  "source": "lib/screens/round_timer_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Tools > Round timer"
+ },
+ {
+  "id": "round_timer_last10",
+  "screen": "Round timer",
+  "state": "last 10 seconds",
+  "title": "Round timer: last 10 seconds",
+  "source": "lib/screens/round_timer_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Tools > Round timer"
+ },
+ {
+  "id": "round_timer_rest",
+  "screen": "Round timer",
+  "state": "rest, corner cue",
+  "title": "Round timer: rest, corner cue",
+  "source": "lib/screens/round_timer_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Tools > Round timer"
+ },
+ {
+  "id": "round_timer_paused",
+  "screen": "Round timer",
+  "state": "paused",
+  "title": "Round timer: paused",
+  "source": "lib/screens/round_timer_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Tools > Round timer"
+ },
+ {
+  "id": "round_timer_done",
+  "screen": "Round timer",
+  "state": "finished",
+  "title": "Round timer: finished",
+  "source": "lib/screens/round_timer_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Week > Tools > Round timer"
+ },
+ {
+  "id": "reaction_countdown",
+  "screen": "Reaction drill",
+  "state": "get in stance",
+  "title": "Reaction drill: get in stance",
+  "source": "lib/screens/reaction_drill_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Reaction > Start drill"
+ },
+ {
+  "id": "reaction_live",
+  "screen": "Reaction drill",
+  "state": "live call",
+  "title": "Reaction drill: live call",
+  "source": "lib/screens/reaction_drill_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Reaction > Start drill"
+ },
+ {
+  "id": "reaction_rest",
+  "screen": "Reaction drill",
+  "state": "rest between rounds",
+  "title": "Reaction drill: rest between rounds",
+  "source": "lib/screens/reaction_drill_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Reaction > Start drill"
+ },
+ {
+  "id": "reaction_paused",
+  "screen": "Reaction drill",
+  "state": "paused",
+  "title": "Reaction drill: paused",
+  "source": "lib/screens/reaction_drill_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Reaction > Start drill"
+ },
+ {
+  "id": "reaction_leave",
+  "screen": "Reaction drill",
+  "state": "leave question",
+  "title": "Reaction drill: leave question",
+  "source": "lib/screens/reaction_drill_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Reaction > Start drill"
+ },
+ {
+  "id": "reaction_finished",
+  "screen": "Reaction drill",
+  "state": "finished",
+  "title": "Reaction drill: finished",
+  "source": "lib/screens/reaction_drill_screen.dart",
+  "use": "midWorkout",
+  "from": "Train > Reaction > Start drill"
+ },
+ {
+  "id": "home_training_day",
+  "screen": "Home",
+  "state": "training day",
+  "title": "Home: training day",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_first_week",
+  "screen": "Home",
+  "state": "first week, checklist",
+  "title": "Home: first week, checklist",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_done",
+  "screen": "Home",
+  "state": "session done",
+  "title": "Home: session done",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_rest_day",
+  "screen": "Home",
+  "state": "rest day",
+  "title": "Home: rest day",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_empty",
+  "screen": "Home",
+  "state": "no plan yet",
+  "title": "Home: no plan yet",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_fight_camp",
+  "screen": "Home",
+  "state": "fight in 40 days",
+  "title": "Home: fight in 40 days",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_fight_week",
+  "screen": "Home",
+  "state": "fight week",
+  "title": "Home: fight week",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_review_ready",
+  "screen": "Home",
+  "state": "weekly review ready",
+  "title": "Home: weekly review ready",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_read_only",
+  "screen": "Home",
+  "state": "trial over, read-only",
+  "title": "Home: trial over, read-only",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_unverified",
+  "screen": "Home",
+  "state": "email not confirmed",
+  "title": "Home: email not confirmed",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_not_saved",
+  "screen": "Home",
+  "state": "a change was not saved",
+  "title": "Home: a change was not saved",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "home_long_text",
+  "screen": "Home",
+  "state": "long name",
+  "title": "Home: long name",
+  "source": "lib/screens/dashboard_screen.dart",
+  "use": "daily",
+  "from": "App start; Home tab"
+ },
+ {
+  "id": "train_week",
+  "screen": "Train, week",
+  "state": "normal",
+  "title": "Train, week",
+  "source": "lib/screens/training_camp_screen.dart",
+  "use": "daily",
+  "from": "Train tab"
+ },
+ {
+  "id": "train_week_empty",
+  "screen": "Train, week",
+  "state": "no plan yet",
+  "title": "Train, week: no plan yet",
+  "source": "lib/screens/training_camp_screen.dart",
+  "use": "daily",
+  "from": "Train tab"
+ },
+ {
+  "id": "train_week_done",
+  "screen": "Train, week",
+  "state": "today's session done",
+  "title": "Train, week: today's session done",
+  "source": "lib/screens/training_camp_screen.dart",
+  "use": "daily",
+  "from": "Train tab"
+ },
+ {
+  "id": "fuel_today",
+  "screen": "Fuel, today",
+  "state": "normal",
+  "title": "Fuel, today",
+  "source": "lib/screens/nutrition_screen.dart",
+  "use": "daily",
+  "from": "Fuel tab"
+ },
+ {
+  "id": "fuel_empty",
+  "screen": "Fuel, today",
+  "state": "nothing logged",
+  "title": "Fuel, today: nothing logged",
+  "source": "lib/screens/nutrition_screen.dart",
+  "use": "daily",
+  "from": "Fuel tab"
+ },
+ {
+  "id": "fuel_no_target",
+  "screen": "Fuel, today",
+  "state": "no Fuel target yet",
+  "title": "Fuel, today: no Fuel target yet",
+  "source": "lib/screens/nutrition_screen.dart",
+  "use": "daily",
+  "from": "Fuel tab"
+ },
+ {
+  "id": "fuel_loading",
+  "screen": "Fuel, today",
+  "state": "loading",
+  "title": "Fuel, today: loading",
+  "source": "lib/screens/nutrition_screen.dart",
+  "use": "daily",
+  "from": "Fuel tab"
+ },
+ {
+  "id": "fuel_error",
+  "screen": "Fuel, today",
+  "state": "could not be read",
+  "title": "Fuel, today: could not be read",
+  "source": "lib/screens/nutrition_screen.dart",
+  "use": "daily",
+  "from": "Fuel tab"
+ },
+ {
+  "id": "fuel_long_text",
+  "screen": "Fuel, today",
+  "state": "long food names",
+  "title": "Fuel, today: long food names",
+  "source": "lib/screens/nutrition_screen.dart",
+  "use": "daily",
+  "from": "Fuel tab"
+ },
+ {
+  "id": "fuel_meals",
+  "screen": "Fuel, today",
+  "state": "Meals tab",
+  "title": "Fuel, today: Meals tab",
+  "source": "lib/screens/nutrition_screen.dart",
+  "use": "daily",
+  "from": "Fuel tab"
+ },
+ {
+  "id": "fuel_numbers_hidden",
+  "screen": "Fuel, today",
+  "state": "numbers hidden",
+  "title": "Fuel, today: numbers hidden",
+  "source": "lib/screens/nutrition_screen.dart",
+  "use": "daily",
+  "from": "Fuel tab"
+ },
+ {
+  "id": "fuel_paused",
+  "screen": "Fuel, today",
+  "state": "nutrition paused",
+  "title": "Fuel, today: nutrition paused",
+  "source": "lib/screens/nutrition_screen.dart",
+  "use": "daily",
+  "from": "Fuel tab"
+ },
+ {
+  "id": "add_food_recent",
+  "screen": "Add food sheet",
+  "state": "recent foods",
+  "title": "Add food sheet: recent foods",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_empty",
+  "screen": "Add food sheet",
+  "state": "nothing remembered",
+  "title": "Add food sheet: nothing remembered",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_results",
+  "screen": "Add food sheet",
+  "state": "search results, bundled and online",
+  "title": "Add food sheet: search results, bundled and online",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_searching",
+  "screen": "Add food sheet",
+  "state": "online search loading",
+  "title": "Add food sheet: online search loading",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_offline",
+  "screen": "Add food sheet",
+  "state": "online search failed",
+  "title": "Add food sheet: online search failed",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_none",
+  "screen": "Add food sheet",
+  "state": "no match",
+  "title": "Add food sheet: no match",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_portion",
+  "screen": "Add food sheet",
+  "state": "how much, packaged food",
+  "title": "Add food sheet: how much, packaged food",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_scan_looking",
+  "screen": "Add food sheet",
+  "state": "barcode lookup loading",
+  "title": "Add food sheet: barcode lookup loading",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_scan_not_found",
+  "screen": "Add food sheet",
+  "state": "barcode not listed",
+  "title": "Add food sheet: barcode not listed",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_scan_offline",
+  "screen": "Add food sheet",
+  "state": "barcode lookup offline",
+  "title": "Add food sheet: barcode lookup offline",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_scan_denied",
+  "screen": "Add food sheet",
+  "state": "camera refused",
+  "title": "Add food sheet: camera refused",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "add_food_keyboard",
+  "screen": "Add food sheet",
+  "state": "keyboard open",
+  "title": "Add food sheet: keyboard open",
+  "source": "lib/features/edge_fuel/presentation/widgets/add_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food"
+ },
+ {
+  "id": "manual_food",
+  "screen": "Manual food sheet",
+  "state": "normal",
+  "title": "Manual food sheet",
+  "source": "lib/features/edge_fuel/presentation/widgets/manual_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food > Enter macros manually"
+ },
+ {
+  "id": "manual_food_macros",
+  "screen": "Manual food sheet",
+  "state": "macros revealed",
+  "title": "Manual food sheet: macros revealed",
+  "source": "lib/features/edge_fuel/presentation/widgets/manual_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food > Enter macros manually"
+ },
+ {
+  "id": "manual_food_error",
+  "screen": "Manual food sheet",
+  "state": "saved with nothing typed",
+  "title": "Manual food sheet: saved with nothing typed",
+  "source": "lib/features/edge_fuel/presentation/widgets/manual_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food > Enter macros manually"
+ },
+ {
+  "id": "manual_food_keyboard",
+  "screen": "Manual food sheet",
+  "state": "keyboard open",
+  "title": "Manual food sheet: keyboard open",
+  "source": "lib/features/edge_fuel/presentation/widgets/manual_food_sheet.dart",
+  "use": "daily",
+  "from": "Fuel > Log food > Enter macros manually"
+ },
+ {
+  "id": "weight",
+  "screen": "Weight tracker",
+  "state": "normal",
+  "title": "Weight tracker",
+  "source": "lib/screens/weight_tracker_screen.dart",
+  "use": "daily",
+  "from": "Profile > Weight tracker"
+ },
+ {
+  "id": "weight_empty",
+  "screen": "Weight tracker",
+  "state": "no weigh-ins",
+  "title": "Weight tracker: no weigh-ins",
+  "source": "lib/screens/weight_tracker_screen.dart",
+  "use": "daily",
+  "from": "Profile > Weight tracker"
+ },
+ {
+  "id": "weight_add",
+  "screen": "Weight tracker",
+  "state": "add weigh-in",
+  "title": "Weight tracker: add weigh-in",
+  "source": "lib/screens/weight_tracker_screen.dart",
+  "use": "daily",
+  "from": "Profile > Weight tracker"
+ },
+ {
+  "id": "weight_add_keyboard",
+  "screen": "Weight tracker",
+  "state": "add weigh-in, keyboard open",
+  "title": "Weight tracker: add weigh-in, keyboard open",
+  "source": "lib/screens/weight_tracker_screen.dart",
+  "use": "daily",
+  "from": "Profile > Weight tracker"
+ },
+ {
+  "id": "weight_add_error",
+  "screen": "Weight tracker",
+  "state": "weight out of range",
+  "title": "Weight tracker: weight out of range",
+  "source": "lib/screens/weight_tracker_screen.dart",
+  "use": "daily",
+  "from": "Profile > Weight tracker"
+ },
+ {
+  "id": "weight_delete",
+  "screen": "Weight tracker",
+  "state": "delete question",
+  "title": "Weight tracker: delete question",
+  "source": "lib/screens/weight_tracker_screen.dart",
+  "use": "daily",
+  "from": "Profile > Weight tracker"
+ },
+ {
+  "id": "weekly_review",
+  "screen": "Weekly review",
+  "state": "normal",
+  "title": "Weekly review",
+  "source": "lib/features/weekly_review/presentation/weekly_review_screen.dart",
+  "use": "daily",
+  "from": "Home > weekly review card (Sunday and Monday); notification"
+ },
+ {
+  "id": "weekly_review_loading",
+  "screen": "Weekly review",
+  "state": "loading",
+  "title": "Weekly review: loading",
+  "source": "lib/features/weekly_review/presentation/weekly_review_screen.dart",
+  "use": "daily",
+  "from": "Home > weekly review card (Sunday and Monday); notification"
+ },
+ {
+  "id": "weekly_review_error",
+  "screen": "Weekly review",
+  "state": "could not be read",
+  "title": "Weekly review: could not be read",
+  "source": "lib/features/weekly_review/presentation/weekly_review_screen.dart",
+  "use": "daily",
+  "from": "Home > weekly review card (Sunday and Monday); notification"
+ },
+ {
+  "id": "reaction_picker",
+  "screen": "Train, reaction setup",
+  "state": "normal",
+  "title": "Train, reaction setup",
+  "source": "lib/screens/reaction_drill_picker.dart",
+  "use": "daily",
+  "from": "Train > Reaction"
+ },
+ {
+  "id": "reaction_change",
+  "screen": "Train, reaction setup",
+  "state": "change sheet",
+  "title": "Train, reaction setup: change sheet",
+  "source": "lib/screens/reaction_drill_picker.dart",
+  "use": "daily",
+  "from": "Train > Reaction"
+ },
+ {
+  "id": "drills",
+  "screen": "Train, drills",
+  "state": "Pro",
+  "title": "Train, drills: Pro",
+  "source": "lib/screens/drill_library_screen.dart",
+  "use": "daily",
+  "from": "Train > Drills"
+ },
+ {
+  "id": "drills_free",
+  "screen": "Train, drills",
+  "state": "read-only account, locks",
+  "title": "Train, drills: read-only account, locks",
+  "source": "lib/screens/drill_library_screen.dart",
+  "use": "daily",
+  "from": "Train > Drills"
+ },
+ {
+  "id": "drills_path",
+  "screen": "Train, drills",
+  "state": "path chosen",
+  "title": "Train, drills: path chosen",
+  "source": "lib/screens/drill_library_screen.dart",
+  "use": "daily",
+  "from": "Train > Drills"
+ },
+ {
+  "id": "drills_browse",
+  "screen": "Train, drills",
+  "state": "browse by path open",
+  "title": "Train, drills: browse by path open",
+  "source": "lib/screens/drill_library_screen.dart",
+  "use": "daily",
+  "from": "Train > Drills"
+ },
+ {
+  "id": "drills_saved_empty",
+  "screen": "Train, drills",
+  "state": "no saved drills",
+  "title": "Train, drills: no saved drills",
+  "source": "lib/screens/drill_library_screen.dart",
+  "use": "daily",
+  "from": "Train > Drills"
+ },
+ {
+  "id": "drills_no_match",
+  "screen": "Train, drills",
+  "state": "search without a match",
+  "title": "Train, drills: search without a match",
+  "source": "lib/screens/drill_library_screen.dart",
+  "use": "daily",
+  "from": "Train > Drills"
+ },
+ {
+  "id": "drill_sheet",
+  "screen": "Drill sheet",
+  "state": "normal",
+  "title": "Drill sheet",
+  "source": "lib/screens/drill_library_screen.dart",
+  "use": "daily",
+  "from": "Train > Drills > a drill; session player > drill card"
+ },
+ {
+  "id": "drill_locked",
+  "screen": "Drill sheet",
+  "state": "locked drill",
+  "title": "Drill sheet: locked drill",
+  "source": "lib/screens/drill_library_screen.dart",
+  "use": "daily",
+  "from": "Train > Drills > a drill; session player > drill card"
+ },
+ {
+  "id": "train_history",
+  "screen": "Train, history",
+  "state": "normal",
+  "title": "Train, history",
+  "source": "lib/screens/training_camp_screen.dart",
+  "use": "daily",
+  "from": "Train > History"
+ },
+ {
+  "id": "train_history_empty",
+  "screen": "Train, history",
+  "state": "nothing logged",
+  "title": "Train, history: nothing logged",
+  "source": "lib/screens/training_camp_screen.dart",
+  "use": "daily",
+  "from": "Train > History"
+ },
+ {
+  "id": "profile",
+  "screen": "Profile",
+  "state": "trial",
+  "title": "Profile: trial",
+  "source": "lib/screens/profile_screen.dart",
+  "use": "daily",
+  "from": "Profile tab"
+ },
+ {
+  "id": "profile_read_only",
+  "screen": "Profile",
+  "state": "read-only account",
+  "title": "Profile: read-only account",
+  "source": "lib/screens/profile_screen.dart",
+  "use": "daily",
+  "from": "Profile tab"
+ },
+ {
+  "id": "profile_long_text",
+  "screen": "Profile",
+  "state": "long name",
+  "title": "Profile: long name",
+  "source": "lib/screens/profile_screen.dart",
+  "use": "daily",
+  "from": "Profile tab"
+ },
+ {
+  "id": "start",
+  "screen": "Start",
+  "state": "normal",
+  "title": "Start",
+  "source": "lib/screens/auth/start_screen.dart",
+  "use": "firstRun",
+  "from": "First launch"
+ },
+ {
+  "id": "welcome_1",
+  "screen": "Welcome",
+  "state": "page 1",
+  "title": "Welcome: page 1",
+  "source": "lib/screens/onboarding/welcome_pages.dart",
+  "use": "firstRun",
+  "from": "Start > Get started"
+ },
+ {
+  "id": "welcome_2",
+  "screen": "Welcome",
+  "state": "page 2",
+  "title": "Welcome: page 2",
+  "source": "lib/screens/onboarding/welcome_pages.dart",
+  "use": "firstRun",
+  "from": "Start > Get started"
+ },
+ {
+  "id": "welcome_3",
+  "screen": "Welcome",
+  "state": "page 3",
+  "title": "Welcome: page 3",
+  "source": "lib/screens/onboarding/welcome_pages.dart",
+  "use": "firstRun",
+  "from": "Start > Get started"
+ },
+ {
+  "id": "health_consent",
+  "screen": "Health data consent",
+  "state": "guest",
+  "title": "Health data consent: guest",
+  "source": "lib/privacy/health_consent_screen.dart",
+  "use": "firstRun",
+  "from": "Welcome > Build my plan"
+ },
+ {
+  "id": "health_consent_existing",
+  "screen": "Health data consent",
+  "state": "account from before consent existed",
+  "title": "Health data consent: account from before consent existed",
+  "source": "lib/privacy/health_consent_screen.dart",
+  "use": "firstRun",
+  "from": "Welcome > Build my plan"
+ },
+ {
+  "id": "setup_1_goal",
+  "screen": "Setup questions",
+  "state": "camp goal",
+  "title": "Setup questions: camp goal",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_2_nutrition",
+  "screen": "Setup questions",
+  "state": "nutrition goal",
+  "title": "Setup questions: nutrition goal",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_3_body",
+  "screen": "Setup questions",
+  "state": "your body",
+  "title": "Setup questions: your body",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_3_body_empty",
+  "screen": "Setup questions",
+  "state": "your body, empty",
+  "title": "Setup questions: your body, empty",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_3_body_error",
+  "screen": "Setup questions",
+  "state": "your body, missing answers",
+  "title": "Setup questions: your body, missing answers",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_4_health",
+  "screen": "Setup questions",
+  "state": "health check",
+  "title": "Setup questions: health check",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_4_health_error",
+  "screen": "Setup questions",
+  "state": "health check, not reviewed",
+  "title": "Setup questions: health check, not reviewed",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_5_formula",
+  "screen": "Setup questions",
+  "state": "formula",
+  "title": "Setup questions: formula",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_6_activity",
+  "screen": "Setup questions",
+  "state": "activity",
+  "title": "Setup questions: activity",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_7_rhythm",
+  "screen": "Setup questions",
+  "state": "level and days",
+  "title": "Setup questions: level and days",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_8_review",
+  "screen": "Setup questions",
+  "state": "review",
+  "title": "Setup questions: review",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "setup_loading",
+  "screen": "Setup questions",
+  "state": "saved answers loading",
+  "title": "Setup questions: saved answers loading",
+  "source": "lib/screens/onboarding/onboarding_screen.dart",
+  "use": "firstRun",
+  "from": "Health data consent > I agree"
+ },
+ {
+  "id": "plan_ready_guest",
+  "screen": "Plan ready",
+  "state": "guest",
+  "title": "Plan ready: guest",
+  "source": "lib/screens/onboarding/plan_ready_view.dart",
+  "use": "firstRun",
+  "from": "Setup > Start my plan"
+ },
+ {
+  "id": "plan_ready_account",
+  "screen": "Plan ready",
+  "state": "signed in, trial offered",
+  "title": "Plan ready: signed in, trial offered",
+  "source": "lib/screens/onboarding/plan_ready_view.dart",
+  "use": "firstRun",
+  "from": "Setup > Start my plan"
+ },
+ {
+  "id": "signup",
+  "screen": "Sign up",
+  "state": "normal",
+  "title": "Sign up",
+  "source": "lib/screens/auth/signup_screen.dart",
+  "use": "firstRun",
+  "from": "Plan ready > Save my plan; Log in > Create account"
+ },
+ {
+  "id": "signup_save_plan",
+  "screen": "Sign up",
+  "state": "saving a guest plan",
+  "title": "Sign up: saving a guest plan",
+  "source": "lib/screens/auth/signup_screen.dart",
+  "use": "firstRun",
+  "from": "Plan ready > Save my plan; Log in > Create account"
+ },
+ {
+  "id": "signup_error",
+  "screen": "Sign up",
+  "state": "submitted empty",
+  "title": "Sign up: submitted empty",
+  "source": "lib/screens/auth/signup_screen.dart",
+  "use": "firstRun",
+  "from": "Plan ready > Save my plan; Log in > Create account"
+ },
+ {
+  "id": "login",
+  "screen": "Log in",
+  "state": "normal",
+  "title": "Log in",
+  "source": "lib/screens/auth/login_screen.dart",
+  "use": "firstRun",
+  "from": "Start > I already have an account"
+ },
+ {
+  "id": "login_error",
+  "screen": "Log in",
+  "state": "submitted empty",
+  "title": "Log in: submitted empty",
+  "source": "lib/screens/auth/login_screen.dart",
+  "use": "firstRun",
+  "from": "Start > I already have an account"
+ },
+ {
+  "id": "login_wrong",
+  "screen": "Log in",
+  "state": "unknown account",
+  "title": "Log in: unknown account",
+  "source": "lib/screens/auth/login_screen.dart",
+  "use": "firstRun",
+  "from": "Start > I already have an account"
+ },
+ {
+  "id": "paywall",
+  "screen": "Paywall",
+  "state": "trial offered",
+  "title": "Paywall: trial offered",
+  "source": "lib/screens/paywall_screen.dart",
+  "use": "firstRun",
+  "from": "Plan ready > Start your free week; Profile > Upgrade; any locked feature"
+ },
+ {
+  "id": "paywall_no_trial",
+  "screen": "Paywall",
+  "state": "no trial",
+  "title": "Paywall: no trial",
+  "source": "lib/screens/paywall_screen.dart",
+  "use": "firstRun",
+  "from": "Plan ready > Start your free week; Profile > Upgrade; any locked feature"
+ },
+ {
+  "id": "paywall_loading",
+  "screen": "Paywall",
+  "state": "loading plans",
+  "title": "Paywall: loading plans",
+  "source": "lib/screens/paywall_screen.dart",
+  "use": "firstRun",
+  "from": "Plan ready > Start your free week; Profile > Upgrade; any locked feature"
+ },
+ {
+  "id": "paywall_unavailable",
+  "screen": "Paywall",
+  "state": "store not available",
+  "title": "Paywall: store not available",
+  "source": "lib/screens/paywall_screen.dart",
+  "use": "firstRun",
+  "from": "Plan ready > Start your free week; Profile > Upgrade; any locked feature"
+ },
+ {
+  "id": "paywall_read_only",
+  "screen": "Paywall",
+  "state": "read-only account",
+  "title": "Paywall: read-only account",
+  "source": "lib/screens/paywall_screen.dart",
+  "use": "firstRun",
+  "from": "Plan ready > Start your free week; Profile > Upgrade; any locked feature"
+ },
+ {
+  "id": "paywall_active",
+  "screen": "Paywall",
+  "state": "trial running",
+  "title": "Paywall: trial running",
+  "source": "lib/screens/paywall_screen.dart",
+  "use": "firstRun",
+  "from": "Plan ready > Start your free week; Profile > Upgrade; any locked feature"
+ },
+ {
+  "id": "day_one",
+  "screen": "First-week sheets",
+  "state": "Day 1 welcome after the trial starts",
+  "title": "First-week sheets: Day 1 welcome after the trial starts",
+  "source": "lib/screens/home_shell.dart",
+  "use": "firstRun",
+  "from": "Shown over Home once, at their moment"
+ },
+ {
+  "id": "tour",
+  "screen": "First-week sheets",
+  "state": "coach marks, first step",
+  "title": "First-week sheets: coach marks, first step",
+  "source": "lib/screens/home_shell.dart",
+  "use": "firstRun",
+  "from": "Shown over Home once, at their moment"
+ },
+ {
+  "id": "first_win",
+  "screen": "First-week sheets",
+  "state": "first meal logged",
+  "title": "First-week sheets: first meal logged",
+  "source": "lib/screens/home_shell.dart",
+  "use": "firstRun",
+  "from": "Shown over Home once, at their moment"
+ },
+ {
+  "id": "reminder_primer",
+  "screen": "First-week sheets",
+  "state": "reminder question",
+  "title": "First-week sheets: reminder question",
+  "source": "lib/screens/home_shell.dart",
+  "use": "firstRun",
+  "from": "Shown over Home once, at their moment"
+ },
+ {
+  "id": "consent_sheet",
+  "screen": "First-week sheets",
+  "state": "analytics question",
+  "title": "First-week sheets: analytics question",
+  "source": "lib/screens/home_shell.dart",
+  "use": "firstRun",
+  "from": "Shown over Home once, at their moment"
+ },
+ {
+  "id": "verify_email",
+  "screen": "Verify email",
+  "state": "waiting",
+  "title": "Verify email: waiting",
+  "source": "lib/screens/auth/verify_email_screen.dart",
+  "use": "firstRun",
+  "from": "Home > confirm your email; blocks the app after a week"
+ },
+ {
+  "id": "verify_email_blocking",
+  "screen": "Verify email",
+  "state": "overdue, blocks the app",
+  "title": "Verify email: overdue, blocks the app",
+  "source": "lib/screens/auth/verify_email_screen.dart",
+  "use": "firstRun",
+  "from": "Home > confirm your email; blocks the app after a week"
+ },
+ {
+  "id": "verify_email_done",
+  "screen": "Verify email",
+  "state": "confirmed",
+  "title": "Verify email: confirmed",
+  "source": "lib/screens/auth/verify_email_screen.dart",
+  "use": "firstRun",
+  "from": "Home > confirm your email; blocks the app after a week"
+ },
+ {
+  "id": "forgot_password",
+  "screen": "Forgot password",
+  "state": "normal",
+  "title": "Forgot password",
+  "source": "lib/screens/auth/forgot_password_screen.dart",
+  "use": "sometimes",
+  "from": "Log in > Forgot password?"
+ },
+ {
+  "id": "forgot_password_sent",
+  "screen": "Forgot password",
+  "state": "link sent",
+  "title": "Forgot password: link sent",
+  "source": "lib/screens/auth/forgot_password_screen.dart",
+  "use": "sometimes",
+  "from": "Log in > Forgot password?"
+ },
+ {
+  "id": "magic_link",
+  "screen": "Email sign-in code",
+  "state": "normal",
+  "title": "Email sign-in code",
+  "source": "lib/screens/auth/magic_link_screen.dart",
+  "use": "sometimes",
+  "from": "Log in > More ways > Email me a sign-in code (demo builds)"
+ },
+ {
+  "id": "magic_link_code",
+  "screen": "Email sign-in code",
+  "state": "enter the code",
+  "title": "Email sign-in code: enter the code",
+  "source": "lib/screens/auth/magic_link_screen.dart",
+  "use": "sometimes",
+  "from": "Log in > More ways > Email me a sign-in code (demo builds)"
+ },
+ {
+  "id": "fight_setup",
+  "screen": "Fight setup",
+  "state": "new fight",
+  "title": "Fight setup: new fight",
+  "source": "lib/features/fight_camp/presentation/screens/fight_setup_screen.dart",
+  "use": "sometimes",
+  "from": "Home > Add your next fight"
+ },
+ {
+  "id": "fight_setup_edit",
+  "screen": "Fight setup",
+  "state": "editing a fight",
+  "title": "Fight setup: editing a fight",
+  "source": "lib/features/fight_camp/presentation/screens/fight_setup_screen.dart",
+  "use": "sometimes",
+  "from": "Home > Add your next fight"
+ },
+ {
+  "id": "fight_path",
+  "screen": "Weight path",
+  "state": "on pace",
+  "title": "Weight path: on pace",
+  "source": "lib/features/fight_camp/presentation/screens/fight_path_screen.dart",
+  "use": "sometimes",
+  "from": "Home > fight countdown"
+ },
+ {
+  "id": "fight_path_unsafe",
+  "screen": "Weight path",
+  "state": "not safe by the date",
+  "title": "Weight path: not safe by the date",
+  "source": "lib/features/fight_camp/presentation/screens/fight_path_screen.dart",
+  "use": "sometimes",
+  "from": "Home > fight countdown"
+ },
+ {
+  "id": "fight_path_no_weight",
+  "screen": "Weight path",
+  "state": "no weigh-ins",
+  "title": "Weight path: no weigh-ins",
+  "source": "lib/features/fight_camp/presentation/screens/fight_path_screen.dart",
+  "use": "sometimes",
+  "from": "Home > fight countdown"
+ },
+ {
+  "id": "fight_week",
+  "screen": "Fight week",
+  "state": "mid-week",
+  "title": "Fight week: mid-week",
+  "source": "lib/features/fight_camp/presentation/screens/fight_week_screen.dart",
+  "use": "sometimes",
+  "from": "Home > Fight week; weight path > Fight week plan"
+ },
+ {
+  "id": "fight_week_hard",
+  "screen": "Fight week",
+  "state": "food alone is not enough",
+  "title": "Fight week: food alone is not enough",
+  "source": "lib/features/fight_camp/presentation/screens/fight_week_screen.dart",
+  "use": "sometimes",
+  "from": "Home > Fight week; weight path > Fight week plan"
+ },
+ {
+  "id": "fight_week_before",
+  "screen": "Fight week",
+  "state": "before fight week",
+  "title": "Fight week: before fight week",
+  "source": "lib/features/fight_camp/presentation/screens/fight_week_screen.dart",
+  "use": "sometimes",
+  "from": "Home > Fight week; weight path > Fight week plan"
+ },
+ {
+  "id": "fight_week_unsafe",
+  "screen": "Fight week",
+  "state": "not safe by the date",
+  "title": "Fight week: not safe by the date",
+  "source": "lib/features/fight_camp/presentation/screens/fight_week_screen.dart",
+  "use": "sometimes",
+  "from": "Home > Fight week; weight path > Fight week plan"
+ },
+ {
+  "id": "fuel_plan",
+  "screen": "Fuel plan",
+  "state": "normal",
+  "title": "Fuel plan",
+  "source": "lib/features/edge_fuel/presentation/screens/edge_fuel_plan_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > View plan"
+ },
+ {
+  "id": "fuel_plan_empty",
+  "screen": "Fuel plan",
+  "state": "no plan yet",
+  "title": "Fuel plan: no plan yet",
+  "source": "lib/features/edge_fuel/presentation/screens/edge_fuel_plan_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > View plan"
+ },
+ {
+  "id": "fuel_setup_1_goal",
+  "screen": "Fuel setup",
+  "state": "goal",
+  "title": "Fuel setup: goal",
+  "source": "lib/features/edge_fuel/presentation/screens/edge_fuel_setup_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > set up your target; Fuel plan > Redo setup"
+ },
+ {
+  "id": "fuel_setup_2_body",
+  "screen": "Fuel setup",
+  "state": "body",
+  "title": "Fuel setup: body",
+  "source": "lib/features/edge_fuel/presentation/screens/edge_fuel_setup_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > set up your target; Fuel plan > Redo setup"
+ },
+ {
+  "id": "fuel_setup_3_health",
+  "screen": "Fuel setup",
+  "state": "health check",
+  "title": "Fuel setup: health check",
+  "source": "lib/features/edge_fuel/presentation/screens/edge_fuel_setup_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > set up your target; Fuel plan > Redo setup"
+ },
+ {
+  "id": "fuel_setup_4_activity",
+  "screen": "Fuel setup",
+  "state": "activity",
+  "title": "Fuel setup: activity",
+  "source": "lib/features/edge_fuel/presentation/screens/edge_fuel_setup_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > set up your target; Fuel plan > Redo setup"
+ },
+ {
+  "id": "fuel_setup_5_training",
+  "screen": "Fuel setup",
+  "state": "training",
+  "title": "Fuel setup: training",
+  "source": "lib/features/edge_fuel/presentation/screens/edge_fuel_setup_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > set up your target; Fuel plan > Redo setup"
+ },
+ {
+  "id": "fuel_setup_6_food",
+  "screen": "Fuel setup",
+  "state": "food",
+  "title": "Fuel setup: food",
+  "source": "lib/features/edge_fuel/presentation/screens/edge_fuel_setup_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > set up your target; Fuel plan > Redo setup"
+ },
+ {
+  "id": "fuel_setup_7_review",
+  "screen": "Fuel setup",
+  "state": "review",
+  "title": "Fuel setup: review",
+  "source": "lib/features/edge_fuel/presentation/screens/edge_fuel_setup_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > set up your target; Fuel plan > Redo setup"
+ },
+ {
+  "id": "fuel_setup_loading",
+  "screen": "Fuel setup",
+  "state": "loading",
+  "title": "Fuel setup: loading",
+  "source": "lib/features/edge_fuel/presentation/screens/edge_fuel_setup_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > set up your target; Fuel plan > Redo setup"
+ },
+ {
+  "id": "recipes",
+  "screen": "Recipes",
+  "state": "published recipes",
+  "title": "Recipes: published recipes",
+  "source": "lib/features/edge_fuel/presentation/screens/recipe_library_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > Recipes (hidden until a recipe is published)"
+ },
+ {
+  "id": "recipes_empty",
+  "screen": "Recipes",
+  "state": "none published (today)",
+  "title": "Recipes: none published (today)",
+  "source": "lib/features/edge_fuel/presentation/screens/recipe_library_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > Recipes (hidden until a recipe is published)"
+ },
+ {
+  "id": "recipes_no_match",
+  "screen": "Recipes",
+  "state": "search without a match",
+  "title": "Recipes: search without a match",
+  "source": "lib/features/edge_fuel/presentation/screens/recipe_library_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > Recipes (hidden until a recipe is published)"
+ },
+ {
+  "id": "recipes_loading",
+  "screen": "Recipes",
+  "state": "loading",
+  "title": "Recipes: loading",
+  "source": "lib/features/edge_fuel/presentation/screens/recipe_library_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > Recipes (hidden until a recipe is published)"
+ },
+ {
+  "id": "recipes_error",
+  "screen": "Recipes",
+  "state": "could not be read",
+  "title": "Recipes: could not be read",
+  "source": "lib/features/edge_fuel/presentation/screens/recipe_library_screen.dart",
+  "use": "sometimes",
+  "from": "Fuel > Recipes (hidden until a recipe is published)"
+ },
+ {
+  "id": "recipe_detail",
+  "screen": "Recipe",
+  "state": "normal",
+  "title": "Recipe",
+  "source": "lib/features/edge_fuel/presentation/screens/recipe_detail_screen.dart",
+  "use": "sometimes",
+  "from": "Recipes > a recipe"
+ },
+ {
+  "id": "recipe_locked",
+  "screen": "Recipe",
+  "state": "locked recipe",
+  "title": "Recipe: locked recipe",
+  "source": "lib/features/edge_fuel/presentation/screens/recipe_detail_screen.dart",
+  "use": "sometimes",
+  "from": "Recipes > a recipe"
+ },
+ {
+  "id": "settings",
+  "screen": "Settings",
+  "state": "normal",
+  "title": "Settings",
+  "source": "lib/screens/settings_screen.dart",
+  "use": "sometimes",
+  "from": "Profile > Settings"
+ },
+ {
+  "id": "settings_language",
+  "screen": "Settings",
+  "state": "language picker",
+  "title": "Settings: language picker",
+  "source": "lib/screens/settings_screen.dart",
+  "use": "sometimes",
+  "from": "Profile > Settings"
+ },
+ {
+  "id": "settings_nutrition",
+  "screen": "Settings",
+  "state": "nutrition display picker",
+  "title": "Settings: nutrition display picker",
+  "source": "lib/screens/settings_screen.dart",
+  "use": "sometimes",
+  "from": "Profile > Settings"
+ },
+ {
+  "id": "settings_withdraw",
+  "screen": "Settings",
+  "state": "withdraw health consent",
+  "title": "Settings: withdraw health consent",
+  "source": "lib/screens/settings_screen.dart",
+  "use": "sometimes",
+  "from": "Profile > Settings"
+ },
+ {
+  "id": "change_password",
+  "screen": "Change password",
+  "state": "normal",
+  "title": "Change password",
+  "source": "lib/screens/change_password_sheet.dart",
+  "use": "sometimes",
+  "from": "Settings > Change password"
+ },
+ {
+  "id": "change_password_keyboard",
+  "screen": "Change password",
+  "state": "keyboard open",
+  "title": "Change password: keyboard open",
+  "source": "lib/screens/change_password_sheet.dart",
+  "use": "sometimes",
+  "from": "Settings > Change password"
+ },
+ {
+  "id": "delete_account",
+  "screen": "Delete account",
+  "state": "normal",
+  "title": "Delete account",
+  "source": "lib/screens/delete_account_flow.dart",
+  "use": "sometimes",
+  "from": "Settings > Delete account"
+ },
+ {
+  "id": "notifications",
+  "screen": "Notification settings",
+  "state": "normal",
+  "title": "Notification settings",
+  "source": "lib/screens/notifications/notification_settings_screen.dart",
+  "use": "sometimes",
+  "from": "Settings > Notifications"
+ },
+ {
+  "id": "notifications_blocked",
+  "screen": "Notification settings",
+  "state": "phone blocks notifications",
+  "title": "Notification settings: phone blocks notifications",
+  "source": "lib/screens/notifications/notification_settings_screen.dart",
+  "use": "sometimes",
+  "from": "Settings > Notifications"
+ },
+ {
+  "id": "notifications_lead",
+  "screen": "Notification settings",
+  "state": "how early picker",
+  "title": "Notification settings: how early picker",
+  "source": "lib/screens/notifications/notification_settings_screen.dart",
+  "use": "sometimes",
+  "from": "Settings > Notifications"
+ },
+ {
+  "id": "notifications_time",
+  "screen": "Notification settings",
+  "state": "usual time picker",
+  "title": "Notification settings: usual time picker",
+  "source": "lib/screens/notifications/notification_settings_screen.dart",
+  "use": "sometimes",
+  "from": "Settings > Notifications"
+ },
+ {
+  "id": "notifications_auto_pause",
+  "screen": "Notification settings",
+  "state": "keep these reminders?",
+  "title": "Notification settings: keep these reminders?",
+  "source": "lib/screens/notifications/notification_settings_screen.dart",
+  "use": "sometimes",
+  "from": "Settings > Notifications"
+ },
+ {
+  "id": "legal_terms",
+  "screen": "Legal page",
+  "state": "normal",
+  "title": "Legal page",
+  "source": "lib/screens/legal_screen.dart",
+  "use": "sometimes",
+  "from": "Settings, sign-up and paywall links (when no web address is set)"
+ },
+ {
+  "id": "barcode_scanner",
+  "screen": "Barcode scanner",
+  "state": "camera view (no camera in tests)",
+  "title": "Barcode scanner: camera view (no camera in tests)",
+  "source": "lib/features/edge_fuel/presentation/barcode_scanner.dart",
+  "use": "sometimes",
+  "from": "Add food sheet > scan button"
+ },
+ {
+  "id": "boot",
+  "screen": "App start",
+  "state": "splash",
+  "title": "App start: splash",
+  "source": "lib/main.dart",
+  "use": "sometimes",
+  "from": "Every launch"
+ },
+ {
+  "id": "boot_failed",
+  "screen": "App start",
+  "state": "could not start",
+  "title": "App start: could not start",
+  "source": "lib/main.dart",
+  "use": "sometimes",
+  "from": "Every launch"
+ }
+]

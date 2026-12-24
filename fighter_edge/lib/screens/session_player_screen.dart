@@ -508,7 +508,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   /// The part of the sheet under the time bar.
   LiveBody _body(BuildContext context, L l, SessionPlayerSnapshot snapshot,
-      SessionStage stage, double width, double room) {
+      SessionStage stage, double width, double room, Widget? nextUp) {
     final next = _nextOf(snapshot);
     final shown = next ?? stage;
     final task = _taskOf(l, shown);
@@ -546,11 +546,6 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       );
     }
 
-    // From 140% text on, what is next scrolls right under the note.
-    final nextUp = AppAccessibility.isLargeText(context)
-        ? LiveNextUp(l.sessionPlayerNextUp(_stageSummary(l, next)),
-            key: _nextUpKey)
-        : null;
     final preview = _TaskNote(task);
     if (_hasCorner(stage) &&
         context.watch<AuthController>().allows(Feature.cornerCoach)) {
@@ -602,8 +597,6 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   /// How many of a drill's key points the player shows.
   static const int keyPointCount = 3;
-
-  static const _nextUpKey = ValueKey('session-next-up');
 
   /// The next few work stages. Rests are left out, and so is the stage a
   /// rest has just announced.
@@ -732,12 +725,11 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       left: seconds / (last ? 10 : _seconds(stage.length)),
       lastDigit: last ? seconds : null,
       isRest: stage.isRest,
-      nextUp: next == null || AppAccessibility.isLargeText(context)
-          ? null
-          : l.sessionPlayerNextUp(_stageSummary(l, next)),
-      nextUpKey: _nextUpKey,
-      body: (context, width, room) =>
-          _body(context, l, snapshot, stage, width, room),
+      nextUp:
+          next == null ? null : l.sessionPlayerNextUp(_stageSummary(l, next)),
+      nextUpKey: const ValueKey('session-next-up'),
+      body: (context, width, room, nextUp) =>
+          _body(context, l, snapshot, stage, width, room, nextUp),
     );
   }
 }
@@ -919,42 +911,45 @@ class _Done extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: FitLine(l.sessionPlayerDone,
-                        size: metrics.title, grow: 1),
-                  ),
-                  gap,
-                  const PosterRule.heavy(),
-                  gap,
-                  Text(l.sessionPlayerTimeTrained,
-                      style: PosterType.strong(color: ink.text)),
-                  const SizedBox(height: Insets.sm),
-                  PosterClock(
-                    time: time,
-                    longest: time,
-                    tallest: (media.size.height - media.padding.vertical) *
-                        PosterTokens.clockShare,
-                  ),
-                  gap,
-                  const PosterRule.heavy(),
-                  gap,
-                  if (rounds > 0) ...[
-                    PosterTitle(l.dashboardRounds(rounds), header: false),
+            child: LiveScroll(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: FitLine(l.sessionPlayerDone,
+                          size: metrics.title, grow: 1),
+                    ),
+                    gap,
+                    const PosterRule.heavy(),
+                    gap,
+                    Text(l.sessionPlayerTimeTrained,
+                        style: PosterType.strong(color: ink.text)),
                     const SizedBox(height: Insets.sm),
-                    MinutesTable(entries: [
+                    PosterClock(
+                      time: time,
+                      longest: time,
+                      tallest: (media.size.height - media.padding.vertical) *
+                          PosterTokens.clockShare,
+                    ),
+                    gap,
+                    const PosterRule.heavy(),
+                    gap,
+                    if (rounds > 0)
+                      PosterTitle(l.dashboardRounds(rounds), header: false),
+                  ],
+                ),
+                if (trained.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Insets.sm),
+                    child: MinutesTable(entries: [
                       for (final MapEntry(:key, :value) in trained.entries)
                         MinutesEntry(l.dashboardRounds(value), key),
                     ]),
-                    gap,
-                  ],
-                  if (large) hint,
-                ],
-              ),
+                  ),
+                if (large) ...[gap, hint],
+              ],
             ),
           ),
           if (!large) hint,

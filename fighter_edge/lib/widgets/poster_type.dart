@@ -678,6 +678,17 @@ class PosterLastDigit extends StatelessWidget {
   final int digit;
   final double height;
 
+  /// The empty left edge of a tabular digit, as a share of its size: every one
+  /// of them starts on the margin, also the "1" in its wide slot.
+  double get _edge => switch (digit) {
+        1 => .105,
+        2 => .049,
+        4 => .023,
+        7 => .044,
+        9 => .035,
+        _ => .040,
+      };
+
   @override
   Widget build(BuildContext context) {
     final style = PosterType.digit(height / PosterType.digitHeight,
@@ -686,8 +697,7 @@ class PosterLastDigit extends StatelessWidget {
       builder: (context, constraints) => LetterBox(
         ascent: height,
         child: _Bleed(
-          lead: style.fontSize! *
-              PosterType.bearing('$digit', PosterType.normal).$1,
+          lead: style.fontSize! * _edge,
           maxWidth: constraints.maxWidth * 2,
           child: Text(
             '$digit',

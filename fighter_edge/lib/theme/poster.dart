@@ -487,7 +487,7 @@ class PosterTokens {
 
   /// It may also shrink to this share of itself to let in one more thing that
   /// would otherwise leave a hole above the foot.
-  static const double clockYield = .88;
+  static const double clockYield = .84;
 
   /// The last digit gives way to the whole how-to while it stays this much
   /// taller than the clock it replaces.

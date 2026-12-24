@@ -145,6 +145,9 @@ From top to bottom, in **work, rest, paused and the last ten seconds alike**, so
 **Done:** "Done" as hero word, time trained, rounds done, one Finish at the foot. No Skip, no 0:00.
 Work and rest must differ in ground, word and layout, so they work without colour vision. Digits are never under 63 px. The screen stays awake while the clock runs.
 
+**Code:** `LiveSheet` (ground, header, foot), `LiveHeader`, `LiveStrip`, `LiveStage` (phase row, round, clock or last digit, bar, body, "Next up"), `LiveNote`, `LiveScroll`. The clock's height comes from `LiveStage`: the body names the heights at which its text can end (`LiveBody.stops`), so no line is cut. While there is more below, a rule with a caret closes the view.
+**Leaving:** X and system back pause and ask while a session runs or is paused; not when it is done. **Haptics:** one event, one haptic: the button's, or the stage change's for Skip.
+
 ### 7.3 Home
 1. Date left, name right. Then account notices, only if there are any.
 2. Title, `PosterType.title`, fixed width: about 30% smaller than the jury saw [J3]. Heavy rule, fact line (`PosterType.fact`), heavy rule.
@@ -228,24 +231,17 @@ Charts: ink ground, `AppColors.chartSeries` (white, paper, muted), at most three
 | Copy | Specific, units everywhere, each fact once, no hype |
 
 ## Known gaps between this document and the code
-New tokens, added for this document and **not used by any screen yet**: `PosterType.fact`, `PosterType.next`, `PosterTokens.skipWidthCompact`, `skipMaxWidth`, `skipHeight`, `clockFloor`, `lastDigitShare`, `pinnedLinkMaxScale`. The player's vertical budget was calculated, not rendered: check it on 360x640 first.
-
-**Session player**
-1. Skip is above Pause, not in the phase row. The last ten seconds show only the digit and the bar.
-2. Round line and drill title are fitted (`PosterTokens.round`, `drill`). "Next up" is 17 px beside Skip. The clock does not give way to the how-to line.
-3. Pause buzzes twice: `PrimaryButton` fires `commit`, `_togglePause` adds `selection`. Starting from Home does too (button, then `initState`), and so does Skip (button, then the stage change).
+Numbers 1-3, 6 and 7 are closed: the session player is rebuilt to 7.2. The parts the round timer shares are in `lib/widgets/poster_live.dart`.
 
 **Home**
 4. The title uses `FitTitle` and the facts `FitLine`. The private `_Bill` lists drills instead of the block name; use `MinutesTable`.
 5. `Log session` stays pinned at every text size. A day off shows the next session as a fact line between heavy rules, without a label.
 
 **Components**
-6. The focus ring has the colour of the block it is drawn on: invisible on `PrimaryButton` (all grounds but rest, weak there) and on selected chips and segments on yellow, weak (1.5:1) on selected ones on ink. Fix in `PressScale`, for example with a ring colour parameter.
-7. No shared widget sets `PosterType.title` with the German step-down in size. Build it once, for Home and the player.
 8. Equal-width `FilterChips` cut a long label with "...". Tab labels sit in a fixed 16 px box and do not grow with the text size.
 9. `PosterNotice` hides nothing while busy: the caller changes the word. `PosterLink` has no disabled look.
 
 **Other screens**
 10. The round timer and the reaction drill are ink in every state; the timer still shows a `ProgressRing`.
 11. Old parts (section 6) are still used in more than 20 files. `MotionTokens.reveal` (380 ms) is still used by counts, the timer and the reaction drill. `verify_email_screen` still has a spinner.
-12. No longer needed once no screen uses them (the owner decides on removing files): `PosterTokens.round`, `roundCompact`, `drill`, `drillCompact`, `fact`, `factFloor`; `glass_policy.dart` and its setting, which change nothing you can see.
+12. No longer needed once no screen uses them (the owner decides on removing files): `PosterTokens.fact`, `factFloor`; `glass_policy.dart` and its setting, which change nothing you can see.

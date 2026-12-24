@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -272,12 +274,13 @@ class LiveStage extends StatelessWidget {
   /// A rest has a smaller clock: the corner's note needs the room.
   final bool isRest;
 
-  /// Stays directly above the foot. Leave it out from 140% text on and make it
-  /// a [LiveNextUp] in the scrolling part.
+  /// Stays directly above the foot while it takes at most two lines. From 140%
+  /// text on, or when it is longer, [body] gets it to put under the note.
   final String? nextUp;
   final Key? nextUpKey;
 
-  final LiveBody Function(BuildContext context, double width, double room) body;
+  final LiveBody Function(
+      BuildContext context, double width, double room, Widget? nextUp) body;
 
   @override
   Widget build(BuildContext context) {
@@ -291,18 +294,25 @@ class LiveStage extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
-          final next = nextUp == null
-              ? 0.0
-              : LiveNextUp.heightOf(context, nextUp!, width) +
-                  (compact ? Insets.sm : Insets.md);
+          final text = nextUp;
+          final pinned = text != null &&
+              !AppAccessibility.isLargeText(context) &&
+              LiveNextUp.linesOf(context, text, width) <= 2;
+          final nextWidget =
+              text == null ? null : LiveNextUp(text, textKey: nextUpKey);
+          final next = pinned
+              ? LiveNextUp.heightOf(context, text, width) +
+                  (compact ? Insets.sm : Insets.md)
+              : 0.0;
           final fixed = PosterTokens.phaseRow +
               PosterFact.slotOf(context) +
               4 * gap +
               metrics.bar +
-              _More.height +
+              LiveScroll.height +
               next;
           final free = constraints.maxHeight - fixed;
-          final content = body(context, width, free - PosterTokens.clockFloor);
+          final content = body(context, width, free - PosterTokens.clockFloor,
+              pinned ? null : nextWidget);
 
           // The clock first: as tall as its share, or as the words allow.
           final share = !isRest
@@ -316,8 +326,9 @@ class LiveStage extends StatelessWidget {
                   .lastOrNull ??
               content.stops.firstOrNull ??
               0;
-          var clock =
-              (free - words).clamp(PosterTokens.clockLeast, most).toDouble();
+          // On the narrowest phones the width alone can ask for less.
+          final least = math.min(PosterTokens.clockLeast, most);
+          var clock = (free - words).clamp(least, most).toDouble();
           if (words == content.stops.lastOrNull) {
             final more = content.extras
                 .where((end) => free - end >= clock * PosterTokens.clockYield)
@@ -361,15 +372,15 @@ class LiveStage extends StatelessWidget {
               PosterBar(value: left),
               SizedBox(height: gap),
               Expanded(
-                child: _More(
+                child: LiveScroll(
                   key: ValueKey(id),
                   stops: content.stops,
-                  ruled: nextUp != null,
+                  ruled: pinned,
                   children: content.children,
                 ),
               ),
-              if (nextUp case final text?) ...[
-                LiveNextUp(text, key: nextUpKey),
+              if (pinned) ...[
+                nextWidget!,
                 SizedBox(height: compact ? Insets.sm : Insets.md),
               ],
             ],
@@ -438,9 +449,10 @@ class LivePhaseRow extends StatelessWidget {
 /// What comes after a rest, in exactly one text: tests and screen readers take
 /// it whole. Two lines break after the dot between the round and its drill.
 class LiveNextUp extends StatelessWidget {
-  const LiveNextUp(this.text, {super.key});
+  const LiveNextUp(this.text, {super.key, this.textKey});
 
   final String text;
+  final Key? textKey;
 
   /// The text as it is, or with the words after the dot tied together when
   /// they would be torn apart and fit on a line of their own.
@@ -466,10 +478,15 @@ class LiveNextUp extends StatelessWidget {
       PosterText.of(context, _broken(context, text, width), _style, width)
           .height;
 
+  static int linesOf(BuildContext context, String text, double width) =>
+      PosterText.of(context, _broken(context, text, width), _style, width)
+          .lines;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) => Text(
           _broken(context, text, constraints.maxWidth),
+          key: textKey,
           style: PosterType.next(color: PosterInk.of(context).display),
         ),
       );
@@ -546,11 +563,11 @@ class LiveNote extends StatelessWidget {
 
 /// The scrolling part of a live screen. While there is more below, a rule with
 /// a caret at its end closes the view; it is never cut through a line at rest.
-class _More extends StatefulWidget {
-  const _More({
+class LiveScroll extends StatefulWidget {
+  const LiveScroll({
     super.key,
-    required this.ruled,
-    required this.stops,
+    this.ruled = false,
+    this.stops = const [],
     required this.children,
   });
 
@@ -564,10 +581,10 @@ class _More extends StatefulWidget {
   static const double height = IconSizes.row + Insets.md;
 
   @override
-  State<_More> createState() => _MoreState();
+  State<LiveScroll> createState() => _LiveScrollState();
 }
 
-class _MoreState extends State<_More> {
+class _LiveScrollState extends State<LiveScroll> {
   bool _more = false;
 
   bool _update(ScrollMetrics metrics) {
@@ -609,7 +626,7 @@ class _MoreState extends State<_More> {
           ),
         ),
         SizedBox(
-          height: _More.height,
+          height: LiveScroll.height,
           child: ExcludeSemantics(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
