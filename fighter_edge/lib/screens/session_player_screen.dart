@@ -3,7 +3,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../billing/subscription.dart';
 import '../controllers/auth_controller.dart';
@@ -17,11 +19,9 @@ import '../features/training_plan/presentation/session_cue_labels.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../state/app_state.dart';
 import '../theme/app_accessibility.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_icons.dart';
-import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
+import '../theme/bout_sheet.dart';
 import '../training/corner_cues.dart';
 import '../training/drills/drill.dart';
 import '../training/drills/drill_catalog.dart';
@@ -31,16 +31,14 @@ import '../training/reaction/selectable_coach_voice.dart';
 import '../training/session/session_player.dart';
 import '../training/session/stage_callouts.dart';
 import '../training/session/strike_caller.dart';
-import '../widgets/glass_surface.dart';
-import '../widgets/grouped_list.dart';
-import '../widgets/app_scaffold.dart';
-import '../widgets/premium_effects.dart';
-import '../widgets/primary_button.dart';
+import '../widgets/bout_sheet.dart';
+import '../widgets/fit_text.dart';
 import '../widgets/press_scale.dart';
-import '../widgets/stat_card.dart';
+import '../widgets/primary_button.dart';
 import 'corner_cue_widgets.dart';
 import 'drill_library_screen.dart';
 import 'session_finish_sheet.dart';
+import 'session_player_parts.dart';
 
 /// Plays a planned session stage by stage: the clock, what the stage is, and
 /// what to do in it (the round's drill with its key points, or the cue). In a
@@ -81,6 +79,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   int _callGeneration = 0;
   bool _speaking = false;
 
+  bool _awake = false;
+
   /// How often the clock is checked. The screen repaints when the second
   /// changes; stage changes and calls are caught within this.
   static const _tick = Duration(milliseconds: 250);
@@ -101,6 +101,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     if (_optional<AppState>()?.calledStrikes ?? false) {
       unawaited(_voice?.prepare());
     }
+    _keepAwake(true);
     AppHaptics.commit();
   }
 
@@ -108,15 +109,19 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   void dispose() {
     _repaint?.cancel();
     _stopCalls();
+    _keepAwake(false);
     super.dispose();
   }
 
+  /// Whole seconds left, counting the one that is running.
+  static int _seconds(Duration value) =>
+      (value.inMicroseconds + Duration.microsecondsPerSecond - 1) ~/
+      Duration.microsecondsPerSecond;
+
+  /// "2:59", and "10:00" from ten minutes up.
   static String _time(Duration value) {
-    final seconds =
-        (value.inMicroseconds + Duration.microsecondsPerSecond - 1) ~/
-            Duration.microsecondsPerSecond;
-    final minutes = seconds ~/ 60;
-    return '${minutes.toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
+    final seconds = _seconds(value);
+    return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
   }
 
   String _stageLabel(L l, SessionStage stage) {
@@ -197,6 +202,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           )
         : null;
     if (stage == null) {
+      _keepAwake(false);
       if (haptics) AppHaptics.success();
       _sayAll(lines ?? [l.timerCallTime]);
       _announce(l.timerAnnounceDone);
@@ -337,6 +343,17 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     }
   }
 
+  /// The screen stays on while the clock runs: nobody unlocks a phone in
+  /// gloves. The same as the round timer.
+  void _keepAwake(bool on) {
+    if (_awake == on) return;
+    _awake = on;
+    // A plugin missing on a platform (or in tests) only costs the screen
+    // staying on; never worth an error.
+    unawaited((on ? WakelockPlus.enable() : WakelockPlus.disable())
+        .catchError((Object _) {}));
+  }
+
   void _announce(String message) {
     unawaited(SemanticsService.sendAnnouncement(
       View.of(context),
@@ -372,6 +389,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   Future<void> _finish() async {
     _player.pause();
+    _keepAwake(false);
     _stopCalls();
     setState(() {});
     final spent = _player.activeElapsed;
@@ -385,71 +403,184 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     Navigator.pop(context);
   }
 
-  /// What to do now: the round's drill and key points, or the cue. In a
-  /// rest it is the next stage's, headed "Next up", with the corner's note.
-  List<Widget> _guide(L l, SessionPlayerSnapshot snapshot, SessionStage stage) {
-    final next = stage.isRest && snapshot.stageIndex + 1 < _player.stages.length
-        ? _player.stages[snapshot.stageIndex + 1]
-        : null;
-    final shown = next ?? stage;
-    final drill = _drillOf(shown);
-    final cues = <SessionCueText>[
-      for (final key in shown.cueKeys)
-        if (SessionCueLabels.text(l, key) case final text?)
-          SessionCueText.parse(text),
-    ];
-    final cornerStage = stage.isRest &&
-        stage.round != null &&
-        stage.rounds != null &&
-        (stage.kind == BlockKind.drillRounds ||
-            stage.kind == BlockKind.conditioning);
-    return [
-      const SizedBox(height: Insets.xl),
-      if (next != null) ...[
-        Text(
-          l.sessionPlayerNextUp(_stageSummary(l, next)),
-          key: const ValueKey('session-next-up'),
-          style: AppType.title2(),
-        ),
-        const SizedBox(height: Insets.md),
-      ],
-      // In a rest the corner comes first: it is short, and the minute is
-      // short. The drill to get ready for follows.
-      if (cornerStage) ...[
-        PremiumReveal(
-          key: ValueKey('session-corner-${stage.round}'),
-          child: context.watch<AuthController>().allows(Feature.cornerCoach)
-              ? CornerCueCard(
-                  cue: CornerCues.forRest(
-                    style: _cornerStyle(widget.session.discipline),
-                    upcomingRound: stage.round! + 1,
-                    rounds: stage.rounds!,
-                  ),
-                )
-              : const CornerCueTeaser(),
-        ),
-        const SizedBox(height: Insets.lg),
-      ],
-      if (drill != null) _DrillCard(drill: drill),
-      for (final cue in cues) _CueBlock(cue: cue),
-      if (_offersCalls(shown)) ...[
-        const SizedBox(height: Insets.md),
-        _CallStrikesSwitch(
-          value: context.watch<AppState>().calledStrikes,
-          onChanged: _toggleCalledStrikes,
-        ),
-      ],
-    ];
-  }
-
   /// Whether the switch for called strikes shows: the stage (or, in a rest,
   /// the round coming) takes calls, and there is a voice to hear them.
   bool _offersCalls(SessionStage stage) =>
       (_voice?.isAvailable ?? false) && _strikePlan(stage) != null;
 
+  void _togglePause() {
+    if (_player.snapshot().isRunning) {
+      _player.pause();
+      _keepAwake(false);
+      _stopCalls();
+    } else {
+      _player.start();
+      _keepAwake(true);
+      _resumeCalls();
+    }
+    AppHaptics.selection();
+    setState(() {});
+  }
+
+  void _skip() {
+    _player.skipStage();
+    _checkStage();
+    setState(() {});
+  }
+
+  List<SessionCueText> _cues(L l, SessionStage stage) => [
+        for (final key in stage.cueKeys)
+          if (SessionCueLabels.text(l, key) case final text?)
+            SessionCueText.parse(text),
+      ];
+
+  /// Whether the corner has a note for this rest.
+  static bool _isCornerRest(SessionStage stage) =>
+      stage.isRest &&
+      stage.round != null &&
+      stage.rounds != null &&
+      (stage.kind == BlockKind.drillRounds ||
+          stage.kind == BlockKind.conditioning);
+
+  /// The part that scrolls. What is needed now fills the first view: one cue
+  /// in a round, the corner and what is next in a rest. Key points, the
+  /// strike caller and the stages to come are a swipe away.
+  Widget _cueRegion(
+    L l,
+    SessionPlayerSnapshot snapshot,
+    SessionStage stage,
+    BoutGround ground,
+    PlayerMetrics m,
+  ) {
+    final next = stage.isRest && snapshot.stageIndex + 1 < _player.stages.length
+        ? _player.stages[snapshot.stageIndex + 1]
+        : null;
+    final shown = next ?? stage;
+    final drill = _drillOf(shown);
+    final cues = _cues(l, shown);
+    // A timed block has room to say how; a round shows its cue's name only.
+    final timed = !stage.isRest && stage.round == null;
+    final drillTitle = drill == null
+        ? null
+        : DrillTitle(
+            drill: drill,
+            color: ground.text,
+            compact: m.compact || stage.isRest,
+            onTap: () => unawaited(showDrillDetailSheet(context, drill)),
+          );
+    final now = <Widget>[
+      if (stage.isRest) ...[
+        if (_isCornerRest(stage)) _corner(l, stage, ground, m),
+        if (next != null)
+          Text(
+            l.sessionPlayerNextUp(_stageSummary(l, next)),
+            key: const ValueKey('session-next-up'),
+            style: BoutType.rowStrong(color: ground.text),
+          ),
+      ] else if (drillTitle != null)
+        drillTitle
+      else if (cues.isNotEmpty)
+        timed
+            ? CueBlock(
+                cue: cues.first, ground: ground, compact: m.compact, lead: true)
+            : CueTitle(cues.first.title,
+                color: ground.text, compact: m.compact),
+    ];
+    final later = <Widget>[
+      if (stage.isRest && drillTitle != null) ...[
+        drillTitle,
+        const SizedBox(height: BoutSizes.md),
+      ],
+      if (drill != null) KeyPoints(drill: drill, ground: ground),
+      for (final (i, cue) in cues.indexed)
+        if (stage.isRest || i > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: BoutSizes.lg),
+            child: CueBlock(cue: cue, ground: ground, compact: m.compact),
+          )
+        else if (!timed && cue.body.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: BoutSizes.lg),
+            child: Text(cue.body, style: BoutType.body(color: ground.text)),
+          ),
+      if (_offersCalls(shown))
+        CallStrikesSwitch(
+          value: context.watch<AppState>().calledStrikes,
+          onChanged: _toggleCalledStrikes,
+          ground: ground,
+        ),
+      ..._comingUp(l, snapshot, ground),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        // A new stage starts at its cue, wherever the last one was left.
+        key: ValueKey('session-cues-${snapshot.stageIndex}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight.clamp(0, _firstView),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: now,
+              ),
+            ),
+            const SizedBox(height: BoutSizes.lg),
+            ...later,
+            const SizedBox(height: BoutSizes.lg),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The tallest first view of the cue region. A tablet shows the points
+  /// under the cue instead of an empty field.
+  static const double _firstView = 320;
+
+  Widget _corner(
+    L l,
+    SessionStage stage,
+    BoutGround ground,
+    PlayerMetrics m,
+  ) {
+    if (!context.watch<AuthController>().allows(Feature.cornerCoach)) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: BoutSizes.lg),
+        child: CornerTeaserRow(
+          color: ground.text,
+          onTap: () => openCornerPaywall(context),
+        ),
+      );
+    }
+    final cue = CornerCues.forRest(
+      style: _cornerStyle(widget.session.discipline),
+      upcomingRound: stage.round! + 1,
+      rounds: stage.rounds!,
+    );
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.timerYourCorner, style: BoutType.body(color: ground.text)),
+          const SizedBox(height: BoutSizes.xs),
+          Text(cue.tactical,
+              style: BoutType.note(color: ground.text, compact: m.compact)),
+          const SizedBox(height: BoutSizes.md),
+          Text(cue.recovery, style: BoutType.body(color: ground.text)),
+          const SizedBox(height: BoutSizes.lg),
+        ],
+      ),
+    );
+  }
+
   /// The next few work stages. Rests are left out, and so is the stage a
   /// rest has just announced.
-  List<Widget> _comingUp(L l, SessionPlayerSnapshot snapshot) {
+  List<Widget> _comingUp(
+      L l, SessionPlayerSnapshot snapshot, BoutGround ground) {
     final stages = _player.stages;
     final first =
         snapshot.stageIndex + (snapshot.stage?.isRest ?? false ? 2 : 1);
@@ -458,21 +589,22 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         if (!stages[index].isRest) stages[index],
     ];
     return [
-      const SizedBox(height: Insets.xxl),
-      Text(l.sessionPlayerComingUp, style: AppType.title2()),
-      const SizedBox(height: Insets.sm),
+      BoutRule.hair(color: ground.line),
+      const SizedBox(height: BoutSizes.lg),
+      Text(l.sessionPlayerComingUp, style: BoutType.figure(color: ground.text)),
+      const SizedBox(height: BoutSizes.sm),
       for (final upcomingStage in upcoming.take(maxComingUp))
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+          padding: const EdgeInsets.symmetric(vertical: BoutSizes.xs),
           child: Text(
             _stageSummary(l, upcomingStage),
-            style: AppType.callout(color: AppColors.textSecondary),
+            style: BoutType.body(color: ground.text),
           ),
         ),
       if (upcoming.isEmpty)
         Text(
           l.sessionPlayerFinishHint,
-          style: AppType.callout(color: AppColors.textSecondary),
+          style: BoutType.body(color: ground.text),
         ),
     ];
   }
@@ -483,340 +615,271 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
+    final m = PlayerMetrics.of(context);
     final snapshot = _player.snapshot();
     final stage = snapshot.stage;
-    final title = PlanLabels.title(l, widget.session);
     _shownTime = _time(snapshot.remaining);
     final total = _player.totalLength.inMicroseconds;
     final progress = total == 0
         ? 0.0
         : (snapshot.elapsed.inMicroseconds / total).clamp(0.0, 1.0);
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: BackdropGroup(
-        child: AppBackground(
-          child: SafeArea(
-            child: Column(
+    final ground = stage == null || !snapshot.isRunning
+        ? BoutGround.paper
+        : stage.isRest
+            ? BoutGround.blue
+            : BoutGround.red;
+    final onBlue = ground == BoutGround.blue;
+    final headerColor = onBlue ? BoutColors.white : BoutColors.ink;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: onBlue ? BoutColors.barsOnBlue : BoutColors.barsOnPaper,
+      child: Scaffold(
+        backgroundColor: onBlue ? BoutColors.blue : BoutColors.paper,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: PlayerGround(
+                ground: ground,
+                stage: snapshot.stageIndex,
+                metrics: m,
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+                SizedBox(height: m.top),
+                SizedBox(
+                  height: AppAccessibility.minTouchTarget,
                   child: Row(
                     children: [
-                      Tooltip(
-                        message: l.sessionPlayerClose,
-                        excludeFromSemantics: true,
-                        child: HeaderIcon(
-                          AppIcons.x,
-                          label: l.sessionPlayerClose,
-                          onTap: () => Navigator.pop(context),
+                      const SizedBox(width: BoutSizes.xs),
+                      _CloseButton(color: headerColor),
+                      const Spacer(),
+                      // Once it is done, Finish is the one big button below.
+                      if (stage != null)
+                        BoutTextAction(
+                          l.sessionPlayerFinish,
+                          onTap: _finish,
+                          color: headerColor,
+                          underline: false,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: BoutSizes.margin),
                         ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: AppType.micro(color: AppColors.textSecondary),
-                        ),
-                      ),
-                      _QuietAction(
-                        label: l.sessionPlayerFinish,
-                        onTap: _finish,
-                      ),
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
-                  child: _ProgressBar(
-                    progress: progress,
-                    label: l.sessionPlayerProgress,
-                  ),
+                SessionStrip(
+                  progress: progress,
+                  label: l.sessionPlayerProgress,
+                  ground: ground,
                 ),
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.all(Insets.xl),
-                    children: [
-                      Text(
-                        stage == null
-                            ? l.sessionPlayerDone
-                            : _stageLabel(l, stage),
-                        style: AppType.largeTitle(),
-                      ),
-                      const SizedBox(height: Insets.xl),
-                      Center(
-                        child: Semantics(
-                          label: l.sessionPlayerTimeLeft(
-                            _time(snapshot.remaining),
-                          ),
-                          child: Text(
-                            _time(snapshot.remaining),
-                            style: AppType.heroNumeral(),
-                            textScaler: AppAccessibility.heroNumeralScaler(
-                              context,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: Insets.xl),
-                      Text(
-                        snapshot.isDone
-                            ? l.sessionPlayerStatusDone
-                            : snapshot.isRunning
-                                ? l.sessionPlayerStatusRunning
-                                : l.sessionPlayerStatusPaused,
-                        textAlign: TextAlign.center,
-                        style: AppType.micro(color: AppColors.emberSoft),
-                      ),
-                      if (stage != null) ..._guide(l, snapshot, stage),
-                      ..._comingUp(l, snapshot),
-                    ],
-                  ),
-                ),
-                GlassSurface(
-                  kind: GlassKind.nav,
                   child: Padding(
-                    padding: const EdgeInsets.all(Insets.lg),
-                    child: Row(
-                      children: [
-                        GhostButton(
-                          l.sessionPlayerSkip,
-                          icon: AppIcons.arrowRight,
-                          onPressed: snapshot.isDone
-                              ? null
-                              : () {
-                                  _player.skipStage();
-                                  _checkStage();
-                                  setState(() {});
-                                },
-                        ),
-                        const SizedBox(width: Insets.md),
-                        Expanded(
-                          child: PrimaryButton(
-                            snapshot.isDone
-                                ? l.sessionPlayerFinish
-                                : snapshot.isRunning
-                                    ? l.sessionPlayerPause
-                                    : l.sessionPlayerResume,
-                            icon: snapshot.isDone
-                                ? AppIcons.check
-                                : snapshot.isRunning
-                                    ? AppIconsFill.pause
-                                    : AppIconsFill.play,
-                            expand: true,
-                            onPressed: snapshot.isDone
-                                ? _finish
-                                : () {
-                                    if (snapshot.isRunning) {
-                                      _player.pause();
-                                      _stopCalls();
-                                    } else {
-                                      _player.start();
-                                      _resumeCalls();
-                                    }
-                                    AppHaptics.selection();
-                                    setState(() {});
-                                  },
-                          ),
-                        ),
-                      ],
-                    ),
+                    padding: EdgeInsets.fromLTRB(BoutSizes.margin, m.blockPad,
+                        BoutSizes.margin, BoutSizes.lg),
+                    child: stage == null
+                        ? _done(l, m)
+                        : _live(l, snapshot, stage, ground, m),
                   ),
                 ),
+                _controls(l, snapshot, ground, m),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A quiet text action in the header: a 48 pt target, no fill.
-class _QuietAction extends StatelessWidget {
-  const _QuietAction({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: PressScale(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: AppAccessibility.minTouchTarget,
-            minHeight: AppAccessibility.minTouchTarget,
-          ),
-          child: Center(
-            widthFactor: 1,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
-              child: Text(label, style: AppType.callout()),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A thin bar across every stage of the session, in the crimson-to-ember
-/// ramp. It stays where the athlete left it while paused.
-class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.progress, required this.label});
-
-  final double progress;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: label,
-      value: '${(progress * 100).round()}%',
-      excludeSemantics: true,
-      child: ClipRRect(
-        key: const ValueKey('session-progress'),
-        borderRadius: BorderRadius.circular(Radii.chip),
-        child: SizedBox(
-          height: Insets.xs,
-          child: ColoredBox(
-            color: AppColors.track,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FractionallySizedBox(
-                widthFactor: progress,
-                heightFactor: 1,
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(gradient: AppColors.progressRamp),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The round's drill: its title and first key points. Tap for the full
-/// drill, as in the library.
-class _DrillCard extends StatelessWidget {
-  const _DrillCard({required this.drill});
-
-  /// How many key points fit beside the clock.
-  static const int keyPointCount = 3;
-
-  final Drill drill;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    return Semantics(
-      button: true,
-      hint: l.sessionPlayerOpenDrill(drill.title),
-      child: AppCard(
-        key: const ValueKey('session-drill-card'),
-        onTap: () => unawaited(showDrillDetailSheet(context, drill)),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(drill.title, style: AppType.title1()),
-                  const SizedBox(height: Insets.sm),
-                  for (final point in drill.keyPoints.take(keyPointCount))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: Insets.sm),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            AppIcons.caretRight,
-                            size: IconSizes.inline,
-                            color: AppAccessibility.textSecondary(context),
-                          ),
-                          const SizedBox(width: Insets.sm),
-                          Expanded(
-                            child: Text(point, style: AppType.callout()),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Icon(
-              AppIcons.caretRight,
-              color: AppAccessibility.textMuted(context),
-            ),
           ],
         ),
       ),
     );
   }
-}
 
-/// The opt-in for called strikes: a card with a switch, off until chosen.
-class _CallStrikesSwitch extends StatelessWidget {
-  const _CallStrikesSwitch({required this.value, required this.onChanged});
-
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = L.of(context);
-    return AppCard(
-      key: const ValueKey('session-call-strikes'),
-      padding: EdgeInsets.zero,
-      child: GroupedRow(
-        title: l.sessionPlayerCallStrikes,
-        subtitle: l.sessionPlayerCallStrikesHint,
-        trailing: Semantics(
-          label: l.sessionPlayerCallStrikes,
-          child: Switch.adaptive(
-            value: value,
-            activeTrackColor: AppColors.textSecondary,
-            onChanged: onChanged,
-          ),
+  /// The word that says what is happening now, the clock, the cue and the
+  /// bar. Work, rest and pause differ in ground, word and layout.
+  Widget _live(
+    L l,
+    SessionPlayerSnapshot snapshot,
+    SessionStage stage,
+    BoutGround ground,
+    PlayerMetrics m,
+  ) {
+    final paused = !snapshot.isRunning;
+    final round = stage.round != null && !stage.isRest;
+    final label = _stageLabel(l, stage);
+    final phase = paused
+        ? l.sessionPlayerStatusPaused
+        : round
+            ? l.timerWork
+            : label;
+    // Paused hides the phase word, so the line under it says which stage.
+    final under = round || paused ? label : null;
+    final seconds = _seconds(snapshot.remaining);
+    final last = round && !paused && seconds < 10;
+    final spoken = l.sessionPlayerTimeLeft(_time(snapshot.remaining));
+    final left = last
+        ? seconds / 10
+        : snapshot.remaining.inMicroseconds / stage.length.inMicroseconds;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FitText(
+          phase,
+          maxLines: 1,
+          capHeight: BoutType.capHeight,
+          scaler: TextScaler.noScaling,
+          style: BoutType.phase(color: ground.text, compact: m.compact),
         ),
-      ),
+        if (under != null) ...[
+          SizedBox(height: m.compact ? 10 : 14),
+          FitText(
+            under,
+            maxLines: 1,
+            style: BoutType.round(color: ground.text, compact: m.compact),
+          ),
+        ],
+        SizedBox(height: m.compact ? 14 : (under == null ? 24 : 18)),
+        if (last) ...[
+          Expanded(child: LastSeconds(seconds: seconds, label: spoken)),
+        ] else ...[
+          StageClock(
+            time: _time(snapshot.remaining),
+            size:
+                m.clockSize(long: stage.length >= const Duration(minutes: 10)),
+            color: ground.text,
+            label: spoken,
+          ),
+          SizedBox(height: m.compact ? 16 : 24),
+          Expanded(child: _cueRegion(l, snapshot, stage, ground, m)),
+        ],
+        const SizedBox(height: BoutSizes.lg),
+        StageBar(
+          left: left,
+          height: stage.isRest ? m.restBar : m.workBar,
+          ground: ground,
+        ),
+      ],
     );
   }
-}
 
-/// One cue: what it is, then how to do it.
-class _CueBlock extends StatelessWidget {
-  const _CueBlock({required this.cue});
-
-  final SessionCueText cue;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.lg),
+  /// What was trained, in the place of the clock.
+  Widget _done(L l, PlayerMetrics m) {
+    final rounds = _roundsDone();
+    final minutes = _player.activeElapsed.inMinutes;
+    return SingleChildScrollView(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(cue.title, style: AppType.title1()),
-          if (cue.body.isNotEmpty) ...[
-            const SizedBox(height: Insets.xs),
-            Text(
-              cue.body,
-              style: AppType.body(
-                color: AppAccessibility.textSecondary(context),
-              ),
+          FitText(
+            l.sessionPlayerDone,
+            maxLines: 1,
+            capHeight: BoutType.capHeight,
+            scaler: TextScaler.noScaling,
+            style: BoutType.phase(compact: m.compact),
+          ),
+          const SizedBox(height: BoutSizes.lg),
+          Text(PlanLabels.title(l, widget.session),
+              style: BoutType.round(compact: m.compact)),
+          if (minutes > 0) ...[
+            const SizedBox(height: BoutSizes.xl),
+            FitText(
+              l.planSessionMinutes(minutes),
+              maxLines: 1,
+              capHeight: BoutType.digitHeight,
+              scaler: TextScaler.noScaling,
+              style: BoutType.clock(m.clockSize(long: false)),
             ),
+          ],
+          if (rounds != null && rounds > 0) ...[
+            const SizedBox(height: BoutSizes.xl),
+            CueTitle(l.sessionFinishRounds(rounds),
+                color: BoutColors.ink, compact: m.compact),
           ],
         ],
+      ),
+    );
+  }
+
+  /// Sized for gloves: Pause is the easy one to hit, Skip is smaller and well
+  /// away from it. Red only when it starts something.
+  Widget _controls(
+    L l,
+    SessionPlayerSnapshot snapshot,
+    BoutGround ground,
+    PlayerMetrics m,
+  ) {
+    final height = m.pauseHeight;
+    final Widget main = snapshot.isDone
+        ? PrimaryButton(
+            l.sessionPlayerFinish,
+            bout: BoutButtonStyle.main(height: height, large: true),
+            expand: true,
+            onPressed: _finish,
+          )
+        : PrimaryButton(
+            snapshot.isRunning ? l.sessionPlayerPause : l.sessionPlayerResume,
+            bout: !snapshot.isRunning
+                ? BoutButtonStyle.main(height: height, large: true)
+                : ground == BoutGround.blue
+                    ? BoutButtonStyle.white(height: height)
+                    : BoutButtonStyle.ink(height: height),
+            expand: true,
+            onPressed: _togglePause,
+          );
+    final skip = l.sessionPlayerSkip;
+    final skipWidth =
+        (FitText.widthOf(context, skip, BoutType.buttonOutline()) + 40)
+            .clamp(112.0, m.textWidth * .42);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(BoutSizes.margin, m.controlsPad,
+          BoutSizes.margin, m.controlsPad + m.bottom),
+      child: SizedBox(
+        height: height,
+        child: Row(
+          children: [
+            Expanded(child: main),
+            if (!snapshot.isDone) ...[
+              const SizedBox(width: BoutSizes.xl),
+              SizedBox(
+                width: skipWidth,
+                child: GhostButton(
+                  skip,
+                  bout: BoutButtonStyle.outline(
+                    ground: ground == BoutGround.blue
+                        ? BoutGround.blue
+                        : BoutGround.paper,
+                    height: m.skipHeight,
+                  ),
+                  expand: true,
+                  onPressed: _skip,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CloseButton extends StatelessWidget {
+  const _CloseButton({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = L.of(context).sessionPlayerClose;
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Semantics(
+        container: true,
+        button: true,
+        label: label,
+        child: PressScale(
+          onTap: () => Navigator.pop(context),
+          focusBorderRadius: BorderRadius.zero,
+          child: SizedBox.square(
+            dimension: AppAccessibility.minTouchTarget,
+            child: Icon(AppIcons.x, size: BoutSizes.navIcon, color: color),
+          ),
+        ),
       ),
     );
   }

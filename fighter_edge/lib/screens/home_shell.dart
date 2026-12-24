@@ -256,6 +256,8 @@ class _HomeShellState extends State<HomeShell> {
           currentIndex: _index,
           onTap: _goToTab,
           itemKeys: _navKeys,
+          // Home is on paper; the tabs that are still dark keep their bar.
+          paper: _index == _homeTab,
         ),
       ),
     ));

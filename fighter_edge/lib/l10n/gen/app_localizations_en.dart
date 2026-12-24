@@ -1136,6 +1136,11 @@ class LEn extends L {
   String get dashboardWeekDone => 'Week complete';
 
   @override
+  String dashboardSessionDone(String session) {
+    return '$session done';
+  }
+
+  @override
   String get dashboardRestDay => 'Rest day';
 
   @override

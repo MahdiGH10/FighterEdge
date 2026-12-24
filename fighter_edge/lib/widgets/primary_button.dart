@@ -5,6 +5,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../theme/bout_sheet.dart';
+import 'bout_sheet.dart';
 import 'press_scale.dart';
 
 /// Solid red call-to-action button used across the app.
@@ -18,6 +20,9 @@ class PrimaryButton extends StatelessWidget {
   final bool expand;
   final Color color;
 
+  /// The bout sheet look (Home, session player). Null keeps the dark one.
+  final BoutButtonStyle? bout;
+
   const PrimaryButton(
     this.label, {
     super.key,
@@ -25,6 +30,7 @@ class PrimaryButton extends StatelessWidget {
     this.icon,
     this.expand = false,
     this.color = AppColors.primaryFill,
+    this.bout,
   });
 
   @override
@@ -41,22 +47,25 @@ class PrimaryButton extends StatelessWidget {
         // saves the plan, takes the payment. It earns a heavier confirmation
         // than an ordinary card tap.
         haptic: AppHaptics.commit,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: enabled ? color : AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(Radii.button),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-                minHeight: AppAccessibility.minTouchTarget),
-            child: _ButtonContent(
-              label: label,
-              icon: icon,
-              color: AppColors.onPrimary,
-              expand: expand,
-            ),
-          ),
-        ),
+        focusBorderRadius: _focusRadius(bout),
+        child: bout != null
+            ? BoutButtonFace(label: label, style: bout!, enabled: enabled)
+            : DecoratedBox(
+                decoration: BoxDecoration(
+                  color: enabled ? color : AppColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(Radii.button),
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                      minHeight: AppAccessibility.minTouchTarget),
+                  child: _ButtonContent(
+                    label: label,
+                    icon: icon,
+                    color: AppColors.onPrimary,
+                    expand: expand,
+                  ),
+                ),
+              ),
       ),
     );
   }
@@ -69,8 +78,11 @@ class GhostButton extends StatelessWidget {
   final IconData? icon;
   final bool expand;
 
+  /// The bout sheet look (Home, session player). Null keeps the dark one.
+  final BoutButtonStyle? bout;
+
   const GhostButton(this.label,
-      {super.key, this.onPressed, this.icon, this.expand = false});
+      {super.key, this.onPressed, this.icon, this.expand = false, this.bout});
 
   @override
   Widget build(BuildContext context) {
@@ -80,27 +92,34 @@ class GhostButton extends StatelessWidget {
       enabled: onPressed != null,
       child: PressScale(
         onTap: onPressed,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(Radii.button),
-            border: Border.all(color: AppAccessibility.border(context)),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-                minHeight: AppAccessibility.minTouchTarget),
-            child: _ButtonContent(
-              label: label,
-              icon: icon,
-              color: AppColors.textPrimary,
-              expand: expand,
-            ),
-          ),
-        ),
+        focusBorderRadius: _focusRadius(bout),
+        child: bout != null
+            ? BoutButtonFace(
+                label: label, style: bout!, enabled: onPressed != null)
+            : DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(Radii.button),
+                  border: Border.all(color: AppAccessibility.border(context)),
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                      minHeight: AppAccessibility.minTouchTarget),
+                  child: _ButtonContent(
+                    label: label,
+                    icon: icon,
+                    color: AppColors.textPrimary,
+                    expand: expand,
+                  ),
+                ),
+              ),
       ),
     );
   }
 }
+
+BorderRadius _focusRadius(BoutButtonStyle? bout) =>
+    BorderRadius.circular(bout == null ? Radii.button : BoutSizes.radius);
 
 /// Label and icon shared by both buttons, sized to the room they get.
 ///

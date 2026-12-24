@@ -2071,6 +2071,12 @@ abstract class L {
   /// **'Week complete'**
   String get dashboardWeekDone;
 
+  /// No description provided for @dashboardSessionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{session} done'**
+  String dashboardSessionDone(String session);
+
   /// No description provided for @dashboardRestDay.
   ///
   /// In en, this message translates to:

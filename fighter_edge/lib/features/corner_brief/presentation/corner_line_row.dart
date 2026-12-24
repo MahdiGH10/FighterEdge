@@ -6,8 +6,7 @@ import '../../../routing/app_navigation.dart';
 import '../../../routing/app_router.dart';
 import '../../../theme/app_accessibility.dart';
 import '../../../theme/app_icons.dart';
-import '../../../theme/app_theme.dart';
-import '../../../theme/app_typography.dart';
+import '../../../theme/bout_sheet.dart';
 import '../../../widgets/press_scale.dart';
 import '../../daily_snapshot/presentation/daily_snapshot_builder.dart';
 import '../../edge_fuel/presentation/controllers/edge_fuel_controller.dart';
@@ -19,7 +18,7 @@ import '../../../state/app_state.dart';
 import '../domain/corner_brief.dart';
 
 /// The Corner Brief on Home: the one line the app calculates for today, a
-/// quiet row inside the Today card. When the line is "set up EdgeFuel",
+/// quiet row under the fuel line. When the line is "set up EdgeFuel",
 /// tapping it opens the setup.
 class CornerLineRow extends StatelessWidget {
   const CornerLineRow({super.key});
@@ -43,42 +42,38 @@ class CornerLineRow extends StatelessWidget {
     final line =
         CornerBriefCalculator.line(today: today, target: fuel.target, day: day);
 
-    final secondary = AppAccessibility.textSecondary(context);
-    final lineText = Text(cornerCueText(l, line),
-        semanticsLabel: '${l.cornerBriefTitle}. ${cornerCueText(l, line)}',
-        style: AppType.callout(color: secondary));
-    return Padding(
-      padding: const EdgeInsets.only(top: Insets.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: Insets.xxs),
-            child: Icon(AppIcons.clipboardText,
-                size: IconSizes.inline, color: secondary),
+    final setUp = line.cue == CornerCue.setUpFuel;
+    final text = Text(
+      cornerCueText(l, line),
+      semanticsLabel: '${l.cornerBriefTitle}. ${cornerCueText(l, line)}',
+      style: setUp
+          ? BoutType.bodyStrong()
+          : BoutType.small(color: BoutColors.soft(context)),
+    );
+    if (!setUp) return Semantics(container: true, child: text);
+    return Semantics(
+      container: true,
+      button: true,
+      child: PressScale(
+        onTap: () => AppNavigation.push(context, AppRoutes.fuelSetup,
+            fallbackBuilder: (_) => const EdgeFuelSetupScreen()),
+        pressedScale: 1,
+        focusBorderRadius: BorderRadius.zero,
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
+          child: Padding(
+            padding: const EdgeInsets.only(top: BoutSizes.md),
+            child: Row(
+              children: [
+                Expanded(child: text),
+                const SizedBox(width: BoutSizes.sm),
+                const Icon(AppIcons.caretRight,
+                    size: BoutSizes.icon, color: BoutColors.ink),
+              ],
+            ),
           ),
-          const SizedBox(width: Insets.sm),
-          Expanded(
-            child: line.cue == CornerCue.setUpFuel
-                ? Semantics(
-                    container: true,
-                    button: true,
-                    child: PressScale(
-                      onTap: () => AppNavigation.push(
-                          context, AppRoutes.fuelSetup,
-                          fallbackBuilder: (_) => const EdgeFuelSetupScreen()),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                            minHeight: AppAccessibility.minTouchTarget),
-                        child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: lineText),
-                      ),
-                    ),
-                  )
-                : Semantics(container: true, child: lineText),
-          ),
-        ],
+        ),
       ),
     );
   }

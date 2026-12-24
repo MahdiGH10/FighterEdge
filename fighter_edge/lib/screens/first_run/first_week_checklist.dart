@@ -11,6 +11,9 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_haptics.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_typography.dart';
+import '../../theme/bout_sheet.dart';
+import '../../widgets/bout_sheet.dart';
+import '../../widgets/press_scale.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/stat_card.dart';
 
@@ -81,28 +84,30 @@ class FirstWeekChecklist extends StatelessWidget {
 
     if (compact) {
       if (allDone) return const SizedBox.shrink();
-      return AppCard(
-        padding: EdgeInsets.zero,
-        child: Material(
-          type: MaterialType.transparency,
-          child: ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-            childrenPadding: const EdgeInsets.fromLTRB(
-                Insets.lg, Insets.none, Insets.lg, Insets.sm),
-            title: Text(l.firstWeekTitle, style: AppType.headline()),
-            subtitle: Text(
-                L
-                    .of(context)
-                    .dashboardChecklistProgress(doneCount, items.length),
-                style: AppType.subhead(color: AppColors.textSecondary)),
-            iconColor: AppColors.textSecondary,
-            collapsedIconColor: AppColors.textSecondary,
-            children: [
-              for (var i = 0; i < items.length; i++)
-                _ItemRow(item: items[i], isNext: i == nextIndex),
-            ],
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Material(
+            type: MaterialType.transparency,
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: BoutSizes.sm),
+              shape: const Border(),
+              collapsedShape: const Border(),
+              title: Text(l.firstWeekTitle, style: BoutType.rowStrong()),
+              subtitle: Text(
+                  l.dashboardChecklistProgress(doneCount, items.length),
+                  style: BoutType.small(color: BoutColors.soft(context))),
+              iconColor: BoutColors.ink,
+              collapsedIconColor: BoutColors.ink,
+              children: [
+                for (final (i, item) in items.indexed)
+                  _SheetItem(item: item, isNext: i == nextIndex),
+              ],
+            ),
           ),
-        ),
+          const BoutRule.hair(),
+        ],
       );
     }
 
@@ -174,6 +179,71 @@ class _Item {
     required this.done,
     this.onTap,
   });
+}
+
+/// An item on the bout sheet: a tick box and words, like the rows of the
+/// running order.
+class _SheetItem extends StatelessWidget {
+  const _SheetItem({required this.item, required this.isNext});
+
+  final _Item item;
+  final bool isNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final soft = BoutColors.soft(context);
+    final tappable = !item.done && item.onTap != null;
+    return Semantics(
+      button: tappable,
+      label: item.done
+          ? L.of(context).firstWeekSemanticsDone(item.title)
+          : item.title,
+      hint: item.done ? null : item.subtitle,
+      excludeSemantics: true,
+      onTap: tappable ? item.onTap : null,
+      child: PressScale(
+        onTap: tappable ? item.onTap : null,
+        pressedScale: 1,
+        focusBorderRadius: BorderRadius.zero,
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: BoutSizes.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: BoutTick(done: item.done, size: BoutSizes.rowTick),
+                ),
+                const SizedBox(width: BoutSizes.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.title,
+                          style: isNext
+                              ? BoutType.rowStrong()
+                              : BoutType.row(color: item.done ? soft : null)),
+                      if (isNext)
+                        Text(item.subtitle, style: BoutType.small(color: soft)),
+                    ],
+                  ),
+                ),
+                if (tappable)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(AppIcons.caretRight,
+                        size: BoutSizes.icon, color: BoutColors.ink),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Progress extends StatelessWidget {

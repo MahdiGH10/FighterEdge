@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_icons.dart';
@@ -18,12 +19,10 @@ import '../state/app_state.dart';
 import '../state/first_run_controller.dart';
 import '../theme/app_accessibility.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
-import '../widgets/app_scaffold.dart';
+import '../theme/bout_sheet.dart';
 import '../widgets/access_status.dart';
+import '../widgets/bout_sheet.dart';
 import '../widgets/dev_message_card.dart';
-import '../widgets/stat_card.dart';
 import '../widgets/sync_notice.dart';
 import '../widgets/weekly_target_card.dart';
 import 'auth/verify_email_screen.dart';
@@ -60,78 +59,78 @@ class DashboardScreen extends StatelessWidget {
         upcoming != null && daysBetween(plan.thisWeekStart, upcoming.date) < 7
             ? upcoming
             : null;
-    // The header says what day it is, which is more use than the word
-    // "Dashboard" on the screen the bottom bar already calls Home.
+    // The sheet is headed by the day itself: more use than the word "Home"
+    // on the screen the bottom bar already calls that.
     final locale = Localizations.localeOf(context).toString();
-    // Home answers one question: what do I do today? The list holds the day
-    // and what applies to it; the one action is pinned under it, above the
-    // tab bar, so it never scrolls away.
-    return ScreenScaffold.tab(
-      title: l.dashboardToday,
-      scrollsUnderHeader: true,
-      body: Builder(
-        builder: (context) => Column(
+    final today = TodayView.of(context, onNavigate: onNavigate);
+    final verify =
+        auth.supportsEmailVerification && user != null && !user.emailVerified;
+    final urgent = verify && auth.verificationStage == VerificationStage.urgent;
+    final content = AnnotatedRegion<SystemUiOverlayStyle>(
+      value: BoutColors.barsOnPaper,
+      child: ColoredBox(
+        color: BoutColors.paper,
+        child: Column(
           children: [
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(Insets.lg,
-                    MediaQuery.paddingOf(context).top, Insets.lg, Insets.lg),
-                children: [
-                  // Only while a change was refused by the server.
-                  const SyncNotice(),
-                  Text(DateFormat.MMMEd(locale).format(state.now),
-                      style: AppType.subhead(
-                          color: AppAccessibility.textSecondary(context))),
-                  Text(
-                      user?.displayName.isNotEmpty == true
+              child: SafeArea(
+                bottom: false,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(BoutSizes.margin,
+                      BoutSizes.md, BoutSizes.margin, BoutSizes.xl),
+                  children: [
+                    _SheetHead(
+                      date: DateFormat.MMMEd(locale).format(state.now),
+                      name: user?.displayName.isNotEmpty == true
                           ? user!.displayName
                           : l.dashboardFighter,
-                      style: AppType.title1()),
-                  const SizedBox(height: Insets.lg),
-                  const AccessStatus(),
-                  if (auth.supportsEmailVerification &&
-                      user != null &&
-                      !user.emailVerified) ...[
-                    _VerificationBanner(auth: auth),
-                    const SizedBox(height: Insets.md),
+                    ),
+                    // Only while a change was refused by the server.
+                    const SyncNotice(paper: true),
+                    if (urgent) const _VerifyRow(urgent: true),
+                    const AccessStatus(trial: false),
+                    const DevMessageCard(),
+                    TodayHero(onNavigate: onNavigate),
+                    if (firstRun.isActive)
+                      FirstWeekChecklist(
+                          key: checklistKey,
+                          compact: true,
+                          onStartTour: onStartTour ?? () {},
+                          onLogMeal: () => onNavigate(2),
+                          onTrain: () => onNavigate(1)),
+                    WeeklyTargetCard(
+                      completed: week.completed,
+                      planned: week.planned,
+                      target: week.target,
+                      streakWeeks: streakWeeks,
+                      nextDay: nextThisWeek == null
+                          ? null
+                          : PlanLabels.weekday(context, nextThisWeek.date),
+                      nextTitle: nextThisWeek == null
+                          ? null
+                          : PlanLabels.title(l, nextThisWeek.session),
+                      // On a day off the next session heads the sheet.
+                      showNext: today.state != TodayState.recovery ||
+                          today.session == null,
+                      onOpenWeek: () => onNavigate(1),
+                      onOpenReview: reviewReady
+                          ? () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                  builder: (_) => WeeklyReviewScreen(
+                                      weekStart: reviewWeek)))
+                          : null,
+                    ),
+                    const TodayFuel(),
+                    // One fight line: the countdown while a fight is ahead,
+                    // otherwise the quiet row that adds one. In fight week the
+                    // countdown is at the top of the sheet.
+                    if (today.state != TodayState.fightWeek)
+                      const FightCountdownSection(),
+                    const AddFightRow(),
+                    if (verify && !urgent) const _VerifyRow(urgent: false),
+                    const AccessStatus(readOnly: false),
                   ],
-                  const DevMessageCard(),
-                  if (firstRun.isActive) ...[
-                    FirstWeekChecklist(
-                        key: checklistKey,
-                        compact: true,
-                        onStartTour: onStartTour ?? () {},
-                        onLogMeal: () => onNavigate(2),
-                        onTrain: () => onNavigate(1)),
-                    const SizedBox(height: Insets.md),
-                  ],
-                  TodayHero(onNavigate: onNavigate),
-                  const SizedBox(height: Insets.md),
-                  WeeklyTargetCard(
-                    completed: week.completed,
-                    planned: week.planned,
-                    target: week.target,
-                    streakWeeks: streakWeeks,
-                    nextDay: nextThisWeek == null
-                        ? null
-                        : PlanLabels.weekday(context, nextThisWeek.date),
-                    nextTitle: nextThisWeek == null
-                        ? null
-                        : PlanLabels.title(l, nextThisWeek.session),
-                    onOpenWeek: () => onNavigate(1),
-                    onOpenReview: reviewReady
-                        ? () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    WeeklyReviewScreen(weekStart: reviewWeek)))
-                        : null,
-                  ),
-                  const SizedBox(height: Insets.md),
-                  // One fight line: the countdown while a fight is ahead,
-                  // otherwise the quiet row that adds one.
-                  const FightCountdownSection(),
-                  const AddFightRow(),
-                ],
+                ),
               ),
             ),
             TodayActionBar(onNavigate: onNavigate),
@@ -139,33 +138,58 @@ class DashboardScreen extends StatelessWidget {
         ),
       ),
     );
+    if (Scaffold.maybeOf(context) != null) return content;
+    return Scaffold(backgroundColor: BoutColors.paper, body: content);
   }
 }
 
-class _VerificationBanner extends StatelessWidget {
-  final AuthController auth;
-  const _VerificationBanner({required this.auth});
+/// The date, the athlete, and the heavy rule that starts the sheet.
+class _SheetHead extends StatelessWidget {
+  const _SheetHead({required this.date, required this.name});
+
+  final String date;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // A long name takes a line of its own.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: BoutSizes.lg,
+            children: [
+              Text(date, style: BoutType.date()),
+              Text(name, style: BoutType.date(color: BoutColors.soft(context))),
+            ],
+          ),
+          const SizedBox(height: BoutSizes.md),
+          const BoutRule.thick(),
+        ],
+      );
+}
+
+/// Colour never carries this alone: an icon and the words say it too.
+class _VerifyRow extends StatelessWidget {
+  const _VerifyRow({required this.urgent});
+
+  final bool urgent;
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final urgent = auth.verificationStage == VerificationStage.urgent;
-    final tone = urgent ? AppColors.negative : AppColors.warning;
-    // Colour never carries this alone: an icon and the words say it too.
-    return AppCard(
-        accent: tone,
-        padding: const EdgeInsets.all(Insets.md),
-        onTap: () => AppNavigation.push(context, AppRoutes.verifyEmail,
-            fallbackBuilder: (_) => const VerifyEmailScreen()),
-        child: Row(children: [
-          Icon(AppIcons.warning, size: IconSizes.row, color: tone),
-          const SizedBox(width: Insets.md),
-          Expanded(
-              child: Text(
-                  urgent ? l.dashboardConfirmEmail : l.dashboardVerifyEmail,
-                  style: AppType.callout())),
-          const Icon(AppIcons.caretRight,
-              size: IconSizes.row, color: AppColors.textSecondary),
-        ]));
+    final row = BoutLinkRow(
+      title: urgent ? l.dashboardConfirmEmail : l.dashboardVerifyEmail,
+      icon: AppIcons.warning,
+      iconColor: BoutColors.warning,
+      onTap: () => AppNavigation.push(context, AppRoutes.verifyEmail,
+          fallbackBuilder: (_) => const VerifyEmailScreen()),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children:
+          urgent ? [row, const BoutRule.hair()] : [const BoutRule.hair(), row],
+    );
   }
 }
 

@@ -1150,6 +1150,11 @@ class LDe extends L {
   String get dashboardWeekDone => 'Woche abgeschlossen';
 
   @override
+  String dashboardSessionDone(String session) {
+    return '$session erledigt';
+  }
+
+  @override
   String get dashboardRestDay => 'Ruhetag';
 
   @override
@@ -3413,7 +3418,7 @@ class LDe extends L {
   String get sessionPlayerSkip => 'Überspringen';
 
   @override
-  String get sessionPlayerPause => 'Pause';
+  String get sessionPlayerPause => 'Anhalten';
 
   @override
   String get sessionPlayerResume => 'Weiter';

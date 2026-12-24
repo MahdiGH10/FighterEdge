@@ -60,6 +60,7 @@ import 'training/reaction/tts_coach_voice.dart';
 import 'theme/app_accessibility.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
+import 'theme/bout_sheet.dart';
 import 'widgets/brand_logo.dart';
 import 'widgets/premium_effects.dart';
 import 'widgets/primary_button.dart';
@@ -507,8 +508,12 @@ class _FighterEdgeMaterialAppState extends State<_FighterEdgeMaterialApp> {
       localizationsDelegates: L.localizationsDelegates,
       supportedLocales: L.supportedLocales,
       routerConfig: _router,
-      builder: (context, child) => GlassPolicyHost(
-        child: AppAccessibility.builder(context, child),
+      // Light status bar icons unless a screen on paper says otherwise.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: BoutColors.barsOnDark,
+        child: GlassPolicyHost(
+          child: AppAccessibility.builder(context, child),
+        ),
       ),
     );
   }

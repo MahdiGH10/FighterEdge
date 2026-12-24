@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../theme/app_icons.dart';
 
 import '../controllers/auth_controller.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../models/dev_message.dart';
-import '../theme/app_accessibility.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
-import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
+import '../theme/bout_sheet.dart';
+import '../widgets/bout_sheet.dart';
 import '../widgets/premium_effects.dart';
 import '../widgets/primary_button.dart';
-import '../widgets/stat_card.dart';
 
 /// Shows a note the developer left on this account — once.
 ///
@@ -81,47 +77,25 @@ class _DevMessageCardState extends State<DevMessageCard> {
 
     final l = L.of(context);
     return PremiumReveal(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: Insets.lg),
-        child: AppCard(
-          accent: AppColors.premium,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(AppIcons.megaphoneSimple,
-                      size: IconSizes.inline, color: AppColors.premium),
-                  const SizedBox(width: Insets.sm),
-                  Expanded(
-                    child: Text(
-                      l.devMessageFrom(message.from),
-                      style: AppType.micro(
-                        weight: FontWeight.w800,
-                        color: AppAccessibility.textMuted(context),
-                        spacing: .8,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Insets.sm),
-              Text(message.title, style: AppType.title2()),
-              const SizedBox(height: Insets.xs),
-              Text(
-                message.body,
-                style: AppType.callout(
-                    color: AppAccessibility.textSecondary(context)),
-              ),
-              const SizedBox(height: Insets.md),
-              GhostButton(
-                l.devMessageGotIt,
-                expand: true,
-                onPressed: () => _dismiss(user.id, message),
-              ),
-            ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: BoutSizes.md),
+          Text(l.devMessageFrom(message.from), style: BoutType.label()),
+          const SizedBox(height: BoutSizes.xs),
+          Text(message.title, style: BoutType.figure()),
+          const SizedBox(height: BoutSizes.xs),
+          Text(message.body, style: BoutType.body()),
+          const SizedBox(height: BoutSizes.md),
+          GhostButton(
+            l.devMessageGotIt,
+            bout: BoutButtonStyle.outline(),
+            expand: true,
+            onPressed: () => _dismiss(user.id, message),
           ),
-        ),
+          const SizedBox(height: BoutSizes.lg),
+          const BoutRule.thin(),
+        ],
       ),
     );
   }

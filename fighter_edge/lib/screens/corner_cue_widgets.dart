@@ -70,18 +70,7 @@ class CornerCueTeaser extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      onTap: () => AppNavigation.push(
-        context,
-        AppRoutes.paywall,
-        extra: const PaywallRouteArgs(
-          highlight: Feature.cornerCoach,
-          trigger: PaywallTrigger.cornerCoach,
-        ),
-        fallbackBuilder: (_) => const PaywallScreen(
-          highlight: Feature.cornerCoach,
-          trigger: PaywallTrigger.cornerCoach,
-        ),
-      ),
+      onTap: () => openCornerPaywall(context),
       child: Row(
         children: [
           const Icon(AppIcons.megaphoneSimple,
@@ -100,3 +89,17 @@ class CornerCueTeaser extends StatelessWidget {
     );
   }
 }
+
+/// What the corner between rounds is part of.
+void openCornerPaywall(BuildContext context) => AppNavigation.push<void>(
+      context,
+      AppRoutes.paywall,
+      extra: const PaywallRouteArgs(
+        highlight: Feature.cornerCoach,
+        trigger: PaywallTrigger.cornerCoach,
+      ),
+      fallbackBuilder: (_) => const PaywallScreen(
+        highlight: Feature.cornerCoach,
+        trigger: PaywallTrigger.cornerCoach,
+      ),
+    );

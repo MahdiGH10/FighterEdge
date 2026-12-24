@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
-import '../theme/app_accessibility.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
-import 'primary_button.dart';
-import 'stat_card.dart';
+import '../theme/app_icons.dart';
+import '../theme/bout_sheet.dart';
+import 'bout_sheet.dart';
+import 'fit_text.dart';
+import 'press_scale.dart';
 
-/// This week against the weekly target: "3 of 5 done", what is next, and the
-/// week streak. Tapping it opens the week to act on. Rest days are not in the
+/// This week against the weekly target: "3 of 5 done" with a box per session,
+/// what is next, and the week streak. Tapping it opens the week to act on. Rest days are not in the
 /// numbers: only planned sessions count, and nothing here ever says "missed".
 class WeeklyTargetCard extends StatelessWidget {
   const WeeklyTargetCard({
@@ -20,6 +19,7 @@ class WeeklyTargetCard extends StatelessWidget {
     required this.streakWeeks,
     this.nextDay,
     this.nextTitle,
+    this.showNext = true,
     required this.onOpenWeek,
     this.onOpenReview,
   });
@@ -34,6 +34,9 @@ class WeeklyTargetCard extends StatelessWidget {
   /// The next session this week ("Thu", "Skill session"), if any.
   final String? nextDay;
   final String? nextTitle;
+
+  /// Off when the sheet already names the next session above.
+  final bool showNext;
   final VoidCallback onOpenWeek;
 
   /// Set on review days while the week has not been reviewed.
@@ -42,7 +45,6 @@ class WeeklyTargetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final secondary = AppAccessibility.textSecondary(context);
     final headline = planned == 0
         ? l.weeklyCardRestWeek
         : l.weeklyCardProgress(completed, planned);
@@ -53,60 +55,91 @@ class WeeklyTargetCard extends StatelessWidget {
             : completed >= planned
                 ? l.weeklyCardAllDone
                 : l.weeklyCardNothingLeft;
-    final progress = planned == 0 ? 0.0 : (completed / planned).clamp(0.0, 1.0);
     final details = [
       if (planned > 0 && target < planned) l.weeklyCardTarget(target),
       if (streakWeeks > 0) l.weeklyCardStreak(streakWeeks),
     ];
-    return AppCard(
-      onTap: onOpenWeek,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l.weeklyCardTitle.toUpperCase(),
-              style: AppType.micro(color: AppAccessibility.textMuted(context))),
-          const SizedBox(height: Insets.xs),
-          Text(headline, style: AppType.title1()),
-          const SizedBox(height: Insets.xs),
-          Text(next, style: AppType.callout(color: secondary)),
-          if (planned > 0) ...[
-            const SizedBox(height: Insets.md),
-            // The fill is the crimson-to-ember progress ramp; the card itself
-            // stays neutral so Today's action is the one crimson control.
-            ExcludeSemantics(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(Radii.chip),
-                child: SizedBox(
-                  height: Insets.sm,
-                  child: ColoredBox(
-                    color: AppColors.track,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FractionallySizedBox(
-                        widthFactor: progress,
-                        heightFactor: 1,
-                        child: const DecoratedBox(
-                          decoration:
-                              BoxDecoration(gradient: AppColors.progressRamp),
+    final soft = BoutType.small(color: BoutColors.soft(context));
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.weeklyCardTitle.toUpperCase(), style: BoutType.label()),
+        const SizedBox(height: BoutSizes.xs),
+        Text(headline, style: BoutType.figure()),
+      ],
+    );
+    final ticks = BoutTicks(done: completed, total: planned);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          container: true,
+          button: true,
+          child: PressScale(
+            onTap: onOpenWeek,
+            pressedScale: 1,
+            focusBorderRadius: BorderRadius.zero,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: BoutSizes.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LayoutBuilder(builder: (context, constraints) {
+                    final fits =
+                        FitText.widthOf(context, headline, BoutType.figure()) +
+                                BoutSizes.lg +
+                                BoutTicks.widthOf(planned) <=
+                            constraints.maxWidth;
+                    return fits
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded(child: words),
+                              ticks,
+                            ],
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              words,
+                              const SizedBox(height: BoutSizes.sm),
+                              ticks,
+                            ],
+                          );
+                  }),
+                  const SizedBox(height: BoutSizes.xs),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (showNext) Text(next, style: soft),
+                            for (final detail in details)
+                              Text(detail, style: soft),
+                          ],
                         ),
                       ),
-                    ),
+                      // Opens the week in Train.
+                      const Icon(AppIcons.caretRight,
+                          size: BoutSizes.icon, color: BoutColors.ink),
+                    ],
                   ),
-                ),
+                ],
               ),
             ),
-          ],
-          if (details.isNotEmpty) ...[
-            const SizedBox(height: Insets.sm),
-            Text(details.join(' · '), style: AppType.subhead(color: secondary)),
-          ],
-          if (onOpenReview != null) ...[
-            const SizedBox(height: Insets.md),
-            GhostButton(l.weeklyCardReview,
-                expand: true, onPressed: onOpenReview),
-          ],
-        ],
-      ),
+          ),
+        ),
+        if (onOpenReview != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: BoutSizes.lg),
+            child: BoutLinkRow(
+              title: l.weeklyCardReview,
+              filled: true,
+              onTap: onOpenReview!,
+            ),
+          ),
+      ],
     );
   }
 }

@@ -114,6 +114,11 @@ flutter:
           weight: 600
         - asset: assets/fonts/barlow/Barlow-Bold.ttf
           weight: 700
+    # Schibsted Grotesk (OFL), variable wght 400-900: every word and number of
+    # the bout sheet look (lib/theme/bout_sheet.dart). No `weight:`, see above.
+    - family: SchibstedGrotesk
+      fonts:
+        - asset: assets/fonts/schibsted/SchibstedGrotesk-Variable.ttf
     # Phosphor icons (MIT), vendored; see lib/theme/app_icons.dart.
     - family: PhosphorRegular
       fonts:

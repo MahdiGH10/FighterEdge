@@ -5,6 +5,8 @@ import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../theme/bout_sheet.dart';
+import 'bout_sheet.dart';
 import 'glass_surface.dart';
 import 'press_scale.dart';
 
@@ -32,19 +34,35 @@ class AppBottomNav extends StatelessWidget {
   /// marks) can find where each tab sits on screen.
   final List<GlobalKey>? itemKeys;
 
+  /// The bout sheet look: solid paper with a hairline on top and a thick ink
+  /// line over the open tab. For the tabs that stand on paper.
+  final bool paper;
+
   const AppBottomNav({
     super.key,
     required this.items,
     required this.currentIndex,
     required this.onTap,
     this.itemKeys,
+    this.paper = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GlassSurface(
-      kind: GlassKind.nav,
-      child: SafeArea(
+    if (paper) {
+      return ColoredBox(
+        color: BoutColors.paper,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [const BoutRule.hair(), _row()],
+        ),
+      );
+    }
+    return GlassSurface(kind: GlassKind.nav, child: _row());
+  }
+
+  Widget _row() => SafeArea(
         top: false,
         child: Row(
           children: [
@@ -55,23 +73,26 @@ class AppBottomNav extends StatelessWidget {
                   child: _NavButton(
                     item: items[i],
                     selected: i == currentIndex,
+                    paper: paper,
                     onTap: () => onTap(i),
                   ),
                 ),
               ),
           ],
         ),
-      ),
-    );
-  }
+      );
 }
 
 class _NavButton extends StatelessWidget {
   final NavItem item;
   final bool selected;
+  final bool paper;
   final VoidCallback onTap;
   const _NavButton(
-      {required this.item, required this.selected, required this.onTap});
+      {required this.item,
+      required this.selected,
+      required this.paper,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -90,57 +111,105 @@ class _NavButton extends StatelessWidget {
         onTap: onTap,
         haptic: AppHaptics.selection,
         pressedScale: 0.94,
-        child: Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            Container(
-              constraints: const BoxConstraints(minHeight: 56),
-              padding: const EdgeInsets.fromLTRB(
-                  Insets.xs, Insets.sm, Insets.xs, Insets.xs),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+        child: paper
+            ? _paperFace(context)
+            : Stack(
+                alignment: Alignment.topCenter,
                 children: [
-                  Icon(
-                    selected ? (item.activeIcon ?? item.icon) : item.icon,
-                    size: 24,
-                    color: color,
-                  ),
-                  const SizedBox(height: Insets.xxs),
-                  SizedBox(
-                    height: Insets.md + Insets.xxs,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        item.label,
-                        maxLines: 1,
-                        style: AppAccessibility.adjustStyle(
-                          context,
-                          AppType.micro(
-                            weight:
-                                selected ? FontWeight.w700 : FontWeight.w500,
-                            color: color,
+                  Container(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    padding: const EdgeInsets.fromLTRB(
+                        Insets.xs, Insets.sm, Insets.xs, Insets.xs),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          selected ? (item.activeIcon ?? item.icon) : item.icon,
+                          size: 24,
+                          color: color,
+                        ),
+                        const SizedBox(height: Insets.xxs),
+                        SizedBox(
+                          height: Insets.md + Insets.xxs,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              item.label,
+                              maxLines: 1,
+                              style: AppAccessibility.adjustStyle(
+                                context,
+                                AppType.micro(
+                                  weight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: color,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
+                    ),
+                  ),
+                  AnimatedContainer(
+                    duration: reduceMotion ? Duration.zero : MotionTokens.fast,
+                    // Not the spring: an overshoot would push the width below zero.
+                    curve: MotionTokens.count,
+                    width: selected ? 24 : 0,
+                    height: 2,
+                    decoration: const BoxDecoration(
+                      gradient: AppColors.progressRamp,
+                      borderRadius: BorderRadius.all(Radius.circular(2)),
                     ),
                   ),
                 ],
               ),
-            ),
-            AnimatedContainer(
-              duration: reduceMotion ? Duration.zero : MotionTokens.fast,
-              // Not the spring: an overshoot would push the width below zero.
-              curve: MotionTokens.count,
-              width: selected ? 24 : 0,
-              height: 2,
-              decoration: const BoxDecoration(
-                gradient: AppColors.progressRamp,
-                borderRadius: BorderRadius.all(Radius.circular(2)),
-              ),
-            ),
-          ],
-        ),
       )),
+    );
+  }
+
+  Widget _paperFace(BuildContext context) {
+    final color = selected ? BoutColors.ink : BoutColors.soft(context);
+    // The label grows with the text size as far as a quarter of the screen
+    // lets it.
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        Container(
+          constraints: const BoxConstraints(minHeight: BoutSizes.navHeight),
+          padding: const EdgeInsets.fromLTRB(
+              BoutSizes.xs, BoutSizes.sm, BoutSizes.xs, BoutSizes.xs),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                selected ? (item.activeIcon ?? item.icon) : item.icon,
+                size: BoutSizes.navIcon,
+                color: color,
+              ),
+              const SizedBox(height: Insets.xxs),
+              SizedBox(
+                height: BoutSizes.navLabel * scale,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    style: BoutType.nav(color: color, selected: selected),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (selected)
+          const SizedBox(
+            width: BoutSizes.navLineWidth,
+            height: BoutSizes.navLine,
+            child: ColoredBox(color: BoutColors.ink),
+          ),
+      ],
     );
   }
 }

@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import 'bout_sheet.dart';
 
 /// One line that appears only while a change was refused by the server, with
 /// a way to send it again. Shared by Home and Fuel so the athlete hears about
@@ -19,13 +20,35 @@ class SyncNotice extends StatelessWidget {
   /// Space below the notice when it shows; nothing when it doesn't.
   final double bottomSpacing;
 
-  const SyncNotice({super.key, this.bottomSpacing = Insets.md});
+  /// A row of the bout sheet (Home). Off: the amber box of the dark screens.
+  final bool paper;
+
+  const SyncNotice(
+      {super.key, this.bottomSpacing = Insets.md, this.paper = false});
 
   @override
   Widget build(BuildContext context) {
     final sync = context.watch<SyncTracker>();
     if (!sync.hasFailure && !sync.isRetrying) return const SizedBox.shrink();
     final l = L.of(context);
+    if (paper) {
+      return Semantics(
+        liveRegion: true,
+        container: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BoutNotice(
+              icon: AppIcons.cloudSlash,
+              message: l.syncNotSaved,
+              action: sync.isRetrying ? l.syncRetrying : l.syncRetry,
+              onAction: sync.isRetrying ? null : sync.retry,
+            ),
+            const BoutRule.hair(),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: EdgeInsets.only(bottom: bottomSpacing),
       child: Semantics(

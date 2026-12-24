@@ -446,6 +446,10 @@
   "dashboardToday": "Today",
   "dashboardNoPlan": "No sessions planned",
   "dashboardWeekDone": "Week complete",
+  "dashboardSessionDone": "{session} done",
+  "@dashboardSessionDone": {
+    "placeholders": {"session": {"type": "String"}}
+  },
   "dashboardRestDay": "Rest day",
   "dashboardRecovery": "Your planned sessions are done. Take time to recover.",
   "dashboardPlanHint": "Open Train to set up your week.",
