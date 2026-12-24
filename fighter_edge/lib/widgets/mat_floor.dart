@@ -118,8 +118,7 @@ class _SessionFloorPainter extends CustomPainter {
         // A slab cut by the screen's edge goes on in the next row: it runs
         // off the edge instead of ending at a seam.
         final startsAtEdge = from - rowStart < .001;
-        final endsAtEdge =
-            rowStart + SessionFloor.minutesPerRow - to < .001;
+        final endsAtEdge = rowStart + SessionFloor.minutesPerRow - to < .001;
         var rect = Rect.fromLTRB(
           startsAtEdge ? 0 : (from - rowStart) * perMinute + half,
           top,
@@ -198,8 +197,7 @@ class _FightWeekPainter extends CustomPainter {
       } else {
         canvas.drawRect(
           rect,
-          Paint()
-            ..color = i + 1 == day ? MatColors.pale : MatColors.light,
+          Paint()..color = i + 1 == day ? MatColors.pale : MatColors.light,
         );
       }
     }
@@ -314,6 +312,7 @@ class StageFloor extends StatefulWidget {
     required this.gone,
     required this.field,
     required this.height,
+    this.left,
   });
 
   final StageMats mats;
@@ -323,13 +322,16 @@ class StageFloor extends StatefulWidget {
   final MatField field;
   final double height;
 
+  /// Colour of the mats still lit, when it is not the field's own.
+  final Color? left;
+
   @override
   State<StageFloor> createState() => _StageFloorState();
 }
 
 class _StageFloorState extends State<StageFloor> with TickerProviderStateMixin {
-  late final AnimationController _lay = AnimationController(
-      vsync: this, duration: MatMotion.layFloor, value: 1);
+  late final AnimationController _lay =
+      AnimationController(vsync: this, duration: MatMotion.layFloor, value: 1);
   late final AnimationController _fade =
       AnimationController(vsync: this, duration: MatMotion.matFade, value: 1);
 
@@ -376,6 +378,7 @@ class _StageFloorState extends State<StageFloor> with TickerProviderStateMixin {
               mats: widget.mats,
               gone: widget.gone,
               field: widget.field,
+              left: widget.left ?? widget.field.matLeft,
               lay: _lay,
               fade: _fade,
             ),
@@ -390,6 +393,7 @@ class _StageFloorPainter extends CustomPainter {
     required this.mats,
     required this.gone,
     required this.field,
+    required this.left,
     required this.lay,
     required this.fade,
   }) : super(repaint: Listenable.merge([lay, fade]));
@@ -397,6 +401,7 @@ class _StageFloorPainter extends CustomPainter {
   final StageMats mats;
   final int gone;
   final MatField field;
+  final Color left;
   final Animation<double> lay;
   final Animation<double> fade;
 
@@ -408,8 +413,8 @@ class _StageFloorPainter extends CustomPainter {
     final width = (size.width - (columns - 1) * seam) / columns;
     final height = (size.height - (rows - 1) * seam) / rows;
     final over = gone ~/ mats.seconds;
-    final step = MatMotion.layRow.inMilliseconds /
-        MatMotion.layFloor.inMilliseconds;
+    final step =
+        MatMotion.layRow.inMilliseconds / MatMotion.layFloor.inMilliseconds;
     for (var i = 0; i < mats.count; i++) {
       final row = i ~/ columns;
       if (lay.value < math.min(row * step, .8)) continue;
@@ -419,24 +424,22 @@ class _StageFloorPainter extends CustomPainter {
         width,
         height,
       );
-      final left = Paint()..color = field.matLeft;
+      final lit = Paint()..color = left;
       final dark = Paint()..color = field.matGone;
       if (i > over || gone <= 0) {
-        canvas.drawRect(rect, left);
+        canvas.drawRect(rect, lit);
       } else if (i < over) {
         canvas.drawRect(rect, dark);
         if (i == over - 1 && fade.value < 1) {
           final last = width * (mats.seconds - 1) / mats.seconds;
           canvas.drawRect(
-            Rect.fromLTRB(
-                rect.left + last, rect.top, rect.right, rect.bottom),
-            Paint()
-              ..color = Color.lerp(field.matLeft, field.matGone, fade.value)!,
+            Rect.fromLTRB(rect.left + last, rect.top, rect.right, rect.bottom),
+            Paint()..color = Color.lerp(left, field.matGone, fade.value)!,
           );
         }
       } else {
         final part = (gone % mats.seconds) / mats.seconds;
-        canvas.drawRect(rect, left);
+        canvas.drawRect(rect, lit);
         canvas.drawRect(
           Rect.fromLTWH(rect.left, rect.top, width * part, height),
           dark,
@@ -447,5 +450,8 @@ class _StageFloorPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StageFloorPainter old) =>
-      old.mats != mats || old.gone != gone || old.field != field;
+      old.mats != mats ||
+      old.gone != gone ||
+      old.field != field ||
+      old.left != left;
 }

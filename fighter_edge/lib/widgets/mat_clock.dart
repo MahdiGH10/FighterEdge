@@ -49,13 +49,16 @@ class MatClock extends StatelessWidget {
             double size) =>
         MatMeasure.width(context, p.text, p.style(size, color),
             scaler: TextScaler.noScaling);
-    final natural = parts.fold(0.0, (sum, p) => sum + widthOf(p, size));
+    final bearing = secondsOnly ? MatType.lastBearing : MatType.digitBearing;
+    final natural = parts.fold(0.0, (sum, p) => sum + widthOf(p, size)) -
+        2 * bearing * size;
     final fitted = natural > maxWidth ? size * maxWidth / natural * .99 : size;
     final height = size * MatType.digitHeight;
-    final baseline = MatMeasure.baseline(
-        context, '0', parts.first.style(fitted, color));
+    final baseline =
+        MatMeasure.baseline(context, '0', parts.first.style(fitted, color));
 
-    var left = 0.0;
+    // The digits stand on the margin, not on the empty side of their box.
+    var left = -fitted * bearing;
     final children = <Widget>[];
     for (final part in parts) {
       children.add(Positioned(

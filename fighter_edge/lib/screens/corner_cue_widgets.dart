@@ -9,7 +9,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../theme/mat_theme.dart';
 import '../training/corner_cues.dart';
+import '../widgets/press_scale.dart';
 import '../widgets/stat_card.dart';
 import 'paywall_screen.dart';
 
@@ -70,18 +72,7 @@ class CornerCueTeaser extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      onTap: () => AppNavigation.push(
-        context,
-        AppRoutes.paywall,
-        extra: const PaywallRouteArgs(
-          highlight: Feature.cornerCoach,
-          trigger: PaywallTrigger.cornerCoach,
-        ),
-        fallbackBuilder: (_) => const PaywallScreen(
-          highlight: Feature.cornerCoach,
-          trigger: PaywallTrigger.cornerCoach,
-        ),
-      ),
+      onTap: () => _openCornerCoach(context),
       child: Row(
         children: [
           const Icon(AppIcons.megaphoneSimple,
@@ -96,6 +87,83 @@ class CornerCueTeaser extends StatelessWidget {
           ),
           Icon(AppIcons.caretRight, color: AppAccessibility.textMuted(context)),
         ],
+      ),
+    );
+  }
+}
+
+void _openCornerCoach(BuildContext context) => AppNavigation.push(
+      context,
+      AppRoutes.paywall,
+      extra: const PaywallRouteArgs(
+        highlight: Feature.cornerCoach,
+        trigger: PaywallTrigger.cornerCoach,
+      ),
+      fallbackBuilder: (_) => const PaywallScreen(
+        highlight: Feature.cornerCoach,
+        trigger: PaywallTrigger.cornerCoach,
+      ),
+    );
+
+/// The corner's note as it stands on the rest floor of the session player:
+/// the note large enough to read while breathing hard, the recovery line
+/// under it.
+class CornerNote extends StatelessWidget {
+  const CornerNote({super.key, required this.cue, this.small = false});
+
+  final CornerCue cue;
+
+  /// A small phone: the note steps down so that it fits.
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) {
+    final field = MatField.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(L.of(context).timerYourCorner,
+              style: MatType.body(color: field.soft, strong: true)),
+          const SizedBox(height: Insets.xxs),
+          Text(cue.tactical,
+              style: MatType.note(
+                  small ? MatType.noteSmall : MatType.noteLarge, field.ink)),
+          const SizedBox(height: Insets.sm),
+          Text(cue.recovery, style: MatType.body(color: field.ink)),
+        ],
+      ),
+    );
+  }
+}
+
+/// The same place for a free account: one row of text, never a lock.
+class CornerNoteTeaser extends StatelessWidget {
+  const CornerNoteTeaser({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final field = MatField.of(context);
+    return Semantics(
+      button: true,
+      child: PressScale(
+        onTap: () => _openCornerCoach(context),
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(L.of(context).timerCornerTeaser,
+                    style: MatType.body(color: field.ink)),
+              ),
+              const SizedBox(width: Insets.sm),
+              Icon(AppIcons.caretRight,
+                  size: IconSizes.inline, color: field.soft),
+            ],
+          ),
+        ),
       ),
     );
   }

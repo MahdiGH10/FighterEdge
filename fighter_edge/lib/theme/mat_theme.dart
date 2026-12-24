@@ -224,6 +224,10 @@ class MatType {
   static const double digitWidth = .525;
   static const double colonWidth = .222;
 
+  /// Empty space left of a digit in the two cuts, for a size of 1.
+  static const double digitBearing = .028;
+  static const double lastBearing = .07;
+
   static TextStyle phase(double size, Color color) =>
       _display(size, width: 100, color: color, line: size * 1.1);
 
@@ -247,6 +251,8 @@ class MatType {
   // --- Barlow ----------------------------------------------------------------
 
   /// The corner's note in a rest: read at arm's length, breathing hard.
+  static const double noteLarge = 26;
+  static const double noteSmall = 21;
   static TextStyle note(double size, Color color) =>
       _reading(size, size * 1.19, FontWeight.w600, color);
 

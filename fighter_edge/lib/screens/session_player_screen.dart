@@ -529,8 +529,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   /// The next few work stages. Rests are left out, and so is the stage a
   /// rest has just announced.
-  List<Widget> _comingUp(
-      L l, SessionPlayerSnapshot snapshot, MatField field) {
+  List<Widget> _comingUp(L l, SessionPlayerSnapshot snapshot, MatField field) {
     final stages = _player.stages;
     final first =
         snapshot.stageIndex + (snapshot.stage?.isRest ?? false ? 2 : 1);
@@ -640,14 +639,17 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final l = L.of(context);
     final small = MediaQuery.sizeOf(context).height < MatSizes.smallScreen;
     final metrics = small ? _PlayerMetrics.small : _PlayerMetrics.regular;
-    final width = box.maxWidth - 2 * MatSizes.margin;
+    // Inside the danger zone everything moves in a little, clear of the line.
+    final margin = lastTen && snapshot.isRunning
+        ? MatSizes.margin + Insets.sm
+        : MatSizes.margin;
+    final width = box.maxWidth - 2 * margin;
     final phase = _phase(l, snapshot);
 
     final skipStyle = MatType.row(strong: true);
     final skipWidth = max(
       _PlayerMetrics.skipWidth,
-      MatMeasure.width(context, l.sessionPlayerSkip, skipStyle) +
-          2 * Insets.md,
+      MatMeasure.width(context, l.sessionPlayerSkip, skipStyle) + 2 * Insets.md,
     );
     final wordWidth = width - skipWidth - Insets.md;
     final large = AppAccessibility.isLargeText(context);
@@ -667,30 +669,33 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final long = _seconds(stage.length) >= 600;
     final digits = long ? 4 : 3;
     final byWidth = width /
-        (digits * MatType.digitWidth + MatType.colonWidth) *
+        (digits * MatType.digitWidth +
+            MatType.colonWidth -
+            2 * MatType.digitBearing) *
         _PlayerMetrics.clockFill;
-    final clockSize = lastTen
-        ? metrics.lastTenSize
-        : min(byWidth, long ? metrics.longClockMax : metrics.clockMax);
-    final clockHeight = clockSize * MatType.digitHeight;
-
-    final fixed = _PlayerMetrics.header +
+    final around = _PlayerMetrics.header +
         MatSizes.strip +
         MatSizes.seam +
         metrics.floorGap +
         head.height +
         metrics.clockGap +
-        clockHeight +
         metrics.cueGap(rest: stage.isRest) +
         metrics.pauseGap +
         metrics.pause +
         metrics.bottom;
+    // The last seconds leave room for their ten mats, however large the text.
+    final clockSize = lastTen
+        ? min(
+            metrics.lastTenSize,
+            (box.maxHeight - around - _PlayerMetrics.restFloorLarge) /
+                MatType.digitHeight)
+        : min(byWidth, long ? metrics.longClockMax : metrics.clockMax);
+    final fixed = around + clockSize * MatType.digitHeight;
     final wanted = large
         ? (stage.isRest
             ? _PlayerMetrics.restFloorLarge
             : _PlayerMetrics.workFloorLarge)
-        : box.maxWidth *
-            (stage.isRest ? metrics.restFloor : metrics.workFloor);
+        : box.maxWidth * (stage.isRest ? metrics.restFloor : metrics.workFloor);
     final room = box.maxHeight -
         fixed -
         (lastTen ? 0 : (stage.isRest ? metrics.restCues : metrics.workCues));
@@ -699,6 +704,16 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final inset = lastTen && snapshot.isRunning
         ? MatSizes.dangerFrame + MatSizes.dangerLine
         : 0.0;
+    // On a phone without a home indicator Pause gives up its lowest edge to
+    // the frame; its top stays where the thumb knows it.
+    final lift = inset == 0
+        ? 0.0
+        : max(
+            0.0,
+            inset +
+                Insets.sm -
+                metrics.bottom -
+                MediaQuery.paddingOf(this.context).bottom);
     final gone = lastTen
         ? StageMats.lastTen.count - _shownSeconds
         : _seconds(stage.length) - _shownSeconds;
@@ -706,7 +721,11 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: _PlayerMetrics.header, child: _header(l, field)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: margin - MatSizes.margin),
+          child:
+              SizedBox(height: _PlayerMetrics.header, child: _header(l, field)),
+        ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: inset),
           child: Column(
@@ -718,6 +737,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
                 mats: lastTen ? StageMats.lastTen : StageMats.of(stage.length),
                 gone: gone,
                 field: field,
+                // The mats of a timed block keep the colour they have on Home.
+                left: field == MatField.floor && stage.round == null
+                    ? MatColors.light
+                    : null,
                 height: floor,
               ),
             ],
@@ -725,7 +748,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         ),
         SizedBox(height: metrics.floorGap),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: MatSizes.margin),
+          padding: EdgeInsets.symmetric(horizontal: margin),
           child: _PhaseHead(
             word: phase.word,
             line: phase.line,
@@ -745,7 +768,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         ),
         SizedBox(height: metrics.clockGap),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: MatSizes.margin),
+          padding: EdgeInsets.symmetric(horizontal: margin),
           child: MatClock(
             seconds: _shownSeconds,
             size: clockSize,
@@ -772,12 +795,12 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         ),
         SizedBox(height: metrics.pauseGap),
         Padding(
-          padding: EdgeInsets.fromLTRB(
-              MatSizes.margin, 0, MatSizes.margin, metrics.bottom),
+          padding:
+              EdgeInsets.fromLTRB(margin, 0, margin, metrics.bottom + lift),
           child: PrimaryButton(
             snapshot.isRunning ? l.sessionPlayerPause : l.sessionPlayerResume,
             expand: true,
-            minHeight: metrics.pause,
+            minHeight: metrics.pause - lift,
             labelStyle: MatType.playerButton(),
             // Running, the button stays back; only Resume is lit.
             color: snapshot.isRunning ? MatColors.deep : MatColors.pale,
@@ -839,15 +862,13 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
                       Text(
                         l.planSessionMinutes(spent.inMinutes),
                         style: MatType.drill(metrics.phaseSize, field.ink),
-                        textScaler:
-                            AppAccessibility.heroNumeralScaler(context),
+                        textScaler: AppAccessibility.heroNumeralScaler(context),
                       ),
                     if (rounds != null)
                       Text(
                         l.sessionFinishRounds(rounds),
                         style: MatType.drill(metrics.phaseSize, field.ink),
-                        textScaler:
-                            AppAccessibility.heroNumeralScaler(context),
+                        textScaler: AppAccessibility.heroNumeralScaler(context),
                       ),
                     const SizedBox(height: Insets.md),
                     Text(l.sessionPlayerFinishHint,
@@ -900,11 +921,11 @@ class _PlayerMetrics {
     restFloor: .315,
     floorGap: 14,
     phaseSize: 40,
-    clockGap: 15,
+    clockGap: 21,
     clockMax: 212,
     longClockMax: 164,
     lastTenSize: 300,
-    workCueGap: 24,
+    workCueGap: 22,
     restCueGap: 14,
     workCues: 104,
     restCues: 200,
@@ -918,7 +939,7 @@ class _PlayerMetrics {
     restFloor: .147,
     floorGap: 8,
     phaseSize: 32,
-    clockGap: 2,
+    clockGap: 9,
     clockMax: 172,
     longClockMax: 133,
     lastTenSize: 240,
@@ -1010,19 +1031,18 @@ class _PhaseHead extends StatelessWidget {
       style,
       wordWidth,
     );
-    final wordHeight = MatMeasure.wrapped(
-            context, word, style(size), wordWidth,
+    final wordHeight = MatMeasure.wrapped(context, word, style(size), wordWidth,
             scaler: TextScaler.noScaling)
         .height;
     if (line == null) {
-      return _PhaseLayout(size, 0, lineBelow,
-          max(_PlayerMetrics.skipHeight, wordHeight));
+      return _PhaseLayout(
+          size, 0, lineBelow, max(_PlayerMetrics.skipHeight, wordHeight));
     }
     var lineSize = _roundSizes.last;
     var lineHeight = 0.0;
     for (final candidate in _roundSizes) {
-      final box = MatMeasure.wrapped(context, line,
-          MatType.round(candidate, MatColors.pale), lineWidth);
+      final box = MatMeasure.wrapped(
+          context, line, MatType.round(candidate, MatColors.pale), lineWidth);
       lineSize = candidate;
       lineHeight = box.height;
       if (box.lines == 1) break;
@@ -1177,7 +1197,8 @@ class _QuietAction extends StatelessWidget {
             widthFactor: 1,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: MatSizes.margin),
-              child: Text(label, style: MatType.body(color: color, strong: true)),
+              child:
+                  Text(label, style: MatType.body(color: color, strong: true)),
             ),
           ),
         ),
@@ -1241,7 +1262,11 @@ class _CueTitle extends StatelessWidget {
           final size = MatMeasure.fit(
             context,
             text,
-            [if (hero > 1) for (final s in _sizes) s * hero, ..._sizes],
+            [
+              if (hero > 1)
+                for (final s in _sizes) s * hero,
+              ..._sizes
+            ],
             (size) => MatType.drill(size, color),
             box.maxWidth,
             maxLines: 2,
@@ -1383,33 +1408,40 @@ class _CueBlock extends StatelessWidget {
         ),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(builder: (context, box) {
-          // A timed block runs for minutes: how to do it stands under the
-          // title when both fit.
-          final under = body == null || titleOnly
-              ? 0.0
-              : MatMeasure.wrapped(context, cue.body,
-                          MatType.body(color: field.soft), box.maxWidth)
-                      .height +
-                  Insets.xs;
-          return ConstrainedBox(
-            constraints: BoxConstraints(minHeight: titleOnly ? fold : 0),
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              heightFactor: titleOnly ? null : 1,
-              child: _CueTitle(cue.title, maxHeight: max(0, fold - under)),
+    return LayoutBuilder(builder: (context, box) {
+      // A timed block runs for minutes: how to do it stands under the title
+      // when both fit. A round's exercise is its name alone, and what is
+      // below the fold always starts there, never cut in half.
+      final under = body == null || titleOnly
+          ? 0.0
+          : MatMeasure.wrapped(context, cue.body,
+                      MatType.body(color: field.soft), box.maxWidth)
+                  .height +
+              Insets.xs;
+      final title = _CueTitle(cue.title, maxHeight: max(0, fold - under));
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: fold),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                title,
+                if (body != null && !titleOnly) ...[
+                  const SizedBox(height: Insets.xs),
+                  body,
+                ],
+              ],
             ),
-          );
-        }),
-        if (body != null) ...[
-          SizedBox(height: titleOnly ? Insets.sm : Insets.xs),
-          body,
+          ),
+          if (body != null && titleOnly) ...[
+            const SizedBox(height: Insets.sm),
+            body,
+          ],
+          const SizedBox(height: Insets.xl),
         ],
-        const SizedBox(height: Insets.xl),
-      ],
-    );
+      );
+    });
   }
 }
