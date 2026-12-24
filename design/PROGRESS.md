@@ -21,12 +21,13 @@ Redesign the 5 most important screens to the full bar, list the rest under "Rema
 - 2.5a concepts in design/DIRECTIONS.md (A bout sheet, B the mat, C fight poster)
 - 2.5b directions built: A 0d9d094, B c63bc64, C 8fadb82 (branches design-direction-a/-b/-c, local)
 - 2.6 jury: C wins 4 / 5 / 9 (design/JURY.md). C merged into design-overhaul
+- 3.7 design system: DESIGN.md, theme, core components (0dfae03, bd3c361). The whole app now inherits the poster theme
 
 ## In progress
-- 3.7 Design System Agent: design/DESIGN.md, theme tokens, core components (branch design-overhaul)
+- Phase 4/5, screen 1: session player (round 1). Per screen: builder, motion, test agent, then visual critic, usability critic, 3 blind judges
 
 ## Next
-- Phase 4/5 per screen: builder, motion, tests, then new critics and judges. Order: session player, Home, round timer, Train Week, finish sheet
+- Home, round timer, Train Week, finish sheet
 - FINISH
 
 ## Remaining for a later run
