@@ -400,6 +400,45 @@ final guidedSession = PlannedSession(
   ],
 );
 
+/// One block of [blocks] to play, for the states [guidedSession] does not have.
+PlannedSession playedSession(List<PlannedBlock> blocks,
+        {SessionKind kind = SessionKind.conditioning,
+        Discipline? discipline = Discipline.mma,
+        String titleKey = 'tplGenericConditioning'}) =>
+    PlannedSession(
+      id: 'shot-played',
+      date: DateTime(2026, 12, 15),
+      kind: kind,
+      discipline: discipline,
+      intensity: Intensity.hard,
+      titleKey: titleKey,
+      estimatedMinutes: 45,
+      blocks: blocks,
+    );
+
+/// Rounds as the template set plans them.
+const conditioningRounds = PlannedBlock(
+  kind: BlockKind.conditioning,
+  rounds: 6,
+  workSec: 120,
+  restSec: 60,
+  cueKeys: ['cueIntervalSprawl', 'cueIntervalBag', 'cueIntervalShadow'],
+);
+const strengthCircuit = PlannedBlock(
+  kind: BlockKind.strength,
+  rounds: 12,
+  workSec: 40,
+  restSec: 20,
+  cueKeys: ['cueStrengthRow', 'cueStrengthSplitSquat', 'cueStrengthHinge'],
+);
+const grapplingRounds = PlannedBlock(
+  kind: BlockKind.drillRounds,
+  rounds: 3,
+  workSec: 180,
+  restSec: 60,
+  drillIds: ['closed_guard_posture', 'mount_escape', 'shrimp'],
+);
+
 /// A guest's setup answers, saved as if they had stopped at [step].
 Map<String, dynamic> guestDraft({required int step, bool filled = true}) => {
       'showWelcome': false,

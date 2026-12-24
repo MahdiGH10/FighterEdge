@@ -3432,6 +3432,15 @@ class LEn extends L {
   String get sessionPlayerStatusPaused => 'Paused';
 
   @override
+  String get sessionPlayerLeaveTitle => 'Leave the session?';
+
+  @override
+  String get sessionPlayerLeaveBody => 'It ends here and is not logged.';
+
+  @override
+  String get sessionPlayerTimeTrained => 'Time trained';
+
+  @override
   String get sessionPlayerComingUp => 'Coming up';
 
   @override

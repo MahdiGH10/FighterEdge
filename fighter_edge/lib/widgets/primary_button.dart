@@ -89,12 +89,17 @@ class GhostButton extends StatelessWidget {
   final bool expand;
   final ButtonScale scale;
 
+  /// Null when what the button does is felt by itself, like the bell after
+  /// Skip: one event, one haptic.
+  final VoidCallback? haptic;
+
   const GhostButton(this.label,
       {super.key,
       this.onPressed,
       this.icon,
       this.expand = false,
-      this.scale = ButtonScale.regular});
+      this.scale = ButtonScale.regular,
+      this.haptic = AppHaptics.tap});
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +112,7 @@ class GhostButton extends StatelessWidget {
       scale: scale,
       outlined: true,
       onPressed: onPressed,
-      haptic: AppHaptics.tap,
+      haptic: haptic,
       outline: color,
       pressedFill: ink.track,
       foreground: color,
@@ -138,7 +143,7 @@ class _Block extends StatefulWidget {
   final bool expand;
   final ButtonScale scale;
   final VoidCallback? onPressed;
-  final VoidCallback haptic;
+  final VoidCallback? haptic;
   final Color? fill;
   final Color pressedFill;
   final Color foreground;
@@ -191,6 +196,9 @@ class _BlockState extends State<_Block> {
           haptic: widget.haptic,
           wash: false,
           focusBorderRadius: BorderRadius.zero,
+          // On a filled block only the label's colour is sure to be seen.
+          focusColor: widget.outlined ? null : widget.foreground,
+          focusInset: FocusTokens.inset,
           child: AnimatedContainer(
             duration: metrics.press,
             decoration: BoxDecoration(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../theme/app_accessibility.dart';
 import '../theme/poster.dart';
 
 /// One line set to fill the measure: its size and its place on the width axis.
@@ -357,6 +358,8 @@ class PosterDigits extends StatelessWidget {
 /// The height comes from [longest], the time it started at, and never changes.
 /// The width of the digits then fills the measure, so "9:59" is as wide as the
 /// "10:00" before it. All digits are equally wide: nothing moves in between.
+/// The first digit stands on the margin by its own edge, so a "1" does not look
+/// indented; that is adjusted when it changes, once a minute.
 class PosterClock extends StatelessWidget {
   const PosterClock({
     super.key,
@@ -388,22 +391,38 @@ class PosterClock extends StatelessWidget {
     });
   }
 
+  /// The empty left edge of a tabular digit in the clock's cuts.
+  static double _edge(String time, double width) => switch (time[0]) {
+        '1' => .049,
+        '4' => .017,
+        _ => PosterType.bearing('0', width).$1,
+      };
+
+  static double _size(String longest, double room, double tallest) {
+    final byWidth = (room - 1) / _pattern(longest, PosterType.narrowest);
+    final byHeight = tallest / PosterType.digitHeight;
+    return byWidth < byHeight ? byWidth : byHeight;
+  }
+
+  /// How tall the digits get in [room].
+  static double heightOf(String longest, double room, double tallest) =>
+      PosterType.digitHeight * _size(longest, room, tallest);
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
           final room = constraints.maxWidth;
-          final byWidth = room / _pattern(longest, PosterType.narrowest);
-          final byHeight = tallest / PosterType.digitHeight;
-          final size = byWidth < byHeight ? byWidth : byHeight;
+          final size = _size(longest, room, tallest);
           var width = PosterType.narrowest;
+          final edge = _edge(time, width) - PosterType.bearing('0', width).$1;
           while (width + 1 <= PosterType.widest &&
-              _pattern(time, width + 1) * size <= room) {
+              (_pattern(time, width + 1) - edge) * size <= room) {
             width++;
           }
           return LetterBox(
             ascent: PosterType.digitHeight * size,
             child: _Bleed(
-              lead: size * PosterType.bearing('0', width).$1,
+              lead: size * _edge(time, width),
               maxWidth: room * 2,
               child: Text(
                 time,
@@ -417,6 +436,270 @@ class PosterClock extends StatelessWidget {
           );
         },
       );
+}
+
+/// How [text] falls in a width, with the user's text size and bold setting:
+/// what a layout needs to know before it hands out the height.
+@immutable
+class PosterText {
+  const PosterText._(this.height, this.width, this.lines);
+
+  factory PosterText.of(
+      BuildContext context, String text, TextStyle style, double width) {
+    // The style a [Text] at this place would end up with.
+    final full = DefaultTextStyle.of(context).style.merge(style);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: MediaQuery.boldTextOf(context)
+            ? full.copyWith(fontWeight: FontWeight.bold)
+            : full,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: width);
+    final result = PosterText._(
+        painter.height, painter.width, painter.computeLineMetrics().length);
+    painter.dispose();
+    return result;
+  }
+
+  final double height;
+  final double width;
+  final int lines;
+
+  /// Where each line ends when the text starts at [top].
+  List<double> stops(double top) =>
+      [for (var i = 1; i <= lines; i++) top + height * i / lines];
+}
+
+/// The size and shape [PosterTitle] takes in a measure.
+@immutable
+class PosterTitleFit {
+  const PosterTitleFit(this.size, this.width, this.height, this.lead);
+
+  final double size;
+
+  /// Where its lines turn.
+  final double width;
+
+  /// From the first line's capitals to the last baseline or its tails.
+  final double height;
+  final double lead;
+}
+
+/// A screen's title: [PosterType.title] in at most two lines of like length,
+/// its letters on the margin.
+///
+/// It breaks between words. If one word is wider than the measure (German
+/// "Regenerationseinheit"), or two lines are not enough, the whole title takes
+/// a smaller size: never another width, a hyphen or "...".
+class PosterTitle extends StatelessWidget {
+  const PosterTitle(this.text, {super.key, this.squeeze, this.header = true});
+
+  final String text;
+
+  /// Take a smaller size, down to the compact one, to stay under this height.
+  final double? squeeze;
+  final bool header;
+
+  static final Map<(String, double, double, double?), PosterTitleFit> _cache =
+      {};
+
+  static PosterTitleFit fit(BuildContext context, String text, double measure,
+      {double? squeeze}) {
+    final scale = AppAccessibility.heroNumeralScaler(context).scale(1);
+    final compact = PosterMetrics.of(context).compact;
+    final size = PosterType.title(compact: compact).fontSize! * scale;
+    final key = (text, measure, size, squeeze);
+    if (_cache.length > 200) _cache.clear();
+    return _cache[key] ??= _fit(text, measure, size, squeeze);
+  }
+
+  static TextStyle _style(double size, {Color? color}) => PosterType.set(size,
+      line: size,
+      weight: 900,
+      width: PosterType.condensed,
+      spacing: 0,
+      color: color);
+
+  static TextPainter _paint(String text, double size, double width) =>
+      TextPainter(
+        text: TextSpan(text: text, style: _style(size)),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: width);
+
+  static (int, double) _shape(String text, double size, double width) {
+    final painter = _paint(text, size, width);
+    final result = (painter.computeLineMetrics().length, painter.width);
+    painter.dispose();
+    return result;
+  }
+
+  static PosterTitleFit _fit(
+      String text, double measure, double full, double? squeeze) {
+    const smallest = 20.0;
+    final least = PosterType.title(compact: true).fontSize!;
+    final hangs = text.contains(RegExp('[gjpqyQ,]'));
+    var size = full;
+    late int lines;
+    late double word;
+    while (true) {
+      lines = _shape(text, size, measure).$1;
+      word = [
+        for (final w in text.split(' ')) _shape(w, size, double.infinity).$2,
+      ].reduce((a, b) => a > b ? a : b);
+      final fits = lines <= 2 && word <= measure;
+      final small = squeeze == null ||
+          size <= least ||
+          _heightOf(size, lines, hangs) <= squeeze;
+      if (fits && small || size <= smallest) break;
+      size -= 2;
+    }
+    // The narrowest measure that still takes two lines leaves them alike.
+    var width = measure;
+    if (lines == 2) {
+      var low = word;
+      while (width - low > 1) {
+        final middle = (low + width) / 2;
+        if (_shape(text, size, middle).$1 > 2) {
+          low = middle;
+        } else {
+          width = middle;
+        }
+      }
+    }
+    final painter = _paint(text, size, width);
+    var lead = 1.0;
+    var top = 0.0;
+    for (final line in painter.computeLineMetrics()) {
+      final at =
+          painter.getPositionForOffset(Offset(0, top + line.height / 2)).offset;
+      top += line.height;
+      if (at >= text.length) continue;
+      final edge = PosterType.bearing(text[at], PosterType.condensed).$1;
+      if (edge < lead) lead = edge;
+    }
+    painter.dispose();
+    return PosterTitleFit(size, width, _heightOf(size, lines, hangs),
+        lead == 1 ? 0 : lead * size);
+  }
+
+  static double _heightOf(double size, int lines, bool hangs) =>
+      size *
+      (PosterType.capHeight + lines - 1 + (hangs ? PosterType.descent : 0));
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final fit = PosterTitle.fit(context, text, constraints.maxWidth,
+              squeeze: squeeze);
+          return LetterBox(
+            ascent: PosterType.capHeight * fit.size,
+            height: fit.height,
+            child: _Bleed(
+              lead: fit.lead,
+              maxWidth: fit.width + 1,
+              child: Semantics(
+                header: header,
+                child: Text(
+                  text,
+                  style: _style(fit.size, color: PosterInk.of(context).display),
+                  textScaler: TextScaler.noScaling,
+                ),
+              ),
+            ),
+          );
+        },
+      );
+}
+
+/// One line of facts in [PosterType.fact]: "Drill round 1 of 3". Its place has
+/// the height of the capitals, whatever the words are; a line too long for the
+/// measure takes a smaller size on the same baseline.
+class PosterFact extends StatelessWidget {
+  const PosterFact(this.text, {super.key});
+
+  final String text;
+
+  static double _size(BuildContext context) =>
+      PosterType.fact(compact: PosterMetrics.of(context).compact).fontSize! *
+      AppAccessibility.heroNumeralScaler(context).scale(1);
+
+  static double slotOf(BuildContext context) =>
+      PosterType.capHeight * _size(context);
+
+  static TextStyle _style(double size, Color? color) => PosterType.set(size,
+      line: size,
+      weight: 800,
+      width: PosterType.condensed,
+      spacing: 0,
+      color: color);
+
+  @override
+  Widget build(BuildContext context) {
+    final full = _size(context);
+    final color = PosterInk.of(context).display;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: _style(full, color)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final room = constraints.maxWidth - 1;
+        final size = painter.width > room ? full * room / painter.width : full;
+        painter.dispose();
+        final lead = text.isEmpty
+            ? 0.0
+            : size * PosterType.bearing(text[0], PosterType.condensed).$1;
+        return LetterBox(
+          ascent: slotOf(context),
+          child: _Bleed(
+            lead: lead,
+            maxWidth: constraints.maxWidth * 2,
+            child: Text(
+              text,
+              style: _style(size, color),
+              softWrap: false,
+              overflow: TextOverflow.visible,
+              textScaler: TextScaler.noScaling,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The last seconds of a round: one digit [height] tall in place of the clock.
+class PosterLastDigit extends StatelessWidget {
+  const PosterLastDigit(this.digit, {super.key, required this.height});
+
+  final int digit;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = PosterType.digit(height / PosterType.digitHeight,
+        color: PosterInk.of(context).display);
+    return LayoutBuilder(
+      builder: (context, constraints) => LetterBox(
+        ascent: height,
+        child: _Bleed(
+          lead: style.fontSize! *
+              PosterType.bearing('$digit', PosterType.normal).$1,
+          maxWidth: constraints.maxWidth * 2,
+          child: Text(
+            '$digit',
+            style: style,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+            textScaler: TextScaler.noScaling,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A column that never cuts a line at the edge of the first view: a child that

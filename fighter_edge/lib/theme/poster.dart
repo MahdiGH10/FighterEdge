@@ -459,14 +459,10 @@ class PosterTokens {
   /// bar; the quiet link under it scrolls with the page.
   static const double pinnedLinkMaxScale = 1.3;
 
-  // Session player
-  static const double phase = 100;
-  static const double phaseCompact = 72;
-  static const double phaseRestCompact = 56;
-  static const double round = 38;
-  static const double roundCompact = 30;
-  static const double drill = 96;
-  static const double drillCompact = 72;
+  // Live screens: session player, round timer
+  /// The phase word and Skip. A capital of [phase] is exactly as tall.
+  static const double phaseRow = 72;
+  static const double phase = 104.9;
   static const double restClockCompact = 112;
 
   /// The most of the usable height the clock's digits may take.
@@ -488,6 +484,17 @@ class PosterTokens {
 
   /// The clock's digits give way to the how-to line, down to this height.
   static const double clockFloor = 96;
+
+  /// It may also shrink to this share of itself to let in one more thing that
+  /// would otherwise leave a hole above the foot.
+  static const double clockYield = .88;
+
+  /// The last digit gives way to the whole how-to while it stays this much
+  /// taller than the clock it replaces.
+  static const double lastDigitGain = 1.2;
+
+  /// And never below this, whatever the phone and the text size.
+  static const double clockLeast = 63;
 
   /// The one digit of the last ten seconds, as a share of the usable height:
   /// about a quarter less than the whole sheet, so phase, round and drill stay.

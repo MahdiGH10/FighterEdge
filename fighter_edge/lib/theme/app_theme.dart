@@ -51,6 +51,9 @@ class FocusTokens {
   /// Ring thickness around a focused control. Thick enough to see against a
   /// card edge at a glance, thin enough not to crowd a 48dp target.
   static const double ringWidth = 3;
+
+  /// Gap between a control's own edge and the ring inside it, outline included.
+  static const double inset = 5;
 }
 
 /// Fixed illustrations and layout breakpoints, separate from spacing.

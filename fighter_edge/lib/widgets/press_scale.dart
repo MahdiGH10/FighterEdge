@@ -35,6 +35,14 @@ class PressScale extends StatefulWidget {
   /// [Radii.tile] for a chip, [Radii.card] for a card.
   final BorderRadius focusBorderRadius;
 
+  /// Colour of the focus ring where the sheet's own ([PosterInk.focus]) would
+  /// not be seen: on a filled block, the colour of its label.
+  final Color? focusColor;
+
+  /// How far inside the edge the ring is drawn. A surface with an outline or a
+  /// fill of its own needs a gap, or the ring melts into it.
+  final double focusInset;
+
   const PressScale({
     super.key,
     required this.child,
@@ -44,6 +52,8 @@ class PressScale extends StatefulWidget {
     this.haptic = AppHaptics.tap,
     this.focusBorderRadius =
         const BorderRadius.all(Radius.circular(Radii.button)),
+    this.focusColor,
+    this.focusInset = 0,
   });
 
   @override
@@ -145,8 +155,12 @@ class _PressScaleState extends State<PressScale> {
               borderRadius: widget.focusBorderRadius,
               border: showRing
                   ? Border.all(
-                      color: PosterInk.of(context).focus,
+                      color: widget.focusColor ?? PosterInk.of(context).focus,
                       width: FocusTokens.ringWidth,
+                      // -1 is just inside the edge, each further -2 one ring
+                      // width deeper.
+                      strokeAlign: BorderSide.strokeAlignInside -
+                          2 * widget.focusInset / FocusTokens.ringWidth,
                     )
                   : null,
             ),

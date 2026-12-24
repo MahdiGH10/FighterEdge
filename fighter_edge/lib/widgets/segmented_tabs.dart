@@ -84,6 +84,8 @@ class _Segment extends StatelessWidget {
       child: PressScale(
         onTap: onTap,
         haptic: AppHaptics.selection,
+        focusColor: selected ? ink.ground : null,
+        focusInset: FocusTokens.inset,
         child: ColoredBox(
           color: selected ? ink.text : ink.ground,
           child: ConstrainedBox(

@@ -3470,6 +3470,16 @@ class LDe extends L {
   String get sessionPlayerStatusPaused => 'Pausiert';
 
   @override
+  String get sessionPlayerLeaveTitle => 'Einheit verlassen?';
+
+  @override
+  String get sessionPlayerLeaveBody =>
+      'Sie endet hier und wird nicht eingetragen.';
+
+  @override
+  String get sessionPlayerTimeTrained => 'Trainingszeit';
+
+  @override
   String get sessionPlayerComingUp => 'Als Nächstes';
 
   @override

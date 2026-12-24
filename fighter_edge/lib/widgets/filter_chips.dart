@@ -240,6 +240,8 @@ class _Chip extends StatelessWidget {
         // Moving between filters commits nothing: it deserves the lightest
         // tick, not the impact a button gets.
         haptic: AppHaptics.selection,
+        focusColor: selected ? ink.ground : null,
+        focusInset: FocusTokens.inset,
         child: DecoratedBox(
           // One selected style in the whole app: a solid block of the text
           // colour with the ground as its text. It never competes with the

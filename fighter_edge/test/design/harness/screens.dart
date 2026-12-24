@@ -16,6 +16,9 @@ import 'package:fighter_edge/features/fight_camp/presentation/screens/fight_setu
 import 'package:fighter_edge/features/fight_camp/presentation/screens/fight_week_screen.dart';
 import 'package:fighter_edge/features/fight_camp/presentation/widgets/fight_countdown_card.dart'
     show openFightSetup;
+import 'package:fighter_edge/features/training_plan/domain/models/planned_block.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/planned_session.dart';
+import 'package:fighter_edge/features/training_plan/domain/models/session_template.dart';
 import 'package:fighter_edge/features/weekly_review/presentation/weekly_review_screen.dart';
 import 'package:fighter_edge/main.dart' show FighterEdgeBootstrap;
 import 'package:fighter_edge/notifications/domain/notification_channel.dart';
@@ -204,15 +207,36 @@ Future<World> _alone(
   return w;
 }
 
-Future<void> _player(Driver d, {bool guided = true}) async {
+Future<void> _player(
+  Driver d, {
+  bool guided = true,
+  PlannedSession? session,
+  bool trial = true,
+}) async {
   await _alone(
     d,
     (w) => SessionPlayerScreen(
-        session: guided ? guidedSession : w.plan.todaySession!.session),
+        session:
+            session ?? (guided ? guidedSession : w.plan.todaySession!.session)),
+    world: await World.build(trial: trial, lang: d.config.lang),
     settle: false,
   );
   await d.wait(const Duration(milliseconds: 600));
 }
+
+/// The player [seconds] into a session, paused there if [paused].
+_Open _playing(
+  int seconds, {
+  PlannedSession? session,
+  bool guided = true,
+  bool trial = true,
+  bool paused = false,
+}) =>
+    (d) async {
+      await _player(d, guided: guided, session: session, trial: trial);
+      if (seconds > 0) await d.wait(Duration(seconds: seconds));
+      if (paused) await d.tap(d.label(d.l.sessionPlayerPause));
+    };
 
 Future<void> _finishSheet(Driver d) async {
   await _player(d);
@@ -452,6 +476,85 @@ final List<ScreenEntry> screens = [
         (d) async {
           await _player(d);
           await d.wait(const Duration(seconds: 700));
+        },
+      ),
+      'session_player_conditioning': (
+        'conditioning round',
+        _playing(45, session: playedSession(const [conditioningRounds])),
+      ),
+      'session_player_strength': (
+        'strength circuit',
+        _playing(12, session: playedSession(const [strengthCircuit])),
+      ),
+      'session_player_strength_rest': (
+        'resting in a circuit, no corner',
+        _playing(45, session: playedSession(const [strengthCircuit])),
+      ),
+      'session_player_long': (
+        'drill with a long name',
+        _playing(20, session: playedSession(const [grapplingRounds])),
+      ),
+      'session_player_long_last10': (
+        'last 10 seconds, long name',
+        _playing(171, session: playedSession(const [grapplingRounds])),
+      ),
+      'session_player_long_rest': (
+        'resting before a drill with a long name',
+        _playing(190, session: playedSession(const [grapplingRounds])),
+      ),
+      'session_player_cooldown': (
+        'cool-down',
+        _playing(30,
+            session: playedSession(const [
+              PlannedBlock(
+                kind: BlockKind.coolDown,
+                minutes: 5,
+                cueKeys: ['cueCoolDownWalk', 'cueCoolDownStretch'],
+              ),
+            ])),
+      ),
+      'session_player_cardio': (
+        'easy cardio, a name of two words',
+        _playing(30,
+            session: playedSession(const [
+              PlannedBlock(
+                kind: BlockKind.easyCardio,
+                minutes: 20,
+                cueKeys: ['cueRecoveryCardio'],
+              ),
+            ])),
+      ),
+      'session_player_plain': (
+        'no blocks, one timer',
+        _playing(30, session: playedSession(const [])),
+      ),
+      'session_player_rest_paused': (
+        'paused in a rest',
+        _playing(190, paused: true),
+      ),
+      'session_player_rest_free': (
+        'resting on a free, read-only account',
+        _playing(190, trial: false),
+      ),
+      'session_player_last10_paused': (
+        'paused in the last 10 seconds',
+        _playing(171, paused: true),
+      ),
+      'session_player_leave': (
+        'asked before leaving',
+        (d) async {
+          await _playing(60)(d);
+          await d.tap(d.label(d.l.sessionPlayerClose));
+        },
+      ),
+      'session_player_done_skipped': (
+        'done, a round skipped',
+        (d) async {
+          await _playing(300)(d);
+          for (var i = 0; i < 3; i++) {
+            await d.tap(d.label(d.l.sessionPlayerSkip), settle: false);
+          }
+          await d.wait(const Duration(seconds: 1));
         },
       ),
     },

@@ -5887,6 +5887,24 @@ abstract class L {
   /// **'Paused'**
   String get sessionPlayerStatusPaused;
 
+  /// No description provided for @sessionPlayerLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the session?'**
+  String get sessionPlayerLeaveTitle;
+
+  /// No description provided for @sessionPlayerLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It ends here and is not logged.'**
+  String get sessionPlayerLeaveBody;
+
+  /// No description provided for @sessionPlayerTimeTrained.
+  ///
+  /// In en, this message translates to:
+  /// **'Time trained'**
+  String get sessionPlayerTimeTrained;
+
   /// No description provided for @sessionPlayerComingUp.
   ///
   /// In en, this message translates to:

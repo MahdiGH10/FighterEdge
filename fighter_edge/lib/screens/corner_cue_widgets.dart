@@ -11,6 +11,8 @@ import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import '../theme/poster.dart';
 import '../training/corner_cues.dart';
+import '../widgets/poster_live.dart';
+import '../widgets/poster_type.dart';
 import '../widgets/press_scale.dart';
 import '../widgets/stat_card.dart';
 import 'paywall_screen.dart';
@@ -69,12 +71,22 @@ class CornerCueCard extends StatelessWidget {
 class CornerCueTeaser extends StatelessWidget {
   const CornerCueTeaser({super.key});
 
+  static double heightOf(BuildContext context, double width) {
+    final text = PosterText.of(context, L.of(context).timerCornerTeaser,
+            PosterType.body(), width - Insets.sm - IconSizes.row)
+        .height;
+    return text < AppAccessibility.minTouchTarget
+        ? AppAccessibility.minTouchTarget
+        : text;
+  }
+
   @override
   Widget build(BuildContext context) {
     final ink = PosterInk.of(context);
     return Semantics(
       button: true,
       child: PressScale(
+        focusBorderRadius: BorderRadius.zero,
         onTap: () => AppNavigation.push(
           context,
           AppRoutes.paywall,
@@ -108,31 +120,28 @@ class CornerCueTeaser extends StatelessWidget {
   }
 }
 
-/// The corner's note printed straight on the sheet of the session player,
-/// large enough to read standing up.
+/// The corner's note printed straight on the sheet of a live screen, large
+/// enough to read standing up.
 class CornerNote extends StatelessWidget {
-  const CornerNote({super.key, required this.cue, this.compact = false});
+  const CornerNote({super.key, required this.cue});
 
   final CornerCue cue;
-  final bool compact;
+
+  /// See [LiveBody.stops].
+  static List<double> stopsOf(
+          BuildContext context, CornerCue cue, double width) =>
+      LiveNote.stopsOf(context, width,
+          label: L.of(context).timerYourCorner,
+          note: cue.tactical,
+          detail: cue.recovery);
 
   @override
-  Widget build(BuildContext context) {
-    final ink = PosterInk.of(context);
-    return Semantics(
-      liveRegion: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(L.of(context).timerYourCorner,
-              style: PosterType.strong(color: ink.display)),
-          const SizedBox(height: Insets.xxs),
-          Text(cue.tactical,
-              style: PosterType.corner(color: ink.text, compact: compact)),
-          SizedBox(height: compact ? Insets.xs : Insets.sm),
-          Text(cue.recovery, style: PosterType.body(color: ink.text)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: true,
+        child: LiveNote(
+          label: L.of(context).timerYourCorner,
+          note: cue.tactical,
+          detail: cue.recovery,
+        ),
+      );
 }
