@@ -351,6 +351,17 @@ class PosterType {
       set(compact ? 44 : 52,
           line: compact ? 44 : 52, weight: 900, width: condensed, color: color);
 
+  /// One line of facts under a title or a phase: "60 min · 12 rounds",
+  /// "Drill round 1 of 3". Fixed width, on one line; see `design/DESIGN.md`
+  /// for what gives way when it does not fit.
+  static TextStyle fact({Color? color, bool compact = false}) =>
+      set(compact ? 26 : 32,
+          line: compact ? 30 : 36, weight: 800, width: condensed, color: color);
+
+  /// What comes next: "Next up" in a rest, the next session on a day off.
+  static TextStyle next({Color? color}) =>
+      set(24, line: 28, weight: 800, width: condensed, color: color);
+
   /// What the corner says between rounds.
   static TextStyle corner({Color? color, bool compact = false}) =>
       set(compact ? 24 : 31,
@@ -444,6 +455,10 @@ class PosterTokens {
   static const double buttonLargeCompact = 64;
   static const double buttonOutlined = 56;
 
+  /// From this text scale on, only the main action stays pinned above the tab
+  /// bar; the quiet link under it scrolls with the page.
+  static const double pinnedLinkMaxScale = 1.3;
+
   // Session player
   static const double phase = 100;
   static const double phaseCompact = 72;
@@ -463,7 +478,20 @@ class PosterTokens {
   static const double barCompact = 16;
   static const double barThin = 10;
   static const double strip = 6;
+
+  /// Skip stands at the right of the phase word in every state, far from
+  /// Pause. A long label shrinks at [skipMaxWidth], so the word keeps its room.
   static const double skipWidth = 112;
+  static const double skipWidthCompact = 96;
+  static const double skipMaxWidth = 144;
+  static const double skipHeight = 64;
+
+  /// The clock's digits give way to the how-to line, down to this height.
+  static const double clockFloor = 96;
+
+  /// The one digit of the last ten seconds, as a share of the usable height:
+  /// about a quarter less than the whole sheet, so phase, round and drill stay.
+  static const double lastDigitShare = .36;
   static const double foot = 94;
   static const double footCompact = 72;
 }
