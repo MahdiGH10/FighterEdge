@@ -7,11 +7,11 @@ import '../../../../routing/app_navigation.dart';
 import '../../../../routing/app_router.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_accessibility.dart';
-import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
-import '../../../../theme/app_typography.dart';
-import '../../../../widgets/grouped_list.dart';
-import '../../../../widgets/stat_card.dart';
+import '../../../../theme/mat_theme.dart';
+import '../../../../widgets/mat_floor.dart';
+import '../../../../widgets/mat_section.dart';
+import '../../../../widgets/press_scale.dart';
 import '../../../edge_fuel/presentation/controllers/edge_fuel_controller.dart';
 import '../../../edge_fuel/presentation/controllers/nutrition_mode_controller.dart';
 import '../../../edge_fuel/presentation/screens/edge_fuel_setup_screen.dart';
@@ -58,7 +58,10 @@ bool opensFightWeek(CampPhase phase) =>
 /// brief, screen B). Shown only while the fight is still ahead; afterwards
 /// [AddFightRow] invites the next one.
 class FightCountdownSection extends StatelessWidget {
-  const FightCountdownSection({super.key});
+  const FightCountdownSection({super.key, this.top = 0});
+
+  /// Space above it, only when there is something to show.
+  final double top;
 
   @override
   Widget build(BuildContext context) {
@@ -99,8 +102,8 @@ class FightCountdownSection extends StatelessWidget {
             )?.dayOn(state.now)?.steps ??
             const <FightWeekStep>[]
         : const <FightWeekStep>[];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.md),
+    return MatMargin(
+      top: top,
       child: FightCountdownCard(
         status: status,
         copy: copy,
@@ -143,6 +146,9 @@ class FightCountdownCard extends StatelessWidget {
     final warning = status.path.status == WeightPathStatus.needsSupervision ||
         status.path.status == WeightPathStatus.needsProfessionalReview ||
         status.path.status == WeightPathStatus.notSafe;
+    final tone = status.path.status == WeightPathStatus.notSafe
+        ? MatColors.error
+        : MatColors.warning;
     // After the weigh-in the path has nothing left to say, and its "log a
     // weigh-in" prompt would be wrong. With no step to show either, say nothing.
     final weighedIn = status.phase == CampPhase.refuel &&
@@ -150,12 +156,6 @@ class FightCountdownCard extends StatelessWidget {
     final String? pathLine = todaySteps.isEmpty || warning
         ? (weighedIn ? null : copy.pathLine(status.path))
         : l.fightTodaySteps(todaySteps.map(copy.stepTitle).join(' · '));
-    final tone = switch (status.path.status) {
-      WeightPathStatus.needsSupervision => AppColors.warning,
-      WeightPathStatus.needsProfessionalReview => AppColors.warning,
-      WeightPathStatus.notSafe => AppColors.negative,
-      _ => AppAccessibility.textSecondary(context),
-    };
     final summary = [
       dateLine,
       if (days > 0) '$days ${l.fightDaysToGo(days)}',
@@ -170,87 +170,63 @@ class FightCountdownCard extends StatelessWidget {
       label: summary,
       onTap: onTap,
       excludeSemantics: true,
-      child: AppCard(
+      child: PressScale(
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(dateLine,
-                style: AppType.subhead(
-                    color: AppAccessibility.textSecondary(context),
-                    weight: FontWeight.w600)),
-            const SizedBox(height: Insets.xs),
             if (days > 0)
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.end,
-                spacing: Insets.sm,
+                spacing: Insets.md,
                 children: [
                   // A count of real days: never animated (motion rule 4).
                   Text(
                     '$days',
-                    style: AppType.heroNumeral(),
+                    style: MatType.count(),
                     textScaler: AppAccessibility.heroNumeralScaler(context),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(bottom: Insets.sm),
                     child:
-                        Text(l.fightDaysToGo(days), style: AppType.headline()),
+                        Text(l.fightDaysToGo(days), style: MatType.section()),
                   ),
                 ],
               )
             else
-              Text(phaseLine, style: AppType.largeTitle()),
-            if (days > 0) ...[
-              const SizedBox(height: Insets.xs),
-              Text(phaseLine,
-                  style: AppType.subhead(
-                      color: AppAccessibility.textSecondary(context))),
-            ],
+              Text(phaseLine, style: MatType.section()),
+            const SizedBox(height: Insets.xs),
+            if (days > 0) Text(phaseLine, style: MatType.body(strong: true)),
+            Text(dateLine, style: MatType.secondary()),
             if (status.phase == CampPhase.camp) ...[
               const SizedBox(height: Insets.md),
-              _CampWeeks(
+              MatRow(
+                done: camp.campWeekOn(today) ?? 0,
                 total: camp.campWeeks,
-                current: camp.campWeekOn(today) ?? 0,
+                size: const Size.square(MatSizes.campMat),
+                stretch: true,
               ),
             ],
             if (pathLine != null) ...[
               const SizedBox(height: Insets.md),
-              Text(pathLine, style: AppType.callout(color: tone)),
+              if (warning)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(AppIcons.warning, size: IconSizes.row, color: tone),
+                    const SizedBox(width: Insets.sm),
+                    Expanded(
+                      child: Text(pathLine,
+                          style: MatType.body(color: tone, strong: true)),
+                    ),
+                  ],
+                )
+              else
+                Text(pathLine, style: MatType.body()),
             ],
           ],
         ),
       ),
-    );
-  }
-}
-
-/// One segment per camp week; weeks reached so far are filled (pattern
-/// brief, pattern 1).
-class _CampWeeks extends StatelessWidget {
-  final int total;
-  final int current;
-  const _CampWeeks({required this.total, required this.current});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var week = 1; week <= total; week++) ...[
-          if (week > 1) const SizedBox(width: Insets.xs),
-          Expanded(
-            child: Container(
-              height: Insets.xs,
-              decoration: BoxDecoration(
-                // Weeks reached are the progress ramp, so the card stays
-                // neutral and Today's action is the one crimson control.
-                color: week <= current ? null : AppColors.track,
-                gradient: week <= current ? AppColors.progressRamp : null,
-                borderRadius: BorderRadius.circular(Radii.chip),
-              ),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
@@ -275,16 +251,11 @@ class AddFightRow extends StatelessWidget {
     final l = L.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: Insets.md),
-      child: GroupedList(children: [
-        GroupedRow(
-          title: camp == null ? l.fightAddTitle : l.fightDone,
-          subtitle: l.fightAddSubtitle,
-          leading: Icon(AppIcons.boxingGlove,
-              size: IconSizes.row,
-              color: AppAccessibility.textSecondary(context)),
-          onTap: () => openFightSetup(context),
-        ),
-      ]),
+      child: MatLinkRow(
+        title: camp == null ? l.fightAddTitle : l.fightDone,
+        subtitle: l.fightAddSubtitle,
+        onTap: () => openFightSetup(context),
+      ),
     );
   }
 }

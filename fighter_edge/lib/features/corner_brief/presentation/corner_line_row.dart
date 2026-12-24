@@ -5,9 +5,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../../routing/app_navigation.dart';
 import '../../../routing/app_router.dart';
 import '../../../theme/app_accessibility.dart';
-import '../../../theme/app_icons.dart';
-import '../../../theme/app_theme.dart';
-import '../../../theme/app_typography.dart';
+import '../../../theme/mat_theme.dart';
 import '../../../widgets/press_scale.dart';
 import '../../daily_snapshot/presentation/daily_snapshot_builder.dart';
 import '../../edge_fuel/presentation/controllers/edge_fuel_controller.dart';
@@ -43,44 +41,26 @@ class CornerLineRow extends StatelessWidget {
     final line =
         CornerBriefCalculator.line(today: today, target: fuel.target, day: day);
 
-    final secondary = AppAccessibility.textSecondary(context);
     final lineText = Text(cornerCueText(l, line),
         semanticsLabel: '${l.cornerBriefTitle}. ${cornerCueText(l, line)}',
-        style: AppType.callout(color: secondary));
-    return Padding(
-      padding: const EdgeInsets.only(top: Insets.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: Insets.xxs),
-            child: Icon(AppIcons.clipboardText,
-                size: IconSizes.inline, color: secondary),
-          ),
-          const SizedBox(width: Insets.sm),
-          Expanded(
-            child: line.cue == CornerCue.setUpFuel
-                ? Semantics(
-                    container: true,
-                    button: true,
-                    child: PressScale(
-                      onTap: () => AppNavigation.push(
-                          context, AppRoutes.fuelSetup,
-                          fallbackBuilder: (_) => const EdgeFuelSetupScreen()),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                            minHeight: AppAccessibility.minTouchTarget),
-                        child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: lineText),
-                      ),
-                    ),
-                  )
-                : Semantics(container: true, child: lineText),
-          ),
-        ],
-      ),
-    );
+        style: MatType.body());
+    return line.cue == CornerCue.setUpFuel
+        ? Semantics(
+            container: true,
+            button: true,
+            child: PressScale(
+              onTap: () => AppNavigation.push(context, AppRoutes.fuelSetup,
+                  fallbackBuilder: (_) => const EdgeFuelSetupScreen()),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                    minHeight: AppAccessibility.minTouchTarget),
+                child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: lineText),
+              ),
+            ),
+          )
+        : Semantics(container: true, child: lineText);
   }
 }
 

@@ -690,7 +690,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
             (box.maxHeight - around - _PlayerMetrics.restFloorLarge) /
                 MatType.digitHeight)
         : min(byWidth, long ? metrics.longClockMax : metrics.clockMax);
-    final fixed = around + clockSize * MatType.digitHeight;
+    // A label at 200% keeps Pause at its full height; the floor pays for it.
+    final fixed = around +
+        clockSize * MatType.digitHeight +
+        (lastTen && large ? Insets.md : 0);
     final wanted = large
         ? (stage.isRest
             ? _PlayerMetrics.restFloorLarge

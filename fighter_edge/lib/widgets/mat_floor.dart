@@ -126,11 +126,12 @@ class _SessionFloorPainter extends CustomPainter {
           top + rowHeight - MatSizes.seam,
         );
         if (look == FloorLook.open) {
+          // One line where two slabs meet, none at the screen's edge.
           rect = Rect.fromLTRB(
-            startsAtEdge ? -MatSizes.outline : rect.left + 1,
-            rect.top + 1,
-            endsAtEdge ? size.width + MatSizes.outline : rect.right - 1,
-            rect.bottom - 1,
+            startsAtEdge ? -MatSizes.seam : rect.left - half,
+            top + 1,
+            endsAtEdge ? size.width + MatSizes.seam : rect.right + half,
+            math.min(top + rowHeight, size.height - 2) + 1,
           );
         }
         paint.color = switch (look) {
@@ -148,6 +149,51 @@ class _SessionFloorPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SessionFloorPainter old) =>
       old.slabs != slabs || old.look != look || old.rowHeight != rowHeight;
+}
+
+/// A cut of the session floor beside a row of the list: one mat of a timed
+/// block, or a work mat with its rest.
+class FloorSwatch extends StatelessWidget {
+  const FloorSwatch(
+      {super.key, required this.rounds, required this.lineHeight});
+
+  final bool rounds;
+
+  /// Height of the text line it stands beside.
+  final double lineHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MatSizes.swatch.height;
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: MatSizes.swatch.width,
+        height: lineHeight,
+        child: Center(
+          child: SizedBox(
+            height: height,
+            child: Row(
+              children: [
+                Expanded(
+                  child: ColoredBox(
+                    color: (rounds ? SlabKind.work : SlabKind.timed).color,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+                if (rounds) ...[
+                  const SizedBox(width: MatSizes.outline),
+                  ColoredBox(
+                    color: SlabKind.rest.color,
+                    child: SizedBox(width: MatSizes.swatchRest, height: height),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Fight week as seven slabs, one a day: behind you, today, still open.
@@ -177,13 +223,17 @@ class _FightWeekPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
     const half = MatSizes.seam / 2;
     final width = size.width / FightWeekFloor.days;
     for (var i = 0; i < FightWeekFloor.days; i++) {
       final rect = Rect.fromLTRB(
         i == 0 ? 0 : i * width + half,
         0,
-        i == FightWeekFloor.days - 1 ? size.width : (i + 1) * width - half,
+        // The last slab runs off the screen's edge.
+        i == FightWeekFloor.days - 1
+            ? size.width + MatSizes.outline
+            : (i + 1) * width - half,
         size.height,
       );
       if (i + 1 > day) {

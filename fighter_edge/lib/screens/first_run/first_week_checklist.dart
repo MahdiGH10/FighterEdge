@@ -10,6 +10,7 @@ import '../../theme/app_accessibility.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_haptics.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/mat_theme.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/stat_card.dart';
@@ -81,27 +82,24 @@ class FirstWeekChecklist extends StatelessWidget {
 
     if (compact) {
       if (allDone) return const SizedBox.shrink();
-      return AppCard(
-        padding: EdgeInsets.zero,
-        child: Material(
-          type: MaterialType.transparency,
-          child: ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-            childrenPadding: const EdgeInsets.fromLTRB(
-                Insets.lg, Insets.none, Insets.lg, Insets.sm),
-            title: Text(l.firstWeekTitle, style: AppType.headline()),
-            subtitle: Text(
-                L
-                    .of(context)
-                    .dashboardChecklistProgress(doneCount, items.length),
-                style: AppType.subhead(color: AppColors.textSecondary)),
-            iconColor: AppColors.textSecondary,
-            collapsedIconColor: AppColors.textSecondary,
-            children: [
-              for (var i = 0; i < items.length; i++)
-                _ItemRow(item: items[i], isNext: i == nextIndex),
-            ],
-          ),
+      return Material(
+        type: MaterialType.transparency,
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: MatSizes.margin),
+          childrenPadding: const EdgeInsets.fromLTRB(
+              MatSizes.margin, Insets.none, MatSizes.margin, Insets.sm),
+          // No lines above and below: the page is one floor.
+          shape: const Border(),
+          collapsedShape: const Border(),
+          title: Text(l.firstWeekTitle, style: MatType.section()),
+          subtitle: Text(l.dashboardChecklistProgress(doneCount, items.length),
+              style: MatType.secondary()),
+          iconColor: MatColors.soft,
+          collapsedIconColor: MatColors.soft,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              _ItemRow(item: items[i], isNext: i == nextIndex),
+          ],
         ),
       );
     }
@@ -209,7 +207,7 @@ class _ItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppAccessibility.textMuted(context);
+    const muted = MatColors.soft;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : MotionTokens.fast;
@@ -248,9 +246,9 @@ class _ItemRow extends StatelessWidget {
                     key: ValueKey(item.done),
                     size: 22,
                     color: item.done
-                        ? AppColors.positive
+                        ? MatColors.pale
                         : isNext
-                            ? AppColors.textPrimary
+                            ? MatColors.pale
                             : muted,
                   ),
                 ),
@@ -261,9 +259,9 @@ class _ItemRow extends StatelessWidget {
                     children: [
                       Text(
                         item.title,
-                        style: AppType.callout(
-                          weight: FontWeight.w700,
-                          color: item.done ? muted : AppColors.textPrimary,
+                        style: MatType.body(
+                          strong: true,
+                          color: item.done ? muted : MatColors.pale,
                         ).copyWith(
                           decoration:
                               item.done ? TextDecoration.lineThrough : null,
@@ -274,8 +272,7 @@ class _ItemRow extends StatelessWidget {
                         const SizedBox(height: Insets.xxs),
                         Text(
                           item.subtitle,
-                          style: AppType.subhead(
-                              color: AppAccessibility.textSecondary(context)),
+                          style: MatType.secondary(),
                         ),
                       ],
                     ],
@@ -284,7 +281,8 @@ class _ItemRow extends StatelessWidget {
                 if (tappable)
                   Icon(
                     AppIcons.caretRight,
-                    color: isNext ? AppColors.textSecondary : muted,
+                    size: IconSizes.inline,
+                    color: muted,
                   ),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../theme/app_icons.dart';
@@ -19,11 +20,10 @@ import '../state/first_run_controller.dart';
 import '../theme/app_accessibility.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
-import '../widgets/app_scaffold.dart';
+import '../theme/mat_theme.dart';
 import '../widgets/access_status.dart';
 import '../widgets/dev_message_card.dart';
-import '../widgets/stat_card.dart';
+import '../widgets/mat_section.dart';
 import '../widgets/sync_notice.dart';
 import '../widgets/weekly_target_card.dart';
 import 'auth/verify_email_screen.dart';
@@ -60,112 +60,153 @@ class DashboardScreen extends StatelessWidget {
         upcoming != null && daysBetween(plan.thisWeekStart, upcoming.date) < 7
             ? upcoming
             : null;
-    // The header says what day it is, which is more use than the word
-    // "Dashboard" on the screen the bottom bar already calls Home.
     final locale = Localizations.localeOf(context).toString();
-    // Home answers one question: what do I do today? The list holds the day
-    // and what applies to it; the one action is pinned under it, above the
-    // tab bar, so it never scrolls away.
-    return ScreenScaffold.tab(
-      title: l.dashboardToday,
-      scrollsUnderHeader: true,
-      body: Builder(
-        builder: (context) => Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(Insets.lg,
-                    MediaQuery.paddingOf(context).top, Insets.lg, Insets.lg),
-                children: [
-                  // Only while a change was refused by the server.
-                  const SyncNotice(),
-                  Text(DateFormat.MMMEd(locale).format(state.now),
-                      style: AppType.subhead(
-                          color: AppAccessibility.textSecondary(context))),
-                  Text(
-                      user?.displayName.isNotEmpty == true
-                          ? user!.displayName
-                          : l.dashboardFighter,
-                      style: AppType.title1()),
-                  const SizedBox(height: Insets.lg),
-                  const AccessStatus(),
-                  if (auth.supportsEmailVerification &&
-                      user != null &&
-                      !user.emailVerified) ...[
-                    _VerificationBanner(auth: auth),
-                    const SizedBox(height: Insets.md),
-                  ],
-                  const DevMessageCard(),
-                  if (firstRun.isActive) ...[
-                    FirstWeekChecklist(
-                        key: checklistKey,
-                        compact: true,
-                        onStartTour: onStartTour ?? () {},
-                        onLogMeal: () => onNavigate(2),
-                        onTrain: () => onNavigate(1)),
-                    const SizedBox(height: Insets.md),
-                  ],
-                  TodayHero(onNavigate: onNavigate),
-                  const SizedBox(height: Insets.md),
-                  WeeklyTargetCard(
-                    completed: week.completed,
-                    planned: week.planned,
-                    target: week.target,
-                    streakWeeks: streakWeeks,
-                    nextDay: nextThisWeek == null
-                        ? null
-                        : PlanLabels.weekday(context, nextThisWeek.date),
-                    nextTitle: nextThisWeek == null
-                        ? null
-                        : PlanLabels.title(l, nextThisWeek.session),
-                    onOpenWeek: () => onNavigate(1),
-                    onOpenReview: reviewReady
-                        ? () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    WeeklyReviewScreen(weekStart: reviewWeek)))
-                        : null,
+    final today = TodayView.of(context, onNavigate: onNavigate);
+    // An email that must be confirmed now stands above the day; until then it
+    // is one of the last rows.
+    final verify =
+        auth.supportsEmailVerification && user != null && !user.emailVerified
+            ? MatMargin(child: _VerificationRow(auth: auth))
+            : null;
+    final urgent = auth.verificationStage == VerificationStage.urgent;
+    const gap = SizedBox(height: MatSizes.section);
+    // Home answers one question: what do I do today? The day comes first, as
+    // a floor to walk; the one action is pinned under it, above the tab bar,
+    // so it never scrolls away.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: MatField.floor.overlay,
+      child: MatGround(
+        field: MatField.floor,
+        child: Material(
+          type: MaterialType.transparency,
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.only(
+                        top: Insets.md, bottom: Insets.xxl),
+                    children: [
+                      MatMargin(
+                        child: _DateLine(
+                          date: DateFormat.MMMEd(locale).format(state.now),
+                          name: user?.displayName.isNotEmpty == true
+                              ? user!.displayName
+                              : l.dashboardFighter,
+                        ),
+                      ),
+                      const SizedBox(height: Insets.lg),
+                      // Only while a change was refused by the server.
+                      const MatMargin(
+                          child: SyncNotice(bottomSpacing: Insets.lg)),
+                      const MatMargin(child: AccessStatus.readOnly()),
+                      if (verify != null && urgent) ...[
+                        verify,
+                        const SizedBox(height: Insets.lg),
+                      ],
+                      const MatMargin(child: DevMessageCard()),
+                      TodayHero(onNavigate: onNavigate),
+                      if (firstRun.isActive) ...[
+                        const SizedBox(height: Insets.lg),
+                        FirstWeekChecklist(
+                            key: checklistKey,
+                            compact: true,
+                            onStartTour: onStartTour ?? () {},
+                            onLogMeal: () => onNavigate(2),
+                            onTrain: () => onNavigate(1)),
+                        const SizedBox(height: Insets.lg),
+                      ] else
+                        gap,
+                      MatMargin(
+                        child: WeeklyTargetCard(
+                          completed: week.completed,
+                          planned: week.planned,
+                          target: week.target,
+                          streakWeeks: streakWeeks,
+                          nextDay: nextThisWeek == null
+                              ? null
+                              : PlanLabels.weekday(context, nextThisWeek.date),
+                          nextTitle: nextThisWeek == null
+                              ? null
+                              : PlanLabels.title(l, nextThisWeek.session),
+                          showNext: switch (today.state) {
+                            TodayState.recovery => nextThisWeek == null,
+                            TodayState.noPlan => false,
+                            _ => true,
+                          },
+                          onOpenWeek: () => onNavigate(1),
+                          onOpenReview: reviewReady
+                              ? () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                      builder: (_) => WeeklyReviewScreen(
+                                          weekStart: reviewWeek)))
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: Insets.xl),
+                      MatMargin(child: TodayFuel(onNavigate: onNavigate)),
+                      // One fight line: the countdown while a fight is ahead
+                      // (in fight week it is part of the day above),
+                      // otherwise the quiet row that adds one.
+                      if (today.state != TodayState.fightWeek)
+                        const FightCountdownSection(top: MatSizes.section),
+                      const MatMargin(child: AddFightRow()),
+                      if (verify != null && !urgent) ...[
+                        const SizedBox(height: Insets.sm),
+                        verify,
+                      ],
+                      const MatMargin(child: AccessStatus.trial()),
+                    ],
                   ),
-                  const SizedBox(height: Insets.md),
-                  // One fight line: the countdown while a fight is ahead,
-                  // otherwise the quiet row that adds one.
-                  const FightCountdownSection(),
-                  const AddFightRow(),
-                ],
-              ),
+                ),
+                TodayActionBar(onNavigate: onNavigate),
+              ],
             ),
-            TodayActionBar(onNavigate: onNavigate),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _VerificationBanner extends StatelessWidget {
+/// The date, and whose day it is. A long name goes to a second line.
+class _DateLine extends StatelessWidget {
+  const _DateLine({required this.date, required this.name});
+
+  final String date;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: Insets.lg,
+          children: [
+            Text(date, style: MatType.small()),
+            Text(name, style: MatType.small(color: MatColors.soft)),
+          ],
+        ),
+      );
+}
+
+class _VerificationRow extends StatelessWidget {
   final AuthController auth;
-  const _VerificationBanner({required this.auth});
+  const _VerificationRow({required this.auth});
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
     final urgent = auth.verificationStage == VerificationStage.urgent;
-    final tone = urgent ? AppColors.negative : AppColors.warning;
     // Colour never carries this alone: an icon and the words say it too.
-    return AppCard(
-        accent: tone,
-        padding: const EdgeInsets.all(Insets.md),
-        onTap: () => AppNavigation.push(context, AppRoutes.verifyEmail,
-            fallbackBuilder: (_) => const VerifyEmailScreen()),
-        child: Row(children: [
-          Icon(AppIcons.warning, size: IconSizes.row, color: tone),
-          const SizedBox(width: Insets.md),
-          Expanded(
-              child: Text(
-                  urgent ? l.dashboardConfirmEmail : l.dashboardVerifyEmail,
-                  style: AppType.callout())),
-          const Icon(AppIcons.caretRight,
-              size: IconSizes.row, color: AppColors.textSecondary),
-        ]));
+    return MatLinkRow(
+      icon: AppIcons.warning,
+      iconColor: urgent ? MatColors.error : MatColors.warning,
+      title: urgent ? l.dashboardConfirmEmail : l.dashboardVerifyEmail,
+      onTap: () => AppNavigation.push(context, AppRoutes.verifyEmail,
+          fallbackBuilder: (_) => const VerifyEmailScreen()),
+    );
   }
 }
 

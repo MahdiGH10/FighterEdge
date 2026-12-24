@@ -6,14 +6,11 @@ import '../theme/app_icons.dart';
 import '../controllers/auth_controller.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../models/dev_message.dart';
-import '../theme/app_accessibility.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
+import '../theme/mat_theme.dart';
 import '../widgets/premium_effects.dart';
 import '../widgets/primary_button.dart';
-import '../widgets/stat_card.dart';
 
 /// Shows a note the developer left on this account — once.
 ///
@@ -83,35 +80,34 @@ class _DevMessageCardState extends State<DevMessageCard> {
     return PremiumReveal(
       child: Padding(
         padding: const EdgeInsets.only(bottom: Insets.lg),
-        child: AppCard(
-          accent: AppColors.premium,
+        child: Container(
+          padding: const EdgeInsets.all(Insets.lg),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(MatSizes.radius),
+            border: Border.all(color: MatColors.light, width: MatSizes.outline),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   const Icon(AppIcons.megaphoneSimple,
-                      size: IconSizes.inline, color: AppColors.premium),
+                      size: IconSizes.inline, color: MatColors.soft),
                   const SizedBox(width: Insets.sm),
                   Expanded(
                     child: Text(
                       l.devMessageFrom(message.from),
-                      style: AppType.micro(
-                        weight: FontWeight.w800,
-                        color: AppAccessibility.textMuted(context),
-                        spacing: .8,
-                      ),
+                      style: MatType.label(),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: Insets.sm),
-              Text(message.title, style: AppType.title2()),
+              Text(message.title, style: MatType.section()),
               const SizedBox(height: Insets.xs),
               Text(
                 message.body,
-                style: AppType.callout(
-                    color: AppAccessibility.textSecondary(context)),
+                style: MatType.body(),
               ),
               const SizedBox(height: Insets.md),
               GhostButton(

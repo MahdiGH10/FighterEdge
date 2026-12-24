@@ -1,22 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../features/corner_brief/presentation/corner_line_row.dart';
 import '../../features/edge_fuel/presentation/controllers/edge_fuel_controller.dart';
 import '../../features/edge_fuel/presentation/controllers/nutrition_mode_controller.dart';
 import '../../features/fight_camp/presentation/fight_camp_controller.dart';
 import '../../features/fight_camp/presentation/widgets/fight_countdown_card.dart';
+import '../../features/training_plan/domain/models/planned_block.dart';
+import '../../features/training_plan/domain/models/planned_session.dart';
 import '../../features/training_plan/domain/models/session_status.dart';
 import '../../features/training_plan/presentation/plan_controller.dart';
 import '../../features/training_plan/presentation/plan_labels.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../theme/app_colors.dart';
+import '../../state/app_state.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/app_typography.dart';
-import '../../widgets/glass_surface.dart';
-import '../../features/corner_brief/presentation/corner_line_row.dart';
+import '../../theme/mat_theme.dart';
+import '../../widgets/mat_floor.dart';
+import '../../widgets/mat_section.dart';
 import '../../widgets/primary_button.dart';
 import '../session_finish_sheet.dart';
+import '../session_player_screen.dart';
+import 'session_plan.dart';
 
 /// The action for this day, selected from the dated plan and fight calendar.
 /// The fight-week state intentionally contains no cut target or prescription.
@@ -43,8 +48,12 @@ class TodayView {
     required this.state,
     required this.title,
     required this.detail,
+    required this.session,
+    required this.nextSession,
+    required this.fightWeekDay,
     required this.actionLabel,
     required this.onAction,
+    required this.onLog,
     required this.showNutrition,
     required this.showNumbers,
     required this.fuelLine,
@@ -54,8 +63,20 @@ class TodayView {
   final TodayState state;
   final String title;
   final String detail;
+
+  /// Today's session, done or not.
+  final PlannedSession? session;
+
+  /// The session a rest day leads to.
+  final PlannedSession? nextSession;
+
+  /// 1 to 7, or null outside those days.
+  final int? fightWeekDay;
   final String actionLabel;
   final VoidCallback onAction;
+
+  /// Logs today's session without the player; only on a training day.
+  final VoidCallback? onLog;
   final bool showNutrition;
   final bool showNumbers;
   final String fuelLine;
@@ -91,10 +112,11 @@ class TodayView {
           );
     final title = switch (state) {
       TodayState.training => sessionTitle ?? l.dashboardToday,
-      TodayState.done =>
-        sessionTitle == null ? l.dashboardWeekDone : '$sessionTitle done',
+      TodayState.done => sessionTitle == null
+          ? l.dashboardWeekDone
+          : l.dashboardSessionDone(sessionTitle),
       TodayState.recovery => l.dashboardRestDay,
-      TodayState.fightWeek => l.fightWeekWater,
+      TodayState.fightWeek => l.fightWeekTitle,
       TodayState.noPlan => l.dashboardNoPlan,
     };
     final detail = switch (state) {
@@ -102,7 +124,7 @@ class TodayView {
       TodayState.done =>
         sessionDetail ?? l.dashboardRecovery,
       TodayState.recovery => nextLine,
-      TodayState.fightWeek => l.fightWeekOpen,
+      TodayState.fightWeek => l.fightWeekWater,
       TodayState.noPlan => l.dashboardPlanHint,
     };
     final fuelLine = fuel.hasUsableTarget
@@ -110,7 +132,7 @@ class TodayView {
             .clamp(0, fuel.targetCalories))
         : l.dashboardSetFuel;
     final action = switch (state) {
-      TodayState.training => l.dashboardLogSession,
+      TodayState.training => l.trainStartSession,
       TodayState.done => showNutrition ? l.navFuel : l.dashboardOpenCamp,
       TodayState.recovery || TodayState.noPlan => l.dashboardOpenCamp,
       TodayState.fightWeek => l.fightWeekTitle,
@@ -118,9 +140,14 @@ class TodayView {
     void onAction() {
       switch (state) {
         case TodayState.training:
-          if (session != null) {
-            showSessionFinishSheet(context, session: session);
-          }
+          if (session == null) return;
+          if (!context.read<AppState>().requireWrite()) return;
+          Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => SessionPlayerScreen(session: session),
+            ),
+          );
         case TodayState.done:
           onNavigate(showNutrition ? 2 : 1);
         case TodayState.recovery || TodayState.noPlan:
@@ -134,8 +161,14 @@ class TodayView {
       state: state,
       title: title,
       detail: detail,
+      session: session,
+      nextSession: next?.session,
+      fightWeekDay: camp?.fightWeekDayOn(plan.today),
       actionLabel: action,
       onAction: onAction,
+      onLog: state == TodayState.training && session != null
+          ? () => showSessionFinishSheet(context, session: session)
+          : null,
       showNutrition: showNutrition,
       showNumbers: showNumbers,
       fuelLine: fuelLine,
@@ -144,8 +177,9 @@ class TodayView {
   }
 }
 
-/// The Today card: what today is, in words. Its one action lives in
-/// [TodayActionBar], pinned above the tab bar, so the card has no button.
+/// Today, laid out: the session as a floor seen from above, what it is, and
+/// what it is made of. Its one action lives in [TodayActionBar], pinned above
+/// the tab bar.
 class TodayHero extends StatelessWidget {
   const TodayHero({super.key, required this.onNavigate});
 
@@ -153,78 +187,125 @@ class TodayHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final today = TodayView.of(context, onNavigate: onNavigate);
+    final small = MediaQuery.sizeOf(context).height < MatSizes.smallScreen;
+    final floor = _floor(today, small: small);
+    final blocks = today.state == TodayState.training
+        ? today.session?.blocks ?? const <PlannedBlock>[]
+        : const <PlannedBlock>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (floor != null) ...[
+          floor,
+          const SizedBox(height: Insets.lg),
+        ] else
+          const SizedBox(height: Insets.sm),
+        MatMargin(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MatTitle(today.title),
+              const SizedBox(height: Insets.xxs),
+              Text(
+                today.detail,
+                // The safety line of fight week is read in full, in full ink.
+                style: today.state == TodayState.fightWeek
+                    ? MatType.statement()
+                    : MatType.row(color: MatColors.soft, strong: true),
+              ),
+              if (blocks.isNotEmpty) ...[
+                const SizedBox(height: Insets.md),
+                SessionPlan(blocks: blocks),
+              ],
+            ],
+          ),
+        ),
+        if (today.state == TodayState.fightWeek)
+          const FightCountdownSection(top: Insets.xl),
+      ],
+    );
+  }
+
+  Widget? _floor(TodayView today, {required bool small}) {
+    final maxHeight = small ? MatSizes.floorMaxSmall : MatSizes.floorMax;
+    SessionFloor? of(PlannedSession? session, FloorLook look) =>
+        session == null || FloorSlab.of(session.blocks).isEmpty
+            ? null
+            : SessionFloor(
+                blocks: session.blocks, look: look, maxHeight: maxHeight);
+    return switch (today.state) {
+      TodayState.training => of(today.session, FloorLook.laid),
+      TodayState.done => of(today.session, FloorLook.done),
+      TodayState.recovery => of(today.nextSession, FloorLook.open),
+      TodayState.fightWeek
+          when today.showNumbers && today.fightWeekDay != null =>
+        FightWeekFloor(
+          day: today.fightWeekDay!,
+          height: small ? MatSizes.fightFloorSmall : MatSizes.fightFloor,
+        ),
+      TodayState.fightWeek || TodayState.noPlan => null,
+    };
+  }
+}
+
+/// What is left to eat today, and the one thing the app worked out for it.
+class TodayFuel extends StatelessWidget {
+  const TodayFuel({super.key, required this.onNavigate});
+
+  final ValueChanged<int> onNavigate;
+
+  @override
+  Widget build(BuildContext context) {
     final l = L.of(context);
     final today = TodayView.of(context, onNavigate: onNavigate);
-    final state = today.state;
-    // The fuel number is a plain target line; with no target the corner line
-    // below is the prompt to set one up, so the two never say it twice.
-    final showFuelLine = state != TodayState.fightWeek &&
+    // With no target the corner line is the prompt to set one up, so the two
+    // never say it twice.
+    final showFuelLine = today.state != TodayState.fightWeek &&
         today.showNumbers &&
         today.hasFuelTarget;
-
-    return GlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            state == TodayState.done
-                ? l.dashboardStatCompleted
-                : l.dashboardToday,
-            style: AppType.micro(
-              color: state == TodayState.done
-                  ? AppColors.positive
-                  : AppColors.emberSoft,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showFuelLine)
+          Row(children: [
+            Flexible(
+              child: Text(today.fuelLine, style: MatType.body(strong: true)),
             ),
-          ),
-          const SizedBox(height: Insets.sm),
-          Text(today.title,
-              style: state == TodayState.recovery || state == TodayState.noPlan
-                  ? AppType.largeTitle()
-                  : AppType.display()),
-          const SizedBox(height: Insets.xs),
-          Text(today.detail,
-              style: AppType.callout(color: AppColors.textSecondary)),
-          if (showFuelLine) ...[
-            const SizedBox(height: Insets.md),
-            Row(children: [
-              Expanded(
-                child: Text(today.fuelLine,
-                    style: AppType.callout(color: AppColors.textSecondary)),
-              ),
-              IconButton(
-                tooltip: l.dashboardFuelInfo,
-                icon: const Icon(AppIcons.info, size: IconSizes.row),
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text(l.dashboardFuelInfo),
-                    content: Text(l.dashboardFuelExplanation),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(l.commonClose),
-                      ),
-                    ],
-                  ),
+            IconButton(
+              tooltip: l.dashboardFuelInfo,
+              icon: const Icon(AppIcons.info,
+                  size: IconSizes.row, color: MatColors.soft),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(l.dashboardFuelInfo),
+                  content: Text(l.dashboardFuelExplanation),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(l.commonClose),
+                    ),
+                  ],
                 ),
               ),
-            ]),
-          ],
-          // One quiet line from the Corner Brief: the single thing the app
-          // calculated for today.
-          const CornerLineRow(),
-        ],
-      ),
+            ),
+          ]),
+        const CornerLineRow(),
+      ],
     );
   }
 }
 
-/// Today's one action, pinned above the tab bar (the pattern of Fuel's
-/// "Log food"): always in reach, never scrolled away.
+/// Today's one action, pinned above the tab bar: always in reach, never
+/// scrolled away. A training day starts the session; logging one that is
+/// already over stands beside it, quietly.
 class TodayActionBar extends StatelessWidget {
   const TodayActionBar({super.key, required this.onNavigate});
 
   final ValueChanged<int> onNavigate;
+
+  static const _key = ValueKey('home-today-action');
 
   @override
   Widget build(BuildContext context) {
@@ -233,18 +314,70 @@ class TodayActionBar extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          Insets.lg,
-          Insets.sm,
-          Insets.lg,
-          Insets.md,
-        ),
-        child: PrimaryButton(
-          today.actionLabel,
-          key: const ValueKey('home-today-action'),
-          expand: true,
-          onPressed: today.onAction,
+            MatSizes.margin, Insets.sm, MatSizes.margin, Insets.md),
+        child: LayoutBuilder(
+          builder: (context, box) => switch (today.state) {
+            TodayState.training => _training(context, today, box.maxWidth),
+            TodayState.fightWeek => _main(context, today, box.maxWidth),
+            TodayState.done ||
+            TodayState.recovery ||
+            TodayState.noPlan =>
+              GhostButton(
+                today.actionLabel,
+                key: _key,
+                expand: true,
+                minHeight: MatSizes.outlinedButton,
+                labelStyle: MatMeasure.button(
+                    context, today.actionLabel, box.maxWidth - _padding),
+                onPressed: today.onAction,
+              ),
+          },
         ),
       ),
     );
+  }
+
+  /// What a button keeps free left and right of its label.
+  static const _padding = 2 * Insets.xl;
+
+  /// Below this the label is too small beside the link, so they stack.
+  static const _minSize = 19.0;
+
+  Widget _main(BuildContext context, TodayView today, double width) =>
+      PrimaryButton(
+        today.actionLabel,
+        key: _key,
+        expand: true,
+        minHeight: MatSizes.mainButton,
+        labelStyle:
+            MatMeasure.button(context, today.actionLabel, width - _padding),
+        onPressed: today.onAction,
+      );
+
+  Widget _training(BuildContext context, TodayView today, double width) {
+    final log = L.of(context).dashboardLogSession;
+    final link = MatTextAction(log, onTap: today.onLog);
+    final beside = width -
+        Insets.lg -
+        MatMeasure.width(context, log, MatType.body(strong: true));
+    final fits = MatMeasure.width(
+                context, today.actionLabel, MatType.button(size: _minSize)) +
+            _padding <=
+        beside;
+    final start = KeyedSubtree(
+      key: const ValueKey('home-start-session'),
+      child: _main(context, today, fits ? beside : width),
+    );
+    return fits
+        ? Row(children: [
+            Expanded(child: start),
+            const SizedBox(width: Insets.lg),
+            link,
+          ])
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [start, link],
+          );
   }
 }

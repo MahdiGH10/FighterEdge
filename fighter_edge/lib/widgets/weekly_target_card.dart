@@ -1,12 +1,13 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
-import '../theme/app_accessibility.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
-import 'primary_button.dart';
-import 'stat_card.dart';
+import '../theme/mat_theme.dart';
+import 'mat_floor.dart';
+import 'press_scale.dart';
 
 /// This week against the weekly target: "3 of 5 done", what is next, and the
 /// week streak. Tapping it opens the week to act on. Rest days are not in the
@@ -22,6 +23,7 @@ class WeeklyTargetCard extends StatelessWidget {
     this.nextTitle,
     required this.onOpenWeek,
     this.onOpenReview,
+    this.showNext = true,
   });
 
   final int completed;
@@ -39,10 +41,12 @@ class WeeklyTargetCard extends StatelessWidget {
   /// Set on review days while the week has not been reviewed.
   final VoidCallback? onOpenReview;
 
+  /// Off when the day above has just said what is next.
+  final bool showNext;
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final secondary = AppAccessibility.textSecondary(context);
     final headline = planned == 0
         ? l.weeklyCardRestWeek
         : l.weeklyCardProgress(completed, planned);
@@ -53,60 +57,119 @@ class WeeklyTargetCard extends StatelessWidget {
             : completed >= planned
                 ? l.weeklyCardAllDone
                 : l.weeklyCardNothingLeft;
-    final progress = planned == 0 ? 0.0 : (completed / planned).clamp(0.0, 1.0);
     final details = [
       if (planned > 0 && target < planned) l.weeklyCardTarget(target),
       if (streakWeeks > 0) l.weeklyCardStreak(streakWeeks),
     ];
-    return AppCard(
-      onTap: onOpenWeek,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l.weeklyCardTitle.toUpperCase(),
-              style: AppType.micro(color: AppAccessibility.textMuted(context))),
-          const SizedBox(height: Insets.xs),
-          Text(headline, style: AppType.title1()),
-          const SizedBox(height: Insets.xs),
-          Text(next, style: AppType.callout(color: secondary)),
-          if (planned > 0) ...[
-            const SizedBox(height: Insets.md),
-            // The fill is the crimson-to-ember progress ramp; the card itself
-            // stays neutral so Today's action is the one crimson control.
-            ExcludeSemantics(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(Radii.chip),
-                child: SizedBox(
-                  height: Insets.sm,
-                  child: ColoredBox(
-                    color: AppColors.track,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FractionallySizedBox(
-                        widthFactor: progress,
-                        heightFactor: 1,
-                        child: const DecoratedBox(
-                          decoration:
-                              BoxDecoration(gradient: AppColors.progressRamp),
+    final label = Text(l.weeklyCardTitle.toUpperCase(), style: MatType.label());
+    final count = Text(headline, style: MatType.section());
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          child: PressScale(
+            onTap: onOpenWeek,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                LayoutBuilder(builder: (context, box) {
+                  final words = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [label, count],
+                  );
+                  if (planned == 0) return words;
+                  // One mat for every session of the week. They shrink beside
+                  // the words, and go under them when the text is large.
+                  final wordsWidth =
+                      MatMeasure.width(context, headline, MatType.section()) +
+                          Insets.lg;
+                  final mat = min(
+                    MatSizes.weekMat,
+                    (box.maxWidth - wordsWidth + MatSizes.seam) / planned -
+                        MatSizes.seam,
+                  );
+                  if (mat < MatSizes.weekMatMin) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        words,
+                        const SizedBox(height: Insets.sm),
+                        MatRow(
+                          done: completed,
+                          total: planned,
+                          size: const Size.square(MatSizes.weekMatMin),
+                          stretch: true,
                         ),
-                      ),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: words),
+                      MatRow(
+                          done: completed,
+                          total: planned,
+                          size: Size.square(mat)),
+                    ],
+                  );
+                }),
+                if (showNext) ...[
+                  const SizedBox(height: Insets.xs),
+                  Text(next, style: MatType.body()),
+                ],
+                if (details.isNotEmpty) ...[
+                  const SizedBox(height: Insets.xxs),
+                  Text(details.join(' · '), style: MatType.secondary()),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (onOpenReview != null) ...[
+          const SizedBox(height: Insets.md),
+          _ReviewRow(label: l.weeklyCardReview, onTap: onOpenReview!),
+        ],
+      ],
+    );
+  }
+}
+
+/// The week is ready to be reviewed: a lit row, because it is waiting.
+class _ReviewRow extends StatelessWidget {
+  const _ReviewRow({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        child: PressScale(
+          onTap: onTap,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: MatColors.pale,
+              borderRadius: BorderRadius.circular(MatSizes.radius),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: MatSizes.row),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(label,
+                          style: MatType.body(
+                              color: MatColors.deep, strong: true)),
                     ),
-                  ),
+                    const Icon(AppIcons.caretRight,
+                        size: IconSizes.inline, color: MatColors.deep),
+                  ],
                 ),
               ),
             ),
-          ],
-          if (details.isNotEmpty) ...[
-            const SizedBox(height: Insets.sm),
-            Text(details.join(' · '), style: AppType.subhead(color: secondary)),
-          ],
-          if (onOpenReview != null) ...[
-            const SizedBox(height: Insets.md),
-            GhostButton(l.weeklyCardReview,
-                expand: true, onPressed: onOpenReview),
-          ],
-        ],
-      ),
-    );
-  }
+          ),
+        ),
+      );
 }

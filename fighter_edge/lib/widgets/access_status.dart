@@ -7,21 +7,31 @@ import '../l10n/gen/app_localizations.dart';
 import '../routing/app_navigation.dart';
 import '../routing/app_router.dart';
 import '../screens/paywall_screen.dart';
-import '../theme/app_accessibility.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
-import 'trial_chip.dart';
+import 'mat_section.dart';
 
-/// The account's subscription state on Home, in one line: a gold
-/// "Trial · N days left" chip during the store trial, or the read-only banner
-/// once access has ended. Nothing for a paid or unconfirmed account.
+/// The account's subscription state on Home, in one line: "Trial · N days
+/// left" during the store trial, or the read-only notice once access has
+/// ended. Nothing for a paid or unconfirmed account.
+///
+/// Read-only concerns today and stands above it; a running trial does not and
+/// is the last row, so Home asks for each part where it belongs.
 ///
 /// It only reads [AuthController.accessState], so it can never show a state
 /// the server has not confirmed.
 class AccessStatus extends StatelessWidget {
-  const AccessStatus({super.key});
+  const AccessStatus({super.key})
+      : _trial = true,
+        _readOnly = true;
+  const AccessStatus.trial({super.key})
+      : _trial = true,
+        _readOnly = false;
+  const AccessStatus.readOnly({super.key})
+      : _trial = false,
+        _readOnly = true;
+
+  final bool _trial;
+  final bool _readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -31,23 +41,17 @@ class AccessStatus extends StatelessWidget {
     if (effective == null) return const SizedBox.shrink();
     if (effective.isTrial) {
       final days = effective.trialDaysLeft(clock.now());
-      if (days == null) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(bottom: Insets.md),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TrialChip(
-            daysLeft: days,
-            onTap: () => _openPaywall(context, PaywallTrigger.direct),
-          ),
-        ),
+      if (days == null || !_trial) return const SizedBox.shrink();
+      return MatLinkRow(
+        title: L.of(context).trialChipDaysLeft(days),
+        onTap: () => _openPaywall(context, PaywallTrigger.direct),
       );
     }
     // Read-only: but a purchase the store already accepted is "activating",
     // not "ended", while the server catches up.
-    if (access.isReadOnly && !auth.billingState.isPro) {
+    if (_readOnly && access.isReadOnly && !auth.billingState.isPro) {
       return const Padding(
-        padding: EdgeInsets.only(bottom: Insets.md),
+        padding: EdgeInsets.only(bottom: Insets.lg),
         child: ReadOnlyBanner(),
       );
     }
@@ -72,60 +76,10 @@ class ReadOnlyBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    // At large text the button drops under the message instead of squeezing
-    // it.
-    final stacked = AppAccessibility.isLargeText(context);
-    const icon = Icon(AppIcons.lockSimple,
-        color: AppColors.premium, size: IconSizes.row);
-    final message = Text(
-      l.readOnlyBanner,
-      style: AppType.subhead(color: AppColors.textPrimary),
-    );
-    final action = TextButton(
-      style: TextButton.styleFrom(
-        foregroundColor: AppColors.premium,
-        minimumSize: const Size(
-            AppAccessibility.minTouchTarget, AppAccessibility.minTouchTarget),
-      ),
-      onPressed: () => _openPaywall(context, PaywallTrigger.readOnly),
-      child: Text(l.readOnlyBannerCta),
-    );
-    return Semantics(
-      container: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.premiumSoft,
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: AppColors.premium),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-              Insets.md, Insets.xs, Insets.xs, Insets.xs),
-          child: stacked
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        icon,
-                        const SizedBox(width: Insets.sm),
-                        Expanded(child: message),
-                      ],
-                    ),
-                    action,
-                  ],
-                )
-              : Row(
-                  children: [
-                    icon,
-                    const SizedBox(width: Insets.sm),
-                    Expanded(child: message),
-                    action,
-                  ],
-                ),
-        ),
-      ),
+    return MatNotice(
+      text: l.readOnlyBanner,
+      action: l.readOnlyBannerCta,
+      onAction: () => _openPaywall(context, PaywallTrigger.readOnly),
     );
   }
 }

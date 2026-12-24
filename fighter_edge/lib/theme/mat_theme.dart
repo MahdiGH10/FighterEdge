@@ -118,6 +118,9 @@ class MatSizes {
 
   /// Text and buttons keep this margin; the floor runs edge to edge.
   static const double margin = 24;
+
+  /// Between two sections of a page.
+  static const double section = 36;
   static const double radius = 4;
 
   /// The gap between two mats, in the ground colour.
@@ -131,14 +134,17 @@ class MatSizes {
   static const double navBar = 56;
 
   /// Home's floor: ten minutes to a row.
-  static const double floorRow = 39;
+  static const double floorRow = 37;
   static const double floorMax = 240;
   static const double floorMaxSmall = 132;
   static const double fightFloor = 117;
   static const double fightFloorSmall = 78;
 
+  static const double campMat = 12;
   static const double weekMat = 39;
-  static const Size swatch = Size(20, 16);
+  static const double weekMatMin = 22;
+  static const Size swatch = Size(24, 16);
+  static const double swatchRest = 7;
 
   /// The session strip above the player's floor.
   static const double strip = 6;
@@ -234,8 +240,11 @@ class MatType {
   static TextStyle drill(double size, Color color) =>
       _display(size, width: 85, color: color, line: size * 1.16);
 
-  static TextStyle title({Color color = MatColors.pale}) =>
-      _display(30, width: 85, color: color, line: 36);
+  /// Page titles, largest first. A word that is too long for the line takes
+  /// the next size instead of breaking.
+  static const List<double> titleSizes = [30, 28, 27, 25, 22];
+  static TextStyle title(double size, {Color color = MatColors.pale}) =>
+      _display(size, width: 85, color: color, line: size * 1.2);
 
   static TextStyle section({Color color = MatColors.pale}) =>
       _display(20, width: 85, color: color, line: 26);
@@ -243,8 +252,8 @@ class MatType {
   static TextStyle count({Color color = MatColors.pale}) =>
       _display(72, width: 85, color: color, tabular: true);
 
-  static TextStyle button({Color color = MatColors.deep}) =>
-      _display(21, width: 85, color: color, line: 26);
+  static TextStyle button({double size = 21, Color color = MatColors.deep}) =>
+      _display(size, width: 85, color: color, line: size * 1.24);
   static TextStyle playerButton({Color color = MatColors.deep}) =>
       _display(26, width: 85, color: color, line: 32);
 
@@ -351,6 +360,16 @@ class MatMeasure {
       if (box.lines <= maxLines && box.height <= maxHeight) return size;
     }
     return sizes.last;
+  }
+
+  /// The button label at the largest size that keeps [text] on one line of
+  /// [maxWidth] at the user's text size.
+  static TextStyle button(BuildContext context, String text, double maxWidth) {
+    for (var size = 21.0; size > 14; size--) {
+      final style = MatType.button(size: size);
+      if (width(context, text, style) <= maxWidth) return style;
+    }
+    return MatType.button(size: 14);
   }
 
   /// Distance from the top of a line to its baseline.
