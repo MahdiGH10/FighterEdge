@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:fighter_edge/auth/local_auth_repository.dart';
@@ -67,6 +68,7 @@ Future<LocalAuthRepository> fakeAccount({
   bool healthConsent = true,
   bool simulateEmailVerification = false,
   String name = shotName,
+  DateTime? startedOn,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final repo =
@@ -78,6 +80,8 @@ Future<LocalAuthRepository> fakeAccount({
     password: shotPassword,
     displayName: name,
   );
+  await _backdate(startedOn ?? DateTime(2026, 12, 7));
+  await repo.init();
   if (healthConsent) {
     await repo.setDataConsent(DataConsentPurpose.healthData, granted: true);
   }
@@ -90,6 +94,18 @@ Future<LocalAuthRepository> fakeAccount({
     );
   }
   return repo;
+}
+
+/// The account starts with the plan, not on the day the test runs: Train
+/// counts its weeks from here.
+Future<void> _backdate(DateTime day) async {
+  final prefs = await SharedPreferences.getInstance();
+  final accounts =
+      jsonDecode(prefs.getString('fe_accounts')!) as Map<String, dynamic>;
+  for (final account in accounts.values) {
+    (account['user'] as Map)['createdAt'] = day.toIso8601String();
+  }
+  await prefs.setString('fe_accounts', jsonEncode(accounts));
 }
 
 /// Everything a signed-in screen needs, built the way the app builds it but
@@ -135,6 +151,7 @@ class World {
     final repo = await fakeAccount(
       name: longText ? longName : shotName,
       simulateEmailVerification: simulateEmailVerification,
+      startedOn: scenario == Scenario.firstWeek ? DateTime(2026, 12, 14) : null,
     );
     final uid = repo.currentUser!.id;
     if (trial) {
