@@ -52,10 +52,13 @@ class AppBottomNav extends StatelessWidget {
     if (paper) {
       return ColoredBox(
         color: BoutColors.paper,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [const BoutRule.hair(), _row()],
+        // The rule lies on the bar and adds no height: the tabs keep their
+        // scroll position when the bar changes its look.
+        child: Stack(
+          children: [
+            const Positioned(top: 0, left: 0, right: 0, child: BoutRule.hair()),
+            _row(),
+          ],
         ),
       );
     }
