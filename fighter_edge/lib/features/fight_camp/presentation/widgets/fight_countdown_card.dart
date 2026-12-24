@@ -265,7 +265,8 @@ class _Days extends StatelessWidget {
           Text(under, style: BoutType.small(color: BoutColors.soft(context))),
         ],
       );
-      if (beside < constraints.maxWidth / 2) {
+      if (AppAccessibility.isLargeText(context) ||
+          beside < constraints.maxWidth / 2) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [number, const SizedBox(height: BoutSizes.md), text],

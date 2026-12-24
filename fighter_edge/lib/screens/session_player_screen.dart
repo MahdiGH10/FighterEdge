@@ -466,6 +466,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
             drill: drill,
             color: ground.text,
             compact: m.compact || stage.isRest,
+            alone: !stage.isRest,
             onTap: () => unawaited(showDrillDetailSheet(context, drill)),
           );
     final now = <Widget>[
@@ -484,7 +485,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
             ? CueBlock(
                 cue: cues.first, ground: ground, compact: m.compact, lead: true)
             : CueTitle(cues.first.title,
-                color: ground.text, compact: m.compact),
+                color: ground.text, compact: m.compact, alone: true),
     ];
     final later = <Widget>[
       if (stage.isRest && drillTitle != null) ...[
@@ -712,9 +713,6 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final seconds = _seconds(snapshot.remaining);
     final last = round && !paused && seconds < 10;
     final spoken = l.sessionPlayerTimeLeft(_time(snapshot.remaining));
-    final left = last
-        ? seconds / 10
-        : snapshot.remaining.inMicroseconds / stage.length.inMicroseconds;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -749,7 +747,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         ],
         const SizedBox(height: BoutSizes.lg),
         StageBar(
-          left: left,
+          left: last ? Duration(seconds: seconds) : snapshot.remaining,
+          length: last ? const Duration(seconds: 10) : stage.length,
           height: stage.isRest ? m.restBar : m.workBar,
           ground: ground,
         ),

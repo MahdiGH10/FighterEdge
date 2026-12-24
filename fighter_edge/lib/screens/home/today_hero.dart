@@ -218,17 +218,24 @@ class TodayFuel extends StatelessWidget {
         ? l.fuelLeftToday((fuel.targetCalories - fuel.consumedCalories)
             .clamp(0, fuel.targetCalories))
         : null;
+    const corner = CornerLineRow();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const BoutRule.hair(),
-        if (left != null)
+        const SizedBox(height: BoutSizes.md),
+        if (left == null)
+          corner
+        else
           Row(
             children: [
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: BoutSizes.sm),
-                  child: Text(left, style: BoutType.bodyStrong()),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(left, style: BoutType.bodyStrong()),
+                    corner,
+                  ],
                 ),
               ),
               IconButton(
@@ -249,7 +256,6 @@ class TodayFuel extends StatelessWidget {
               ),
             ],
           ),
-        const CornerLineRow(),
         const SizedBox(height: BoutSizes.md),
       ],
     );

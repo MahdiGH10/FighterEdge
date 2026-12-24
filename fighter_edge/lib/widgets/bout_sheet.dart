@@ -189,12 +189,20 @@ class BoutTextAction extends StatelessWidget {
               alignment: alignment,
               widthFactor: 1,
               heightFactor: 1,
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: BoutType.bodyStrong(color: color).copyWith(
-                  decoration: underline ? TextDecoration.underline : null,
-                  decorationColor: color,
+              // A drawn rule under the words, clear of their feet.
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: underline
+                      ? Border(
+                          bottom: BorderSide(
+                              color: color, width: BoutSizes.underline),
+                        )
+                      : null,
+                ),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: BoutType.bodyStrong(color: color),
                 ),
               ),
             ),
@@ -241,7 +249,7 @@ class BoutNotice extends StatelessWidget {
     // At large text the action drops under the sentence.
     if (AppAccessibility.isLargeText(context)) {
       return Padding(
-        padding: const EdgeInsets.only(top: BoutSizes.md),
+        padding: const EdgeInsets.symmetric(vertical: BoutSizes.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [words, link],

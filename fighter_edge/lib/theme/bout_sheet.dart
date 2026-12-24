@@ -109,6 +109,9 @@ class BoutSizes {
   /// Start and end of a table.
   static const double ruleThin = 1;
 
+  /// Under words that act.
+  static const double underline = 1.5;
+
   /// Buttons. Everything else is square.
   static const double radius = 2;
 
@@ -119,6 +122,9 @@ class BoutSizes {
   static const double weekTick = 28;
   static const double weekTickGap = 6;
   static const double rowTick = 20;
+
+  /// The line height of a row title.
+  static const double rowLine = 24;
   static const double tickBorder = 2;
 
   static const double mainButton = 64;
@@ -155,6 +161,7 @@ class BoutType {
     int weight, {
     Color? color,
     double spacing = 0,
+    double words = 0,
     bool tabular = false,
   }) =>
       TextStyle(
@@ -167,6 +174,7 @@ class BoutType {
         fontVariations: [FontVariation('wght', weight.toDouble())],
         fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
         letterSpacing: spacing,
+        wordSpacing: words,
         color: color ?? BoutColors.ink,
       );
 
@@ -175,7 +183,7 @@ class BoutType {
   static TextStyle pageTitle({Color? color}) =>
       _style(32, 38, 800, color: color, spacing: -.6);
   static TextStyle figure({Color? color}) =>
-      _style(22, 28, 800, color: color, spacing: -.2);
+      _style(22, 28, 800, color: color, words: 1.5);
   static TextStyle minutes({Color? color}) =>
       _style(26, 32, 800, color: color, tabular: true);
   static TextStyle row({Color? color}) => _style(18, 24, 500, color: color);
@@ -209,7 +217,8 @@ class BoutType {
       _style(compact ? 44 : 64, compact ? 46 : 68, 800,
           color: color, spacing: -1);
   static TextStyle round({Color? color, bool compact = false}) =>
-      _style(compact ? 20 : 26, compact ? 24 : 32, 700, color: color);
+      _style(compact ? 20 : 26, compact ? 24 : 32, 700,
+          color: color, words: 1.5);
   static TextStyle note({Color? color, bool compact = false}) =>
       _style(compact ? 22 : 28, compact ? 27 : 34, 700,
           color: color, spacing: -.2);
@@ -219,24 +228,29 @@ class BoutType {
       _style(compact ? 18 : 22, compact ? 24 : 29, 500, color: color);
 
   /// The cue is set as large as it fits on two lines: one of [cueSizes].
-  static const List<double> cueSizes = [56, 44, 36];
-  static const List<double> cueSizesCompact = [40, 36, 30];
+  static const List<double> cueSizes = [72, 56, 44, 36];
+  static const List<double> cueSizesCompact = [48, 40, 36, 30];
+
+  /// A name short enough for one line, with nothing under it.
+  static const double cueAlone = 92;
+  static const double cueAloneCompact = 64;
   static TextStyle cue({Color? color}) =>
-      _style(56, 61, 800, color: color, spacing: -1);
+      _style(72, 76, 800, color: color, spacing: -1.4);
 
   /// Clock digits at a computed [size]. Give the colon [colon], or tabular
   /// figures widen it.
   static TextStyle clock(double size, {Color? color}) => _style(size, size, 800,
       color: color, spacing: -size * .0123, tabular: true);
-  static const TextStyle colon = TextStyle(fontFeatures: []);
+  static const TextStyle colon =
+      TextStyle(fontFeatures: [FontFeature.disable('tnum')]);
 
   /// How wide the ink of a clock is, in ems: "2:59" and "10:00".
-  static const double clockShort = 2.114;
-  static const double clockLong = 2.737;
+  static const double clockShort = 2.133;
+  static const double clockLong = 2.756;
 
   /// The space left of a digit, in ems: pulled back so the clock starts on
   /// the margin like every other line.
-  static const double digitBearing = .034;
+  static const double digitBearing = .022;
 
   /// One tabular digit, in ems.
   static const double digitWidth = .635;

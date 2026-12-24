@@ -55,7 +55,8 @@ class WeeklyTargetCard extends StatelessWidget {
             : completed >= planned
                 ? l.weeklyCardAllDone
                 : l.weeklyCardNothingLeft;
-    final details = [
+    final under = [
+      if (showNext) next,
       if (planned > 0 && target < planned) l.weeklyCardTarget(target),
       if (streakWeeks > 0) l.weeklyCardStreak(streakWeeks),
     ];
@@ -80,7 +81,7 @@ class WeeklyTargetCard extends StatelessWidget {
             pressedScale: 1,
             focusBorderRadius: BorderRadius.zero,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: BoutSizes.lg),
+              padding: const EdgeInsets.symmetric(vertical: BoutSizes.md + 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -107,24 +108,24 @@ class WeeklyTargetCard extends StatelessWidget {
                             ],
                           );
                   }),
-                  const SizedBox(height: BoutSizes.xs),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (showNext) Text(next, style: soft),
-                            for (final detail in details)
-                              Text(detail, style: soft),
-                          ],
+                  if (under.isNotEmpty) ...[
+                    const SizedBox(height: BoutSizes.xs),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final line in under) Text(line, style: soft),
+                            ],
+                          ),
                         ),
-                      ),
-                      // Opens the week in Train.
-                      const Icon(AppIcons.caretRight,
-                          size: BoutSizes.icon, color: BoutColors.ink),
-                    ],
-                  ),
+                        // Opens the week in Train.
+                        const Icon(AppIcons.caretRight,
+                            size: BoutSizes.icon, color: BoutColors.ink),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

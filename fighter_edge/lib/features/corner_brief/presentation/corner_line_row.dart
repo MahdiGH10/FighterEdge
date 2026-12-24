@@ -62,16 +62,13 @@ class CornerLineRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints:
               const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
-          child: Padding(
-            padding: const EdgeInsets.only(top: BoutSizes.md),
-            child: Row(
-              children: [
-                Expanded(child: text),
-                const SizedBox(width: BoutSizes.sm),
-                const Icon(AppIcons.caretRight,
-                    size: BoutSizes.icon, color: BoutColors.ink),
-              ],
-            ),
+          child: Row(
+            children: [
+              Expanded(child: text),
+              const SizedBox(width: BoutSizes.sm),
+              const Icon(AppIcons.caretRight,
+                  size: BoutSizes.icon, color: BoutColors.ink),
+            ],
           ),
         ),
       ),

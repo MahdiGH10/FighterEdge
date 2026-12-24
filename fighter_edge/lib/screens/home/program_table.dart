@@ -45,7 +45,8 @@ class ProgramTable extends StatelessWidget {
           _Row(
             minutes: _minutes(block),
             name: _name(l, block),
-            detail: _detail(l, block),
+            // What the rounds are made of matters on the day they are done.
+            detail: done || quiet ? null : _detail(l, block),
             strong: _isRounds(block),
             done: done,
             quiet: quiet,
@@ -127,6 +128,11 @@ class _Row extends StatelessWidget {
     // The minutes are already the biggest thing in the row: they grow a
     // little with the text size, and leave the width to the words.
     final scaler = AppAccessibility.heroNumeralScaler(context);
+    // The tick stands in the middle of the first line of the name.
+    final tickTop = 4 +
+        (MediaQuery.textScalerOf(context).scale(BoutSizes.rowLine) -
+                BoutSizes.rowTick) /
+            2;
     final column = scaler.scale(BoutSizes.minuteColumn);
     final nameStyle =
         strong ? BoutType.rowStrong(color: color) : BoutType.row(color: color);
@@ -134,7 +140,7 @@ class _Row extends StatelessWidget {
       child: Semantics(
         label: done ? null : l.planSessionMinutes(minutes),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: BoutSizes.sm + 1),
+          padding: const EdgeInsets.symmetric(vertical: BoutSizes.sm),
           child: Row(
             crossAxisAlignment:
                 done ? CrossAxisAlignment.start : CrossAxisAlignment.baseline,
@@ -143,9 +149,9 @@ class _Row extends StatelessWidget {
               SizedBox(
                 width: column,
                 child: done
-                    ? const Padding(
-                        padding: EdgeInsets.only(top: 6),
-                        child: Align(
+                    ? Padding(
+                        padding: EdgeInsets.only(top: tickTop),
+                        child: const Align(
                           alignment: AlignmentDirectional.centerEnd,
                           heightFactor: 1,
                           child: BoutTick(done: true, size: BoutSizes.rowTick),

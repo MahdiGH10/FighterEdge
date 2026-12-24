@@ -230,37 +230,79 @@ class SessionStrip extends StatelessWidget {
   }
 }
 
-/// The time left of this stage as a shape: an outlined bar that empties to
-/// the left, once a second, with the clock.
+/// The time left of this stage as a shape: a bar in minutes (or tens of
+/// seconds) that empties to the left, once a second, with the clock.
 class StageBar extends StatelessWidget {
   const StageBar({
     super.key,
     required this.left,
+    required this.length,
     required this.height,
     required this.ground,
   });
 
-  final double left;
+  final Duration left;
+  final Duration length;
   final double height;
   final BoutGround ground;
 
+  /// What one part of the bar stands for: the smallest of these that gives
+  /// twelve parts at most.
+  static const List<int> _steps = [1, 10, 60, 300, 600];
+
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: Container(
-          height: height,
-          decoration: BoxDecoration(
-            border: Border.all(color: ground.text, width: BoutSizes.ruleThick),
-          ),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FractionallySizedBox(
-              widthFactor: left.clamp(0.0, 1.0),
-              heightFactor: 1,
-              child: ColoredBox(color: ground.text),
-            ),
-          ),
+  Widget build(BuildContext context) {
+    final seconds = length.inSeconds;
+    final step =
+        _steps.firstWhere((s) => seconds <= s * 12, orElse: () => _steps.last);
+    return ExcludeSemantics(
+      child: CustomPaint(
+        size: Size(double.infinity, height),
+        painter: _BarPainter(
+          left: (left.inMicroseconds / length.inMicroseconds).clamp(0.0, 1.0),
+          part: seconds == 0 ? 1 : step / seconds,
+          ground: ground,
         ),
+      ),
+    );
+  }
+}
+
+class _BarPainter extends CustomPainter {
+  _BarPainter({required this.left, required this.part, required this.ground});
+
+  final double left;
+  final double part;
+  final BoutGround ground;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const line = BoutSizes.ruleThick;
+    final on = Paint()..color = ground.text;
+    final off = Paint()..color = ground.fill;
+    final inner =
+        Rect.fromLTRB(line, line, size.width - line, size.height - line);
+    canvas
+      ..drawRect(Offset.zero & size, on)
+      ..drawRect(inner, off);
+    // A sliver at either end reads as a double line, not as time.
+    final gone = inner.width * (1 - left);
+    final end = gone < 2 * line ? inner.right : inner.right - gone;
+    canvas.drawRect(
+        Rect.fromLTRB(inner.left, inner.top, end, inner.bottom), on);
+    for (var at = part; at < .999; at += part) {
+      final x = inner.left + inner.width * at;
+      if ((x - end).abs() < 3 * line) continue;
+      canvas.drawRect(
+        Rect.fromLTRB(x - line / 2, inner.top, x + line / 2, inner.bottom),
+        x < end ? off : on,
       );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarPainter old) =>
+      old.left != left || old.part != part || old.ground != ground;
 }
 
 /// The clock. Tabular digits, a colon that is not, and a size that is chosen
@@ -363,19 +405,39 @@ class LastSeconds extends StatelessWidget {
 /// The one line to act on, as large as two lines allow.
 class CueTitle extends StatelessWidget {
   const CueTitle(this.text,
-      {super.key, required this.color, required this.compact});
+      {super.key,
+      required this.color,
+      required this.compact,
+      this.alone = false});
 
   final String text;
   final Color color;
   final bool compact;
 
+  /// Nothing stands under it, so a short name may take the whole width.
+  final bool alone;
+
   @override
-  Widget build(BuildContext context) => FitText(
-        text,
-        style: BoutType.cue(color: color),
-        sizes: compact ? BoutType.cueSizesCompact : BoutType.cueSizes,
-        maxLines: 2,
-        scaler: AppAccessibility.heroNumeralScaler(context),
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final scaler = AppAccessibility.heroNumeralScaler(context);
+          final style = BoutType.cue(color: color);
+          final big = compact ? BoutType.cueAloneCompact : BoutType.cueAlone;
+          final oneLine = alone &&
+              FitText.widthOf(context, text, BoutType.resize(style, big),
+                      scaler: scaler) <=
+                  constraints.maxWidth;
+          return FitText(
+            text,
+            style: style,
+            sizes: [
+              if (oneLine) big,
+              ...compact ? BoutType.cueSizesCompact : BoutType.cueSizes,
+            ],
+            maxLines: 2,
+            scaler: scaler,
+          );
+        },
       );
 }
 
@@ -386,12 +448,14 @@ class DrillTitle extends StatelessWidget {
     required this.drill,
     required this.color,
     required this.compact,
+    required this.alone,
     required this.onTap,
   });
 
   final Drill drill;
   final Color color;
   final bool compact;
+  final bool alone;
   final VoidCallback onTap;
 
   @override
@@ -408,7 +472,8 @@ class DrillTitle extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               heightFactor: 1,
-              child: CueTitle(drill.title, color: color, compact: compact),
+              child: CueTitle(drill.title,
+                  color: color, compact: compact, alone: alone),
             ),
           ),
         ),
