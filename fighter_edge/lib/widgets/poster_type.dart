@@ -115,8 +115,8 @@ class PosterFit {
         if (longest < best) {
           best = longest;
           lines = [
-            line(first, measure: measure, size: size, grow: 1),
-            line(second, measure: measure, size: size, grow: 1),
+            line(first, measure: measure, size: size, grow: 1.15),
+            line(second, measure: measure, size: size, grow: 1.15),
           ];
         }
       }

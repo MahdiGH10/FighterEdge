@@ -11,6 +11,9 @@ enum ButtonScale {
   /// Beside other controls, on any screen.
   regular,
 
+  /// An outlined action that spans a screen with nothing filled on it.
+  medium,
+
   /// A screen's one action, or a glove-sized control beside it.
   large,
 
@@ -153,6 +156,7 @@ class _BlockState extends State<_Block> {
         MediaQuery.sizeOf(context).height < PosterTokens.compactHeight;
     final height = switch (widget.scale) {
       ButtonScale.regular => AppAccessibility.minTouchTarget,
+      ButtonScale.medium => PosterTokens.buttonOutlined,
       ButtonScale.large => widget.outlined || !compact
           ? PosterTokens.buttonLarge
           : PosterTokens.buttonLargeCompact,
@@ -160,7 +164,9 @@ class _BlockState extends State<_Block> {
         compact ? PosterTokens.footCompact : PosterTokens.foot,
     };
     final style = switch (widget.scale) {
-      ButtonScale.regular => PosterType.button(color: widget.foreground),
+      ButtonScale.regular ||
+      ButtonScale.medium =>
+        PosterType.button(color: widget.foreground),
       ButtonScale.large => widget.outlined
           ? PosterType.button(color: widget.foreground)
           : PosterType.buttonLarge(color: widget.foreground),

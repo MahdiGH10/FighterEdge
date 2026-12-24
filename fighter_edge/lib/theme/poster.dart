@@ -185,16 +185,19 @@ class PosterType {
   static (double, double) bearing(String letter, double width) {
     final t = (width - narrowest) / (widest - narrowest);
     double mix(double narrow, double wide) => narrow + (wide - narrow) * t;
-    final straight = mix(.040, .076);
-    final round = mix(.026, .044);
+    final stem = mix(.040, .074);
+    final lowStem = mix(.033, .060);
+    final round = mix(.027, .043);
     final open = mix(.006, .018);
     final left = switch (letter) {
-      _ when 'BDEFHIKLMNPRUbhiklmnpru'.contains(letter) => straight,
+      _ when 'BDEFHIKLMNPRU'.contains(letter) => stem,
+      _ when 'bhiklmnpru'.contains(letter) => lowStem,
       _ when 'CGOQSacdegoqs023689ÜÖ'.contains(letter) => round,
       _ => open,
     };
     final right = switch (letter) {
-      _ when 'HIMNUadhilmnqu'.contains(letter) => straight,
+      _ when 'HIMNU'.contains(letter) => stem,
+      _ when 'adhilmnqu'.contains(letter) => lowStem,
       _ when 'BCDEGOQSbceops0235689ÖÜö'.contains(letter) => round,
       _ => open,
     };
@@ -290,6 +293,13 @@ class PosterType {
   static TextStyle dateline({Color? color}) =>
       _archivo(16, line: 22, weight: 700, color: color);
 
+  /// An action in words.
+  static TextStyle link({Color? color}) => strong(color: color).copyWith(
+        decoration: TextDecoration.underline,
+        decorationColor: color,
+        decorationThickness: 2,
+      );
+
   static TextStyle label({Color? color}) =>
       _archivo(13, line: 16, weight: 700, color: color);
   static TextStyle nav({Color? color, bool selected = false}) =>
@@ -330,6 +340,7 @@ class PosterTokens {
   static const double weekBlockHeight = 40;
   static const double weekBlockGap = 6;
   static const double fightDays = 200;
+  static const double fightDaysCompact = 150;
   static const double fightDaysFar = 96;
   static const double buttonLarge = 72;
   static const double buttonLargeCompact = 64;
