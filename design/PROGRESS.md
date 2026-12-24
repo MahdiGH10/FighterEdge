@@ -21,10 +21,10 @@ Redesign the 5 most important screens to the full bar, list the rest under "Rema
 - 2.5a concepts in design/DIRECTIONS.md (A bout sheet, B the mat, C fight poster)
 
 ## In progress
-- 2.5b build design-direction-a, then -b, then -c (Home + session player); renders in design/directions/<letter>/ on each branch
+- 2.5b all three directions built: A 0d9d094, B c63bc64, C 8fadb82. Jury key (secret until votes are in): A=T, B=K, C=M
 
 ## Next
-- 2.6 jury (3 blind agents, neutral names). Phase 3: DESIGN.md + tokens. Phase 4/5: the 5 screens. FINISH.
+- 2.6 jury running (3 blind agents, sheets in %TEMP%\jury). Then Phase 3: DESIGN.md + tokens. Phase 4/5: the 5 screens. FINISH.
 
 ## Remaining for a later run
 Every screen in SCREENS.md after the first five. Next in line: Fuel Today, then setup and plan reveal.
