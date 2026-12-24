@@ -26,32 +26,27 @@ const _items = [
 ];
 
 void main() {
-  setUp(GlassBlurBudget.debugReset);
-
   group('AppBackground', () {
-    testWidgets('paints the static glow in its own repaint boundary',
-        (tester) async {
-      await tester.pumpWidget(
-          _app(const Scaffold(body: AppBackground(child: Text('x')))));
-      final boundary = find.descendant(
-          of: find.byType(AppBackground),
-          matching: find.byType(RepaintBoundary));
-      expect(boundary, findsWidgets);
-      expect(
-        find.descendant(of: boundary.first, matching: find.byType(CustomPaint)),
-        findsWidgets,
-      );
-    });
-
-    testWidgets('is the flat ground at the solid level', (tester) async {
-      await tester.pumpWidget(_app(
-        const Scaffold(body: AppBackground(child: Text('x'))),
-        policy: const GlassPolicy(reduceTransparency: true),
-      ));
-      final box = tester.widget<ColoredBox>(find.descendant(
-          of: find.byType(AppBackground), matching: find.byType(ColoredBox)));
-      expect(box.color, AppColors.background);
-    });
+    for (final (name, policy) in const [
+      ('default', GlassPolicy()),
+      ('slow frames', GlassPolicy(slowFrames: true)),
+      ('Reduce transparency', GlassPolicy(reduceTransparency: true)),
+    ]) {
+      testWidgets('is the flat ground, no glow: $name', (tester) async {
+        await tester.pumpWidget(_app(
+          const Scaffold(body: AppBackground(child: Text('x'))),
+          policy: policy,
+        ));
+        final box = tester.widget<ColoredBox>(find.descendant(
+            of: find.byType(AppBackground), matching: find.byType(ColoredBox)));
+        expect(box.color, AppColors.background);
+        expect(
+            find.descendant(
+                of: find.byType(AppBackground),
+                matching: find.byType(CustomPaint)),
+            findsNothing);
+      });
+    }
   });
 
   group('AppBottomNav', () {
@@ -109,7 +104,7 @@ void main() {
       expect(padding, 80 + Insets.xxl);
     });
 
-    testWidgets('the header turns to glass only once the list scrolls',
+    testWidgets('the header becomes a ruled bar only once the list scrolls',
         (tester) async {
       await tester.pumpWidget(_app(
         ScreenScaffold.tab(
@@ -135,7 +130,18 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, -200));
       await tester.pump();
       expect(find.byType(GlassSurface), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      // Opaque, so rows under it never show through the title.
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(
+          tester
+              .widget<ColoredBox>(find
+                  .descendant(
+                      of: find.byType(GlassSurface),
+                      matching: find.byType(ColoredBox))
+                  .first)
+              .color
+              .a,
+          1);
     });
 
     testWidgets('a header over pinned controls stays flat', (tester) async {
@@ -157,7 +163,7 @@ void main() {
   });
 
   group('showGlassSheet', () {
-    testWidgets('shows the builder on glass and returns its result',
+    testWidgets('shows the builder on a solid sheet and returns its result',
         (tester) async {
       Future<String?>? result;
       await tester.pumpWidget(_app(Scaffold(
@@ -178,7 +184,18 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(find.byType(GlassSurface), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      // Opaque, so rows under it never show through the title.
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(
+          tester
+              .widget<ColoredBox>(find
+                  .descendant(
+                      of: find.byType(GlassSurface),
+                      matching: find.byType(ColoredBox))
+                  .first)
+              .color
+              .a,
+          1);
 
       await tester.tap(find.text('Close sheet'));
       await tester.pumpAndSettle();
@@ -206,7 +223,7 @@ void main() {
       expect(find.byType(BackdropFilter), findsNothing);
       final fill = tester.widget<ColoredBox>(find.descendant(
           of: find.byType(GlassSurface), matching: find.byType(ColoredBox)));
-      expect(fill.color, AppColors.surfaceElevated);
+      expect(fill.color, AppColors.surface);
     });
   });
 }

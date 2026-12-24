@@ -16,7 +16,7 @@ void main() {
     await tester.pumpWidget(wrapApp(const SettingsScreen(), repo: repo));
     await tester.pumpAndSettle();
 
-    expect(find.text('SETTINGS'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
     expect(find.text('System default'), findsOneWidget);
 
     await tester.tap(find.text('Language'));
@@ -24,7 +24,7 @@ void main() {
     await tester.tap(find.text('Deutsch').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('EINSTELLUNGEN'), findsOneWidget);
+    expect(find.text('Einstellungen'), findsOneWidget);
     expect(find.text('Sprache'), findsOneWidget);
     expect(find.textContaining('Corner-Hinweise'), findsOneWidget);
 
@@ -33,6 +33,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('English').last);
     await tester.pumpAndSettle();
-    expect(find.text('SETTINGS'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
   });
 }

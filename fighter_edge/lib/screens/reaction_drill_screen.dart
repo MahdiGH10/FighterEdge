@@ -299,7 +299,12 @@ class _Stage extends StatelessWidget {
           key: const ValueKey('rest'),
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.reactionRest, style: AppType.display()),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l.reactionRest, style: AppType.display()),
+              ),
+            ),
           ],
         ),
       ReactionDrillPhase.paused => _CenteredScroll(

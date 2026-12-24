@@ -393,20 +393,11 @@ class _ReviewActionsState extends State<_ReviewActions> {
         widget.review.recommendation.kind != RecommendationKind.hold;
     final canWrite = context.watch<AppState>().canWrite;
     final largeText = AppAccessibility.isLargeText(context);
-    final dockHeight = largeText && decision == null && actionable && canWrite
-        ? AppAccessibility.minTouchTarget +
-            AppAccessibility.minTouchTarget +
-            Insets.lg +
-            Insets.lg +
-            Insets.sm +
-            Insets.lg +
-            Insets.lg
-        : AppAccessibility.minTouchTarget + Insets.lg + Insets.lg;
     return SafeArea(
       top: false,
-      child: SizedBox(
-        height: dockHeight,
-        child: DecoratedBox(
+      // As tall as its buttons: their height follows the reader's text size.
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.backgroundRaised,
             border: Border(
@@ -455,7 +446,7 @@ class _ReviewActionsState extends State<_ReviewActions> {
                           ),
           ),
         ),
-      ),
+      ]),
     );
   }
 

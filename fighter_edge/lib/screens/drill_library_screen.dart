@@ -358,7 +358,7 @@ class _TechniquePathRail extends StatelessWidget {
     // At large accessibility text sizes the cards grow vertically instead of
     // clipping their labels or shrinking the athlete's type back down.
     final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final railHeight = 126 + ((textScale - 1).clamp(0.0, 1.4).toDouble() * 112);
+    final railHeight = 132 + ((textScale - 1).clamp(0.0, 1.4).toDouble() * 128);
 
     return SizedBox(
       height: railHeight,

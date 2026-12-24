@@ -84,21 +84,17 @@ void main() {
     return repo;
   }
 
-  // The crimson family: fills and small text that mean "do this".
-  final crimson = <Color>{
-    AppColors.primary,
-    AppColors.primaryFill,
-    AppColors.accentText,
-  };
+  // The yellow family: fills and small text that mean "do this".
+  final accent = <Color>{AppColors.primary, AppColors.primaryDark};
 
-  bool isCrimsonSpan(InlineSpan span) {
+  bool isAccentSpan(InlineSpan span) {
     if (span is! TextSpan) return false;
-    if (crimson.contains(span.style?.color)) return true;
-    return (span.children ?? const []).any(isCrimsonSpan);
+    if (accent.contains(span.style?.color)) return true;
+    return (span.children ?? const []).any(isAccentSpan);
   }
 
-  /// Icons and text in a crimson colour that are not inside [allowed].
-  List<String> crimsonOutside(WidgetTester tester, Finder allowed) {
+  /// Icons and text in the accent colour that are not inside [allowed].
+  List<String> accentOutside(WidgetTester tester, Finder allowed) {
     final inside = <Element>{
       for (final e in allowed.evaluate()) ...[e],
     };
@@ -116,10 +112,10 @@ void main() {
 
     return [
       for (final e in find.byType(Icon).evaluate())
-        if (crimson.contains((e.widget as Icon).color) && !isInside(e))
+        if (accent.contains((e.widget as Icon).color) && !isInside(e))
           'icon ${(e.widget as Icon).icon}',
       for (final e in find.byType(RichText).evaluate())
-        if (isCrimsonSpan((e.widget as RichText).text) && !isInside(e))
+        if (isAccentSpan((e.widget as RichText).text) && !isInside(e))
           'text ${(e.widget as RichText).text.toPlainText()}',
     ];
   }
@@ -141,7 +137,7 @@ void main() {
       expect(find.byType(PrimaryButton), findsNothing);
     });
 
-    testWidgets('Log food is the only crimson control', (tester) async {
+    testWidgets('Log food is the only yellow control', (tester) async {
       phone(tester, height: 1400);
       final repo = await makeRepo(signedIn: true);
       final fuelRepo = await withTarget(repo.currentUser!.id);
@@ -160,19 +156,19 @@ void main() {
           AppColors.progressRamp);
       final row = find.byKey(const ValueKey('m1'));
       expect(row, findsOneWidget);
-      expect(crimsonOutside(tester, logFood), isEmpty);
+      expect(accentOutside(tester, logFood), isEmpty);
 
       // Meals: quick adds and the quick-start tiles are neutral too.
       await tester.tap(find.descendant(
           of: find.byType(SegmentedTabs), matching: find.text('Meals')));
       await tester.pumpAndSettle();
-      expect(crimsonOutside(tester, logFood), isEmpty);
+      expect(accentOutside(tester, logFood), isEmpty);
       await tester.runAsync(
           () => context.read<EdgeFuelController>().deleteEntry(oats()));
       await tester.pumpAndSettle();
       expect(find.text('Start with something simple'), findsOneWidget);
       expect(find.byIcon(AppIcons.plusCircle), findsWidgets);
-      expect(crimsonOutside(tester, logFood), isEmpty);
+      expect(accentOutside(tester, logFood), isEmpty);
     });
 
     Future<void> openManual(WidgetTester tester) async {
@@ -370,7 +366,7 @@ void main() {
       await pumpTracker(tester, nextKg: start - 1);
       expect(changeColor(tester), AppColors.textSecondary,
           reason: 'with no goal a loss is not judged good or bad');
-      expect(crimsonOutside(tester, find.byType(PrimaryButton)), isEmpty);
+      expect(accentOutside(tester, find.byType(PrimaryButton)), isEmpty);
     });
   });
 
@@ -425,7 +421,7 @@ void main() {
               .style
               ?.color,
           AppColors.textSecondary);
-      expect(crimsonOutside(tester, find.byType(PrimaryButton)), isEmpty);
+      expect(accentOutside(tester, find.byType(PrimaryButton)), isEmpty);
     });
   });
 }

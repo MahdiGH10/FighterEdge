@@ -1,5 +1,6 @@
 import 'package:fighter_edge/billing/subscription.dart';
 import 'package:fighter_edge/main.dart';
+import 'package:fighter_edge/widgets/app_scaffold.dart';
 import 'package:fighter_edge/widgets/bottom_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,15 +37,18 @@ void main() {
 
     Finder navLabel(String label) => find.descendant(
         of: find.byType(AppBottomNav), matching: find.text(label));
+    // The title in the header; the tab bar carries the same word.
+    Finder header(String title) => find.descendant(
+        of: find.byType(ScreenScaffold), matching: find.text(title));
 
     await tester.tap(navLabel('Train'));
     await tester.pumpAndSettle();
-    expect(find.text('TRAIN'), findsOneWidget);
+    expect(header('Train'), findsOneWidget);
     expectNoFlutterException(tester);
 
     await tester.tap(navLabel('Fuel'));
     await tester.pumpAndSettle();
-    expect(find.text('FUEL'), findsOneWidget);
+    expect(header('Fuel'), findsOneWidget);
     final logFood = tester.getRect(find.byKey(const ValueKey('fuel-log-food')));
     final nav = tester.getRect(find.byType(AppBottomNav));
     expect(logFood.bottom, lessThanOrEqualTo(nav.top));
@@ -53,7 +57,7 @@ void main() {
 
     await tester.tap(navLabel('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('PROFILE'), findsOneWidget);
+    expect(header('Profile'), findsOneWidget);
     expectNoFlutterException(tester);
   });
 }

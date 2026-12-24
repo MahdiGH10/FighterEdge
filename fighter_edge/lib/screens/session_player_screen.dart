@@ -628,15 +628,22 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
                 child: Icon(AppIcons.x,
                     size: IconSizes.statusGlyph, color: ink.text),
               ),
-              const Spacer(),
               // The finished session has its Finish at the foot instead.
               if (!snapshot.isDone)
-                _HeaderAction(
-                  label: l.sessionPlayerFinish,
-                  alignment: AlignmentDirectional.centerEnd,
-                  onTap: _finish,
-                  child: Text(l.sessionPlayerFinish,
-                      style: PosterType.button(color: ink.text)),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: _HeaderAction(
+                      label: l.sessionPlayerFinish,
+                      alignment: AlignmentDirectional.centerEnd,
+                      onTap: _finish,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(l.sessionPlayerFinish,
+                            style: PosterType.button(color: ink.text)),
+                      ),
+                    ),
+                  ),
                 ),
             ],
           ),

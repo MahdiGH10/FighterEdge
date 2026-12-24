@@ -119,7 +119,7 @@ class _BenchmarkScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: i.isEven
                             ? AppColors.surface
-                            : AppColors.ember.withValues(alpha: .35),
+                            : AppColors.surfaceElevated,
                         borderRadius: BorderRadius.circular(Radii.card),
                       ),
                       child: Text('Row $i',

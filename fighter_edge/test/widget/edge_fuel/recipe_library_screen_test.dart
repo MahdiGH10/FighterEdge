@@ -61,7 +61,7 @@ void main() {
   testWidgets('shipped draft recipes stay hidden', (tester) async {
     await _pumpLibrary(tester, useShippedDrafts: true);
 
-    expect(find.text('RECIPES'), findsOneWidget);
+    expect(find.text('Recipes'), findsOneWidget);
     expect(find.text('Greek yogurt and berry bowl'), findsNothing);
     expect(find.text('No recipes published yet'), findsOneWidget);
     expect(find.text('Nothing matches'), findsNothing);
@@ -72,7 +72,7 @@ void main() {
     await _pumpLibrary(tester);
 
     // AppHeader and PrimaryButton both uppercase their labels.
-    expect(find.text('RECIPES'), findsOneWidget);
+    expect(find.text('Recipes'), findsOneWidget);
     expect(find.text('Greek yogurt and berry bowl'), findsOneWidget);
   });
 

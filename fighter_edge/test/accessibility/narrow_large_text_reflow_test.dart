@@ -92,6 +92,8 @@ void main() {
       ..addFont(rootBundle.load('assets/fonts/barlow/Barlow-Medium.ttf'))
       ..addFont(rootBundle.load('assets/fonts/barlow/Barlow-SemiBold.ttf'))
       ..addFont(rootBundle.load('assets/fonts/barlow/Barlow-Bold.ttf'));
+    final archivo = FontLoader('Archivo')
+      ..addFont(rootBundle.load('assets/fonts/archivo/Archivo-Variable.ttf'));
     final phosphorRegular = FontLoader('PhosphorRegular')
       ..addFont(rootBundle.load('assets/fonts/phosphor/Phosphor-Regular.ttf'));
     final phosphorFill = FontLoader('PhosphorFill')
@@ -99,6 +101,7 @@ void main() {
     await Future.wait([
       oswald.load(),
       barlow.load(),
+      archivo.load(),
       phosphorRegular.load(),
       phosphorFill.load(),
     ]);
@@ -323,7 +326,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final title = find.text('NUTRITION');
+      final title = find.text('Nutrition');
       expect(tester.renderObject<RenderParagraph>(title).didExceedMaxLines,
           isFalse,
           reason: 'the whole word is laid out');
@@ -343,8 +346,8 @@ void main() {
       await tester.pumpAndSettle();
 
       final paragraph =
-          tester.renderObject<RenderParagraph>(find.text('TRAIN'));
-      expect(tester.getSize(find.text('TRAIN')).height,
+          tester.renderObject<RenderParagraph>(find.text('Train'));
+      expect(tester.getSize(find.text('Train')).height,
           closeTo(paragraph.size.height, 0.01),
           reason: 'no scale applied');
     });

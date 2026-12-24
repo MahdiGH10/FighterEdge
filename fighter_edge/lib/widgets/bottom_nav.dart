@@ -17,7 +17,8 @@ class NavItem {
 
 /// Persistent bottom navigation: a solid ink bar, the same on a training day
 /// and a day off, so the way around the app never changes with the poster. The
-/// selected tab is a filled icon and a heavier label in poster yellow.
+/// selected tab is a filled icon and a heavier label in white under a heavy rule.
+/// Never yellow: where you are is not something to press.
 class AppBottomNav extends StatelessWidget {
   final List<NavItem> items;
   final int currentIndex;
@@ -75,7 +76,7 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? PosterColors.poster : PosterInk.wall.soft;
+    final color = selected ? PosterInk.wall.text : PosterInk.wall.soft;
     return Semantics(
       button: true,
       selected: selected,
@@ -87,8 +88,16 @@ class _NavButton extends StatelessWidget {
         haptic: AppHaptics.selection,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: selected ? color : Colors.transparent,
+                width: PosterTokens.ruleHeavy,
+              ),
+            ),
+          ),
           padding: const EdgeInsets.fromLTRB(
-              Insets.xs, Insets.sm, Insets.xs, Insets.xs),
+              Insets.xs, Insets.xs, Insets.xs, Insets.xs),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

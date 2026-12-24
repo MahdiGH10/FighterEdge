@@ -92,7 +92,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(ReactionDrillScreen), findsOneWidget);
     expect(find.text('GET IN STANCE'), findsOneWidget);
-    expect(find.text('WRESTLING · ADVANCED'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(ReactionDrillScreen),
+            matching: find.text('Wrestling · Advanced')),
+        findsOneWidget);
 
     // Leaving mid-drill stops it cleanly.
     Navigator.of(tester.element(find.byType(ReactionDrillScreen))).pop();
@@ -120,7 +124,12 @@ void main() {
     await tester.tap(find.text('Start drill'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('MMA · BEGINNER · SPRINT'), findsOneWidget);
+    // In the drill itself: the setup row behind it says the same words.
+    expect(
+        find.descendant(
+            of: find.byType(ReactionDrillScreen),
+            matching: find.text('MMA · Beginner · Sprint')),
+        findsOneWidget);
 
     Navigator.of(tester.element(find.byType(ReactionDrillScreen))).pop();
     await tester.pumpAndSettle();

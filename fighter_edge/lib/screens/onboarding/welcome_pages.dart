@@ -148,13 +148,10 @@ class _WelcomePagesState extends State<WelcomePages> {
                   expand: true,
                   onPressed: _next,
                 ),
-                const SizedBox(height: Insets.md),
-                Text(
-                  L.of(context).welcomeDuration(SetupProgress.questionUnits),
-                  textAlign: TextAlign.center,
-                  style: AppType.subhead(
-                      color: AppAccessibility.textMuted(context)),
-                ),
+                if (!AppAccessibility.isLargeText(context)) ...[
+                  const SizedBox(height: Insets.md),
+                  const _Duration(textAlign: TextAlign.center),
+                ],
               ],
             ),
           ),
@@ -223,12 +220,32 @@ class _WelcomePageView extends StatelessWidget {
                   ],
                 ),
               ),
+              // Large text needs the foot of the screen for the button, so
+              // this line scrolls with the page instead.
+              if (AppAccessibility.isLargeText(context)) ...[
+                const SizedBox(height: Insets.xl),
+                const _Duration(),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// How long the setup takes.
+class _Duration extends StatelessWidget {
+  const _Duration({this.textAlign});
+
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        L.of(context).welcomeDuration(SetupProgress.questionUnits),
+        textAlign: textAlign,
+        style: AppType.subhead(color: AppAccessibility.textMuted(context)),
+      );
 }
 
 class _ProofChip extends StatelessWidget {

@@ -126,6 +126,6 @@ void _paywallComplianceTests() {
     // No TERMS_URL in tests: the in-app document opens instead.
     await tester.tap(terms);
     await tester.pumpAndSettle();
-    expect(find.text('TERMS OF SERVICE'), findsOneWidget);
+    expect(find.text('Terms of Service'), findsOneWidget);
   });
 }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fighter_edge/main.dart';
 import 'package:fighter_edge/billing/subscription.dart';
+import 'package:fighter_edge/widgets/app_scaffold.dart';
 import 'package:fighter_edge/widgets/bottom_nav.dart';
 
 import 'helpers/test_harness.dart';
@@ -41,6 +42,9 @@ void main() {
     // Home also has a Fuel action, so look inside the bottom nav only.
     Finder navLabel(String label) => find.descendant(
         of: find.byType(AppBottomNav), matching: find.text(label));
+    // The title in the header; the tab bar carries the same word.
+    Finder header(String title) => find.descendant(
+        of: find.byType(ScreenScaffold), matching: find.text(title));
 
     expect(navLabel('Train'), findsOneWidget);
     expect(navLabel('Fuel'), findsOneWidget);
@@ -48,7 +52,7 @@ void main() {
 
     await tester.tap(navLabel('Train'));
     await tester.pumpAndSettle();
-    expect(find.text('TRAIN'), findsOneWidget);
+    expect(header('Train'), findsOneWidget);
 
     await tester.tap(find.text('Drills'));
     await tester.pumpAndSettle();
@@ -60,6 +64,6 @@ void main() {
     await tester.tap(navLabel('Fuel'));
     await tester.pumpAndSettle();
 
-    expect(find.text('FUEL'), findsOneWidget);
+    expect(header('Fuel'), findsOneWidget);
   });
 }

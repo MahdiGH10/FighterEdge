@@ -396,7 +396,8 @@ void main() {
       // Annual is preselected.
       final annual = tileOf('Annual plan');
       expect(borderOf(annual), AppColors.textPrimary);
-      expect(annual.color, isNot(AppColors.premiumSoft));
+      expect(annual.color, isNot(AppColors.primary));
+      expect(annual.color, isNot(AppColors.primarySoft));
       final monthly = tileOf('Monthly plan');
       expect(borderOf(monthly), isNot(AppColors.textPrimary));
       expect(borderOf(monthly), isNot(AppColors.premium));

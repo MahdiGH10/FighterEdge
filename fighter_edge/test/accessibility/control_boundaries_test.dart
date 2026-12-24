@@ -72,8 +72,8 @@ void main() {
     final repo = await makeRepo(signedIn: true);
     await tester.pumpWidget(wrapApp(const NutritionScreen(), repo: repo));
     await tester.pumpAndSettle();
-    final heading = tester.getSemantics(find.text('FUEL'));
-    expect(heading.getSemanticsData().label, 'FUEL');
+    final heading = tester.getSemantics(find.text('Fuel'));
+    expect(heading.getSemanticsData().label, 'Fuel');
     expect(heading.getSemanticsData().flagsCollection.isHeader, isTrue);
     final action = tester.getSemantics(find.bySemanticsLabel('Log food'));
     expect(action.getSemanticsData().flagsCollection.isButton, isTrue);

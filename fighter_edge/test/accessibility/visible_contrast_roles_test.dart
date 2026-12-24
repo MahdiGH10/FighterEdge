@@ -7,6 +7,7 @@ import 'package:fighter_edge/theme/app_accessibility.dart';
 import 'package:fighter_edge/theme/app_colors.dart';
 import 'package:fighter_edge/theme/app_icons.dart';
 import 'package:fighter_edge/theme/app_theme.dart';
+import 'package:fighter_edge/theme/poster.dart';
 import 'package:fighter_edge/widgets/app_text_field.dart';
 import 'package:fighter_edge/widgets/primary_button.dart';
 
@@ -62,7 +63,7 @@ void main() {
     });
   }
 
-  testWidgets('actual timer Start and Pause fills carry readable white labels',
+  testWidgets('actual timer Start and Pause fills carry readable ink labels',
       (tester) async {
     final repo = await makeRepo(signedIn: true);
     await tester.pumpWidget(wrapApp(const RoundTimerScreen(), repo: repo));
@@ -84,13 +85,13 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  group('nav labels over glass, at its brightest and on the fallbacks', () {
-    // Tab labels are 11pt text on the navigation glass, so they take the
-    // worst case of every level the bar can be drawn at.
+  group('nav labels on every surface a bar or sheet can have', () {
+    // Tab labels are small text, so they are held to 4.5:1 on the bar itself
+    // and on each solid surface the navigation layer uses.
     final backdrops = <String, Color>{
-      'full glass': GlassColors.worstCaseBackdrop(GlassKind.nav),
-      'tinted': Color.alphaBlend(GlassColors.navFillTinted, AppColors.ember),
-      'solid': GlassColors.solidFill(GlassKind.nav),
+      'tab bar': PosterColors.ink,
+      'header bar': GlassColors.solidFill(GlassKind.nav),
+      'sheet': GlassColors.solidFill(GlassKind.sheet),
     };
     for (final highContrast in [false, true]) {
       for (final entry in backdrops.entries) {

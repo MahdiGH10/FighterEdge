@@ -1,5 +1,6 @@
 import 'package:fighter_edge/theme/app_colors.dart';
 import 'package:fighter_edge/theme/glass_policy.dart';
+import 'package:fighter_edge/theme/poster.dart';
 import 'package:fighter_edge/widgets/glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,42 +30,42 @@ Widget _host(
 
 const _navLabel = SizedBox(height: 56, width: 390, child: Text('Home'));
 
+/// Every setting the old glass had. The surface must look the same in all of
+/// them, because it is opaque now.
+const _policies = {
+  'default': GlassPolicy(),
+  'slow frames': GlassPolicy(slowFrames: true),
+  'Reduce transparency': GlassPolicy(reduceTransparency: true),
+};
+
 void main() {
-  setUp(GlassBlurBudget.debugReset);
+  Color fillOf(WidgetTester tester) => tester
+      .widget<ColoredBox>(find.descendant(
+          of: find.byType(GlassSurface), matching: find.byType(ColoredBox)))
+      .color;
 
   group('GlassSurface', () {
-    testWidgets('blurs at the full level and counts against the budget',
-        (tester) async {
-      await tester.pumpWidget(
-          _host(const GlassSurface(kind: GlassKind.nav, child: _navLabel)));
-      expect(find.byType(BackdropFilter), findsOneWidget);
-      expect(GlassBlurBudget.live, 1);
-      await tester.pumpWidget(const SizedBox.shrink());
-      expect(GlassBlurBudget.live, 0, reason: 'dispose gives the slot back');
-    });
+    for (final MapEntry(key: name, value: policy) in _policies.entries) {
+      testWidgets('a bar is solid and never blurs: $name', (tester) async {
+        await tester.pumpWidget(_host(
+          const GlassSurface(kind: GlassKind.nav, child: _navLabel),
+          policy: policy,
+        ));
+        expect(find.byType(BackdropFilter), findsNothing);
+        expect(fillOf(tester), AppColors.backgroundRaised);
+        expect(fillOf(tester).a, 1);
+      });
 
-    testWidgets('no blur when slow frames drop it to tinted', (tester) async {
-      await tester.pumpWidget(_host(
-        const GlassSurface(kind: GlassKind.nav, child: _navLabel),
-        policy: const GlassPolicy(slowFrames: true),
-      ));
-      expect(find.byType(BackdropFilter), findsNothing);
-      expect(GlassBlurBudget.live, 0);
-      final fill = tester.widget<ColoredBox>(find.descendant(
-          of: find.byType(GlassSurface), matching: find.byType(ColoredBox)));
-      expect(fill.color, GlassColors.navFillTinted);
-    });
-
-    testWidgets('solid when Reduce transparency is on', (tester) async {
-      await tester.pumpWidget(_host(
-        const GlassSurface(kind: GlassKind.sheet, child: _navLabel),
-        policy: const GlassPolicy(reduceTransparency: true),
-      ));
-      expect(find.byType(BackdropFilter), findsNothing);
-      final fill = tester.widget<ColoredBox>(find.descendant(
-          of: find.byType(GlassSurface), matching: find.byType(ColoredBox)));
-      expect(fill.color, AppColors.surfaceElevated);
-    });
+      testWidgets('a sheet is solid and never blurs: $name', (tester) async {
+        await tester.pumpWidget(_host(
+          const GlassSurface(kind: GlassKind.sheet, child: _navLabel),
+          policy: policy,
+        ));
+        expect(find.byType(BackdropFilter), findsNothing);
+        expect(fillOf(tester), AppColors.surface);
+        expect(fillOf(tester).a, 1);
+      });
+    }
 
     testWidgets('solid in high contrast, without any policy scope',
         (tester) async {
@@ -77,13 +78,10 @@ void main() {
         ),
       ));
       expect(find.byType(BackdropFilter), findsNothing);
-      final fill = tester.widget<ColoredBox>(find.descendant(
-          of: find.byType(GlassSurface), matching: find.byType(ColoredBox)));
-      expect(fill.color, AppColors.surface);
+      expect(fillOf(tester), AppColors.backgroundRaised);
     });
 
-    testWidgets('a hidden tab (tickers off) draws and counts no blur',
-        (tester) async {
+    testWidgets('a hidden tab (tickers off) draws no blur', (tester) async {
       await tester.pumpWidget(_host(
         const TickerMode(
           enabled: false,
@@ -91,30 +89,36 @@ void main() {
         ),
       ));
       expect(find.byType(BackdropFilter), findsNothing);
-      expect(GlassBlurBudget.live, 0);
     });
 
-    testWidgets('three blurs are fine, a fourth is reported', (tester) async {
-      Widget surfaces(int n) => _host(Column(children: [
-            for (var i = 0; i < n; i++)
-              const GlassSurface(
-                  kind: GlassKind.nav, child: SizedBox(height: 8)),
-          ]));
-      await tester.pumpWidget(surfaces(3));
-      expect(GlassBlurBudget.live, 3);
-      await tester.pumpWidget(const SizedBox.shrink());
-      GlassBlurBudget.debugReset();
-
-      await tester.pumpWidget(surfaces(4));
-      expect(tester.takeException(), isFlutterError);
-    });
-
-    testWidgets('level override beats the policy', (tester) async {
-      await tester.pumpWidget(_host(
-        const GlassSurface(
-            kind: GlassKind.nav, level: GlassLevel.solid, child: _navLabel),
-      ));
+    testWidgets('any number of surfaces costs no blur', (tester) async {
+      await tester.pumpWidget(_host(Column(children: [
+        for (var i = 0; i < 4; i++)
+          const GlassSurface(kind: GlassKind.nav, child: SizedBox(height: 8)),
+      ])));
+      expect(find.byType(GlassSurface), findsNWidgets(4));
       expect(find.byType(BackdropFilter), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the rule runs along the edge that faces the content',
+        (tester) async {
+      Future<Border> ruleOf(GlassKind kind, GlassEdge? edge) async {
+        await tester.pumpWidget(
+            _host(GlassSurface(kind: kind, edge: edge, child: _navLabel)));
+        final box = tester.widget<DecoratedBox>(find.descendant(
+            of: find.byType(GlassSurface),
+            matching: find.byType(DecoratedBox)));
+        return (box.decoration as BoxDecoration).border! as Border;
+      }
+
+      final header = await ruleOf(GlassKind.nav, GlassEdge.bottom);
+      expect(header.top, BorderSide.none);
+      expect(header.bottom.width, PosterTokens.rule);
+      final sheet = await ruleOf(GlassKind.sheet, null);
+      expect(sheet.bottom, BorderSide.none);
+      expect(sheet.top.width, PosterTokens.ruleHeavy);
+      expect(sheet.top.color, AppColors.textPrimary);
     });
 
     testWidgets('rounded sheet corners clip the surface', (tester) async {
@@ -153,33 +157,25 @@ void main() {
         expect(find.byType(BackdropFilter), findsNothing);
         expect(find.text('Today'), findsOneWidget);
       }
-      expect(GlassBlurBudget.live, 0);
     });
 
-    testWidgets('keeps its tint at full and tinted, goes solid when reduced',
+    testWidgets('is the same opaque block at every setting and tone',
         (tester) async {
-      await tester.pumpWidget(_host(const GlassCard(child: Text('Today'))));
-      expect(
-          find.descendant(
-              of: find.byType(GlassCard), matching: find.byType(CustomPaint)),
-          findsWidgets);
-
-      await tester.pumpWidget(_host(
-        const GlassCard(child: Text('Today')),
-        policy: const GlassPolicy(slowFrames: true),
-      ));
-      expect(
-          find.descendant(
-              of: find.byType(GlassCard), matching: find.byType(CustomPaint)),
-          findsWidgets);
-
-      await tester.pumpWidget(_host(
-        const GlassCard(child: Text('Today')),
-        policy: const GlassPolicy(reduceTransparency: true),
-      ));
-      final box = tester.widget<DecoratedBox>(find.descendant(
-          of: find.byType(GlassCard), matching: find.byType(DecoratedBox)));
-      expect((box.decoration as BoxDecoration).color, AppColors.surfaceAlt);
+      for (final policy in _policies.values) {
+        for (final tone in GlassTone.values) {
+          await tester.pumpWidget(_host(
+            GlassCard(tone: tone, child: const Text('Today')),
+            policy: policy,
+          ));
+          final box = tester.widget<DecoratedBox>(find.descendant(
+              of: find.byType(GlassCard), matching: find.byType(DecoratedBox)));
+          final decoration = box.decoration as BoxDecoration;
+          expect(decoration.color, AppColors.surface);
+          expect(decoration.gradient, isNull);
+          expect(decoration.boxShadow, isNull);
+          expect(decoration.borderRadius, isNull);
+        }
+      }
     });
 
     testWidgets('lays out inside 320px at 200% text without overflow',

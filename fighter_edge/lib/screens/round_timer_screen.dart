@@ -360,27 +360,32 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
                       trackColor: urgent
                           ? AppColors.primarySoft.withValues(alpha: .35)
                           : AppColors.track,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Read on demand, not announced every second:
-                          // phase changes are announced separately.
-                          Semantics(
-                            label: l.timerClockSemantics(
-                                seconds ~/ 60, seconds % 60),
-                            excludeSemantics: true,
-                            child: Text(_fmt(seconds),
-                                textScaler:
-                                    AppAccessibility.heroNumeralScaler(context),
-                                style: AppType.heroNumeral(
-                                    color: AppColors.textPrimary)),
-                          ),
-                          const SizedBox(height: Insets.xs),
-                          Text(phaseLabel,
-                              style: AppType.title2(
-                                  color: phaseColor, spacing: 3)),
-                        ],
-                      ),
+                      // The ring cannot grow with the text, so the clock and the
+                      // phase word give way together.
+                      child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Read on demand, not announced every second:
+                              // phase changes are announced separately.
+                              Semantics(
+                                label: l.timerClockSemantics(
+                                    seconds ~/ 60, seconds % 60),
+                                excludeSemantics: true,
+                                child: Text(_fmt(seconds),
+                                    textScaler:
+                                        AppAccessibility.heroNumeralScaler(
+                                            context),
+                                    style: AppType.heroNumeral(
+                                        color: AppColors.textPrimary)),
+                              ),
+                              const SizedBox(height: Insets.xs),
+                              Text(phaseLabel,
+                                  style: AppType.title2(
+                                      color: phaseColor, spacing: 3)),
+                            ],
+                          )),
                     ),
                   );
                 },

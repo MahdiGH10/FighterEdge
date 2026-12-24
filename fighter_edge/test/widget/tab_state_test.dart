@@ -1,5 +1,6 @@
 import 'package:fighter_edge/billing/subscription.dart';
 import 'package:fighter_edge/main.dart';
+import 'package:fighter_edge/widgets/app_scaffold.dart';
 import 'package:fighter_edge/widgets/bottom_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,9 +60,18 @@ void main() {
   testWidgets('a tab that was never opened is not built', (tester) async {
     await openApp(tester);
 
-    // Fuel's header is only in the tree once Fuel has been opened.
-    expect(find.text('FUEL', skipOffstage: false), findsNothing);
+    // Fuel's header is only in the tree once Fuel has been opened. The tab bar
+    // carries the same word, so look inside the screens only.
+    expect(
+        find.descendant(
+            of: find.byType(ScreenScaffold, skipOffstage: false),
+            matching: find.text('Fuel', skipOffstage: false),
+            skipOffstage: false),
+        findsNothing);
     await goTo(tester, 'Fuel');
-    expect(find.text('FUEL'), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(ScreenScaffold), matching: find.text('Fuel')),
+        findsOneWidget);
   });
 }
