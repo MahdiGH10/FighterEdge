@@ -69,17 +69,17 @@ void main() {
     await tester.pumpAndSettle();
     PrimaryButton button() =>
         tester.widget<PrimaryButton>(find.byType(PrimaryButton));
-    expect(contrast(AppColors.onPrimary, button().color),
+    expect(contrast(AppColors.onPrimary, button().color!),
         greaterThanOrEqualTo(4.5));
     await tester.tap(find.text('Start'));
     await tester.pump();
     expect(find.text('Pause'), findsOneWidget);
-    expect(contrast(AppColors.onPrimary, button().color),
+    expect(contrast(AppColors.onPrimary, button().color!),
         greaterThanOrEqualTo(4.5));
     await tester.tap(find.text('Pause'));
     await tester.pump();
     expect(find.text('Start'), findsOneWidget);
-    expect(contrast(AppColors.onPrimary, button().color),
+    expect(contrast(AppColors.onPrimary, button().color!),
         greaterThanOrEqualTo(4.5));
     await tester.pumpWidget(const SizedBox.shrink());
   });

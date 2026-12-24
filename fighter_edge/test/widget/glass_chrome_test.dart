@@ -2,6 +2,7 @@ import 'package:fighter_edge/theme/app_colors.dart';
 import 'package:fighter_edge/theme/app_icons.dart';
 import 'package:fighter_edge/theme/app_theme.dart';
 import 'package:fighter_edge/theme/glass_policy.dart';
+import 'package:fighter_edge/theme/poster.dart';
 import 'package:fighter_edge/widgets/app_scaffold.dart';
 import 'package:fighter_edge/widgets/bottom_nav.dart';
 import 'package:fighter_edge/widgets/glass_sheet.dart';
@@ -54,13 +55,22 @@ void main() {
   });
 
   group('AppBottomNav', () {
-    testWidgets('is glass and keeps its labels', (tester) async {
+    testWidgets('is a solid ink bar and keeps its labels', (tester) async {
       await tester.pumpWidget(_app(Scaffold(
         bottomNavigationBar:
             AppBottomNav(items: _items, currentIndex: 0, onTap: (_) {}),
       )));
-      expect(find.byType(GlassSurface), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      // No glass in the poster look: one flat ink, never a blur.
+      expect(find.byType(GlassSurface), findsNothing);
+      expect(find.byType(BackdropFilter), findsNothing);
+      final bar = tester
+          .widget<DecoratedBox>(find
+              .descendant(
+                  of: find.byType(AppBottomNav),
+                  matching: find.byType(DecoratedBox))
+              .first)
+          .decoration as BoxDecoration;
+      expect(bar.color, PosterColors.ink);
       expect(find.text('Home'), findsOneWidget);
     });
 

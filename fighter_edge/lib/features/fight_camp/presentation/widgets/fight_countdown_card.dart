@@ -6,12 +6,11 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../../routing/app_navigation.dart';
 import '../../../../routing/app_router.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_accessibility.dart';
-import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
-import '../../../../theme/app_typography.dart';
-import '../../../../widgets/grouped_list.dart';
-import '../../../../widgets/stat_card.dart';
+import '../../../../theme/poster.dart';
+import '../../../../widgets/poster_section.dart';
+import '../../../../widgets/poster_type.dart';
+import '../../../../widgets/press_scale.dart';
 import '../../../edge_fuel/presentation/controllers/edge_fuel_controller.dart';
 import '../../../edge_fuel/presentation/controllers/nutrition_mode_controller.dart';
 import '../../../edge_fuel/presentation/screens/edge_fuel_setup_screen.dart';
@@ -58,7 +57,11 @@ bool opensFightWeek(CampPhase phase) =>
 /// brief, screen B). Shown only while the fight is still ahead; afterwards
 /// [AddFightRow] invites the next one.
 class FightCountdownSection extends StatelessWidget {
-  const FightCountdownSection({super.key});
+  const FightCountdownSection({super.key, this.lead = false});
+
+  /// In fight week the countdown is part of the headline: it stands under the
+  /// heavy rule of the title and needs none of its own.
+  final bool lead;
 
   @override
   Widget build(BuildContext context) {
@@ -99,17 +102,15 @@ class FightCountdownSection extends StatelessWidget {
             )?.dayOn(state.now)?.steps ??
             const <FightWeekStep>[]
         : const <FightWeekStep>[];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.md),
-      child: FightCountdownCard(
-        status: status,
-        copy: copy,
-        today: state.now,
-        todaySteps: todaySteps,
-        onTap: () => opensFightWeek(status.phase)
-            ? openFightWeek(context)
-            : openFightPath(context),
-      ),
+    return FightCountdownCard(
+      status: status,
+      copy: copy,
+      today: state.now,
+      todaySteps: todaySteps,
+      ruled: !lead,
+      onTap: () => opensFightWeek(status.phase)
+          ? openFightWeek(context)
+          : openFightPath(context),
     );
   }
 }
@@ -131,7 +132,11 @@ class FightCountdownCard extends StatelessWidget {
     required this.today,
     required this.onTap,
     this.todaySteps = const [],
+    this.ruled = true,
   });
+
+  /// Whether a rule separates it from what is above.
+  final bool ruled;
 
   @override
   Widget build(BuildContext context) {
@@ -150,11 +155,13 @@ class FightCountdownCard extends StatelessWidget {
     final String? pathLine = todaySteps.isEmpty || warning
         ? (weighedIn ? null : copy.pathLine(status.path))
         : l.fightTodaySteps(todaySteps.map(copy.stepTitle).join(' · '));
+    final ink = PosterInk.of(context);
     final tone = switch (status.path.status) {
-      WeightPathStatus.needsSupervision => AppColors.warning,
-      WeightPathStatus.needsProfessionalReview => AppColors.warning,
-      WeightPathStatus.notSafe => AppColors.negative,
-      _ => AppAccessibility.textSecondary(context),
+      WeightPathStatus.needsSupervision ||
+      WeightPathStatus.needsProfessionalReview ||
+      WeightPathStatus.notSafe =>
+        ink.alert,
+      _ => ink.text,
     };
     final summary = [
       dateLine,
@@ -165,61 +172,84 @@ class FightCountdownCard extends StatelessWidget {
       opensFightWeek(status.phase) ? l.fightWeekTitle : l.fightPathScreenTitle,
     ].join('. ');
 
+    final compact =
+        MediaQuery.sizeOf(context).height < PosterTokens.compactHeight;
+    // Alone at the top the number is the picture; further down it is a fact.
+    final digits = ruled || days > 9
+        ? PosterTokens.fightDaysFar
+        : compact
+            ? PosterTokens.fightDaysCompact
+            : PosterTokens.fightDays;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (days > 0)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              // A count of real days: never animated.
+              PosterDigits('$days',
+                  style: PosterType.digit(digits, color: ink.display)),
+              const SizedBox(width: Insets.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FitLine(l.fightDaysToGo(days),
+                        size: ruled ? PosterTokens.fact : PosterTokens.title),
+                    const SizedBox(height: Insets.sm),
+                    Text(phaseLine, style: PosterType.strong(color: ink.text)),
+                  ],
+                ),
+              ),
+            ],
+          )
+        else
+          FitTitle(phaseLine, size: PosterTokens.title, header: false),
+        if (status.phase == CampPhase.camp) ...[
+          const SizedBox(height: Insets.md),
+          _CampWeeks(
+            total: camp.campWeeks,
+            current: camp.campWeekOn(today) ?? 0,
+          ),
+        ],
+        const SizedBox(height: Insets.md),
+        Text(dateLine, style: PosterType.secondary(color: ink.text)),
+        if (pathLine != null) ...[
+          const SizedBox(height: Insets.xs),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (warning) ...[
+                Icon(AppIcons.warning, size: IconSizes.row, color: tone),
+                const SizedBox(width: Insets.sm),
+              ],
+              Expanded(
+                child: Text(pathLine,
+                    style: warning
+                        ? PosterType.strong(color: tone)
+                        : PosterType.secondary(color: tone)),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
     return Semantics(
       button: true,
       label: summary,
       onTap: onTap,
       excludeSemantics: true,
-      child: AppCard(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(dateLine,
-                style: AppType.subhead(
-                    color: AppAccessibility.textSecondary(context),
-                    weight: FontWeight.w600)),
-            const SizedBox(height: Insets.xs),
-            if (days > 0)
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.end,
-                spacing: Insets.sm,
-                children: [
-                  // A count of real days: never animated (motion rule 4).
-                  Text(
-                    '$days',
-                    style: AppType.heroNumeral(),
-                    textScaler: AppAccessibility.heroNumeralScaler(context),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Insets.sm),
-                    child:
-                        Text(l.fightDaysToGo(days), style: AppType.headline()),
-                  ),
-                ],
-              )
-            else
-              Text(phaseLine, style: AppType.largeTitle()),
-            if (days > 0) ...[
-              const SizedBox(height: Insets.xs),
-              Text(phaseLine,
-                  style: AppType.subhead(
-                      color: AppAccessibility.textSecondary(context))),
-            ],
-            if (status.phase == CampPhase.camp) ...[
-              const SizedBox(height: Insets.md),
-              _CampWeeks(
-                total: camp.campWeeks,
-                current: camp.campWeekOn(today) ?? 0,
+      child: ruled
+          ? PosterSection(onTap: onTap, child: content)
+          : PressScale(
+              onTap: onTap,
+              focusBorderRadius: BorderRadius.zero,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Insets.md),
+                child: content,
               ),
-            ],
-            if (pathLine != null) ...[
-              const SizedBox(height: Insets.md),
-              Text(pathLine, style: AppType.callout(color: tone)),
-            ],
-          ],
-        ),
-      ),
+            ),
     );
   }
 }
@@ -233,20 +263,15 @@ class _CampWeeks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = PosterInk.of(context);
     return Row(
       children: [
         for (var week = 1; week <= total; week++) ...[
           if (week > 1) const SizedBox(width: Insets.xs),
           Expanded(
             child: Container(
-              height: Insets.xs,
-              decoration: BoxDecoration(
-                // Weeks reached are the progress ramp, so the card stays
-                // neutral and Today's action is the one crimson control.
-                color: week <= current ? null : AppColors.track,
-                gradient: week <= current ? AppColors.progressRamp : null,
-                borderRadius: BorderRadius.circular(Radii.chip),
-              ),
+              height: PosterTokens.strip,
+              color: week <= current ? ink.display : ink.track,
             ),
           ),
         ],
@@ -273,18 +298,13 @@ class AddFightRow extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final l = L.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: Insets.md),
-      child: GroupedList(children: [
-        GroupedRow(
-          title: camp == null ? l.fightAddTitle : l.fightDone,
-          subtitle: l.fightAddSubtitle,
-          leading: Icon(AppIcons.boxingGlove,
-              size: IconSizes.row,
-              color: AppAccessibility.textSecondary(context)),
-          onTap: () => openFightSetup(context),
-        ),
-      ]),
+    return PosterSection(
+      space: Insets.sm,
+      child: PosterRow(
+        title: camp == null ? l.fightAddTitle : l.fightDone,
+        subtitle: l.fightAddSubtitle,
+        onTap: () => openFightSetup(context),
+      ),
     );
   }
 }

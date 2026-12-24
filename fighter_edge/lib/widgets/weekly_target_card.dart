@@ -1,12 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../theme/app_accessibility.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
-import 'primary_button.dart';
-import 'stat_card.dart';
+import '../theme/poster.dart';
+import 'poster_section.dart';
+import 'press_scale.dart';
 
 /// This week against the weekly target: "3 of 5 done", what is next, and the
 /// week streak. Tapping it opens the week to act on. Rest days are not in the
@@ -22,6 +24,8 @@ class WeeklyTargetCard extends StatelessWidget {
     this.nextTitle,
     required this.onOpenWeek,
     this.onOpenReview,
+    this.showNext = true,
+    this.ruled = true,
   });
 
   final int completed;
@@ -39,10 +43,16 @@ class WeeklyTargetCard extends StatelessWidget {
   /// Set on review days while the week has not been reviewed.
   final VoidCallback? onOpenReview;
 
+  /// Off when the sheet above already says what is next.
+  final bool showNext;
+
+  /// Whether a rule separates it from what is above.
+  final bool ruled;
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    final secondary = AppAccessibility.textSecondary(context);
+    final ink = PosterInk.of(context);
     final headline = planned == 0
         ? l.weeklyCardRestWeek
         : l.weeklyCardProgress(completed, planned);
@@ -53,59 +63,136 @@ class WeeklyTargetCard extends StatelessWidget {
             : completed >= planned
                 ? l.weeklyCardAllDone
                 : l.weeklyCardNothingLeft;
-    final progress = planned == 0 ? 0.0 : (completed / planned).clamp(0.0, 1.0);
     final details = [
       if (planned > 0 && target < planned) l.weeklyCardTarget(target),
       if (streakWeeks > 0) l.weeklyCardStreak(streakWeeks),
     ];
-    return AppCard(
-      onTap: onOpenWeek,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l.weeklyCardTitle.toUpperCase(),
-              style: AppType.micro(color: AppAccessibility.textMuted(context))),
-          const SizedBox(height: Insets.xs),
-          Text(headline, style: AppType.title1()),
-          const SizedBox(height: Insets.xs),
-          Text(next, style: AppType.callout(color: secondary)),
-          if (planned > 0) ...[
-            const SizedBox(height: Insets.md),
-            // The fill is the crimson-to-ember progress ramp; the card itself
-            // stays neutral so Today's action is the one crimson control.
-            ExcludeSemantics(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(Radii.chip),
-                child: SizedBox(
-                  height: Insets.sm,
-                  child: ColoredBox(
-                    color: AppColors.track,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FractionallySizedBox(
-                        widthFactor: progress,
-                        heightFactor: 1,
-                        child: const DecoratedBox(
-                          decoration:
-                              BoxDecoration(gradient: AppColors.progressRamp),
-                        ),
-                      ),
-                    ),
-                  ),
+    final count = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.weeklyCardTitle.toUpperCase(),
+            style: PosterType.label(color: ink.soft)),
+        const SizedBox(height: Insets.xxs),
+        Text(headline, style: PosterType.count(color: ink.text)),
+      ],
+    );
+    final blocks = _WeekBlocks(completed: completed, planned: planned);
+    final stacked = AppAccessibility.isLargeText(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PosterSection(
+          ruled: ruled,
+          onTap: onOpenWeek,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (planned == 0 || stacked)
+                count
+              else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: count),
+                    const SizedBox(width: Insets.md),
+                    blocks,
+                  ],
                 ),
+              if (showNext)
+                Text(next, style: PosterType.secondary(color: ink.text)),
+              if (details.isNotEmpty)
+                Text(details.join(' · '),
+                    style: PosterType.secondary(color: ink.soft)),
+              if (planned > 0 && stacked) ...[
+                const SizedBox(height: Insets.md),
+                blocks,
+              ],
+            ],
+          ),
+        ),
+        if (onOpenReview != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Insets.lg),
+            child: _ReviewRow(onTap: onOpenReview!),
+          ),
+      ],
+    );
+  }
+}
+
+/// One block a planned session, solid once it is done. The words beside it
+/// say the same to a screen reader.
+class _WeekBlocks extends StatelessWidget {
+  const _WeekBlocks({required this.completed, required this.planned});
+
+  final int completed;
+  final int planned;
+
+  /// Weeks with more sessions than this get narrower blocks.
+  static const int _full = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = PosterInk.of(context).display;
+    final count = math.max(planned, completed);
+    const span = _full * PosterTokens.weekBlockWidth +
+        (_full - 1) * PosterTokens.weekBlockGap;
+    final width = count <= _full
+        ? PosterTokens.weekBlockWidth
+        : (span - (count - 1) * PosterTokens.weekBlockGap) / count;
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < count; i++) ...[
+            if (i > 0) const SizedBox(width: PosterTokens.weekBlockGap),
+            Container(
+              width: width,
+              height: PosterTokens.weekBlockHeight,
+              decoration: BoxDecoration(
+                color: i < completed ? color : null,
+                border: Border.all(color: color, width: PosterTokens.outline),
               ),
             ),
           ],
-          if (details.isNotEmpty) ...[
-            const SizedBox(height: Insets.sm),
-            Text(details.join(' · '), style: AppType.subhead(color: secondary)),
-          ],
-          if (onOpenReview != null) ...[
-            const SizedBox(height: Insets.md),
-            GhostButton(l.weeklyCardReview,
-                expand: true, onPressed: onOpenReview),
-          ],
         ],
+      ),
+    );
+  }
+}
+
+/// The week is ready to be looked at: a solid row, the one selected thing in
+/// this part of the sheet.
+class _ReviewRow extends StatelessWidget {
+  const _ReviewRow({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = PosterInk.of(context);
+    return Semantics(
+      container: true,
+      button: true,
+      child: PressScale(
+        onTap: onTap,
+        focusBorderRadius: BorderRadius.zero,
+        child: Container(
+          color: ink.text,
+          constraints:
+              const BoxConstraints(minHeight: PosterTokens.buttonOutlined),
+          padding: const EdgeInsets.symmetric(
+              horizontal: Insets.lg, vertical: Insets.sm),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(L.of(context).weeklyCardReview,
+                    style: PosterType.button(color: ink.ground)),
+              ),
+              Icon(AppIcons.caretRight, size: IconSizes.row, color: ink.ground),
+            ],
+          ),
+        ),
       ),
     );
   }
