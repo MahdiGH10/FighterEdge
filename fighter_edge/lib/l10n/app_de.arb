@@ -127,6 +127,33 @@
   "@addFoodAllergenWarning": {
     "placeholders": { "allergens": { "type": "String" } }
   },
+  "addFoodScan": "Barcode scannen",
+  "addFoodPackaged": "Verpackte Lebensmittel",
+  "addFoodOnlineLoading": "Suche weitere Lebensmittel",
+  "addFoodOnlineError": "Die Lebensmitteldatenbank ist gerade nicht erreichbar.",
+  "addFoodOnlineRetry": "Nochmal versuchen",
+  "addFoodOffAttribution": "Lebensmitteldaten von Open Food Facts",
+  "addFoodOffAttributionHint": "Öffnet die Website von Open Food Facts",
+  "addFoodOffCaution": "Jeder kann diese Daten ändern. Prüf die Packung auf Allergene.",
+  "addFoodServingAmount": "{count, plural, =1{1 Portion ({grams} g)} other{{count} Portionen ({grams} g)}}",
+  "@addFoodServingAmount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "grams": { "type": "int" }
+    }
+  },
+  "addFoodScanTitle": "Barcode scannen",
+  "addFoodScanHint": "Halte die Kamera auf den Barcode der Packung.",
+  "addFoodScanClose": "Scanner schließen",
+  "addFoodScanLooking": "Suche das Produkt",
+  "addFoodScanNotFoundTitle": "Diesen Barcode gibt es nicht in der Liste",
+  "addFoodScanNotFoundHint": "Such nach dem Namen oder gib die Nährwerte selbst ein.",
+  "addFoodScanOffline": "Die Lebensmitteldatenbank war nicht erreichbar, um den Barcode zu prüfen. Check deine Verbindung oder such nach dem Namen.",
+  "addFoodScanDeniedTitle": "Die Kamera ist aus",
+  "addFoodScanDeniedHint": "Erlaube Fighter Edge in den Einstellungen deines Handys die Kamera, um Barcodes zu scannen. Die Suche nach dem Namen geht weiterhin.",
+  "addFoodScanUnavailable": "Dieses Handy kann hier keine Barcodes scannen. Such stattdessen nach dem Namen.",
+  "addFoodScanOpenSettings": "Einstellungen öffnen",
+  "addFoodScanDismiss": "Schließen",
 
   "trainTitle": "Training",
   "trainTabWeek": "Woche",

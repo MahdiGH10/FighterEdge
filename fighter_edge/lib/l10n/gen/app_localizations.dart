@@ -655,6 +655,132 @@ abstract class L {
   /// **'Contains {allergens} — on your allergen list.'**
   String addFoodAllergenWarning(String allergens);
 
+  /// No description provided for @addFoodScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get addFoodScan;
+
+  /// No description provided for @addFoodPackaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaged foods'**
+  String get addFoodPackaged;
+
+  /// No description provided for @addFoodOnlineLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for more foods'**
+  String get addFoodOnlineLoading;
+
+  /// No description provided for @addFoodOnlineError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the food database.'**
+  String get addFoodOnlineError;
+
+  /// No description provided for @addFoodOnlineRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get addFoodOnlineRetry;
+
+  /// No description provided for @addFoodOffAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Food data from Open Food Facts'**
+  String get addFoodOffAttribution;
+
+  /// No description provided for @addFoodOffAttributionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the Open Food Facts website'**
+  String get addFoodOffAttributionHint;
+
+  /// No description provided for @addFoodOffCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can edit this data. Check the pack for allergens.'**
+  String get addFoodOffCaution;
+
+  /// No description provided for @addFoodServingAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 serving ({grams} g)} other{{count} servings ({grams} g)}}'**
+  String addFoodServingAmount(int count, int grams);
+
+  /// No description provided for @addFoodScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a barcode'**
+  String get addFoodScanTitle;
+
+  /// No description provided for @addFoodScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the barcode on the pack.'**
+  String get addFoodScanHint;
+
+  /// No description provided for @addFoodScanClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close scanner'**
+  String get addFoodScanClose;
+
+  /// No description provided for @addFoodScanLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up the product'**
+  String get addFoodScanLooking;
+
+  /// No description provided for @addFoodScanNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'That barcode isn\'t listed'**
+  String get addFoodScanNotFoundTitle;
+
+  /// No description provided for @addFoodScanNotFoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, or enter the macros yourself.'**
+  String get addFoodScanNotFoundHint;
+
+  /// No description provided for @addFoodScanOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the food database to check that barcode. Check your connection, or search by name.'**
+  String get addFoodScanOffline;
+
+  /// No description provided for @addFoodScanDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is off'**
+  String get addFoodScanDeniedTitle;
+
+  /// No description provided for @addFoodScanDeniedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the camera for Fighter Edge in your phone\'s settings to scan barcodes. You can still search by name.'**
+  String get addFoodScanDeniedHint;
+
+  /// No description provided for @addFoodScanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can\'t scan barcodes here. Search by name instead.'**
+  String get addFoodScanUnavailable;
+
+  /// No description provided for @addFoodScanOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get addFoodScanOpenSettings;
+
+  /// No description provided for @addFoodScanDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get addFoodScanDismiss;
+
   /// No description provided for @trainTitle.
   ///
   /// In en, this message translates to:

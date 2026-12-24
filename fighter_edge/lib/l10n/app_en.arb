@@ -127,6 +127,33 @@
   "@addFoodAllergenWarning": {
     "placeholders": { "allergens": { "type": "String" } }
   },
+  "addFoodScan": "Scan barcode",
+  "addFoodPackaged": "Packaged foods",
+  "addFoodOnlineLoading": "Looking for more foods",
+  "addFoodOnlineError": "Couldn't reach the food database.",
+  "addFoodOnlineRetry": "Try again",
+  "addFoodOffAttribution": "Food data from Open Food Facts",
+  "addFoodOffAttributionHint": "Opens the Open Food Facts website",
+  "addFoodOffCaution": "Anyone can edit this data. Check the pack for allergens.",
+  "addFoodServingAmount": "{count, plural, =1{1 serving ({grams} g)} other{{count} servings ({grams} g)}}",
+  "@addFoodServingAmount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "grams": { "type": "int" }
+    }
+  },
+  "addFoodScanTitle": "Scan a barcode",
+  "addFoodScanHint": "Point the camera at the barcode on the pack.",
+  "addFoodScanClose": "Close scanner",
+  "addFoodScanLooking": "Looking up the product",
+  "addFoodScanNotFoundTitle": "That barcode isn't listed",
+  "addFoodScanNotFoundHint": "Search by name, or enter the macros yourself.",
+  "addFoodScanOffline": "Couldn't reach the food database to check that barcode. Check your connection, or search by name.",
+  "addFoodScanDeniedTitle": "The camera is off",
+  "addFoodScanDeniedHint": "Allow the camera for Fighter Edge in your phone's settings to scan barcodes. You can still search by name.",
+  "addFoodScanUnavailable": "This phone can't scan barcodes here. Search by name instead.",
+  "addFoodScanOpenSettings": "Open settings",
+  "addFoodScanDismiss": "Dismiss",
 
   "trainTitle": "Train",
   "trainTabWeek": "Week",

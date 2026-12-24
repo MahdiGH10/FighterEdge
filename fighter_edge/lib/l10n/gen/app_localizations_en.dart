@@ -317,6 +317,82 @@ class LEn extends L {
   }
 
   @override
+  String get addFoodScan => 'Scan barcode';
+
+  @override
+  String get addFoodPackaged => 'Packaged foods';
+
+  @override
+  String get addFoodOnlineLoading => 'Looking for more foods';
+
+  @override
+  String get addFoodOnlineError => 'Couldn\'t reach the food database.';
+
+  @override
+  String get addFoodOnlineRetry => 'Try again';
+
+  @override
+  String get addFoodOffAttribution => 'Food data from Open Food Facts';
+
+  @override
+  String get addFoodOffAttributionHint => 'Opens the Open Food Facts website';
+
+  @override
+  String get addFoodOffCaution =>
+      'Anyone can edit this data. Check the pack for allergens.';
+
+  @override
+  String addFoodServingAmount(int count, int grams) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count servings ($grams g)',
+      one: '1 serving ($grams g)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addFoodScanTitle => 'Scan a barcode';
+
+  @override
+  String get addFoodScanHint => 'Point the camera at the barcode on the pack.';
+
+  @override
+  String get addFoodScanClose => 'Close scanner';
+
+  @override
+  String get addFoodScanLooking => 'Looking up the product';
+
+  @override
+  String get addFoodScanNotFoundTitle => 'That barcode isn\'t listed';
+
+  @override
+  String get addFoodScanNotFoundHint =>
+      'Search by name, or enter the macros yourself.';
+
+  @override
+  String get addFoodScanOffline =>
+      'Couldn\'t reach the food database to check that barcode. Check your connection, or search by name.';
+
+  @override
+  String get addFoodScanDeniedTitle => 'The camera is off';
+
+  @override
+  String get addFoodScanDeniedHint =>
+      'Allow the camera for Fighter Edge in your phone\'s settings to scan barcodes. You can still search by name.';
+
+  @override
+  String get addFoodScanUnavailable =>
+      'This phone can\'t scan barcodes here. Search by name instead.';
+
+  @override
+  String get addFoodScanOpenSettings => 'Open settings';
+
+  @override
+  String get addFoodScanDismiss => 'Dismiss';
+
+  @override
   String get trainTitle => 'Train';
 
   @override

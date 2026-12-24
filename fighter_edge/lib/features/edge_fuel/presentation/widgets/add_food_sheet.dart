@@ -1,9 +1,11 @@
 import 'dart:async';
 import '../../../../widgets/glass_sheet.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../theme/app_icons.dart';
 
 import '../../../../l10n/gen/app_localizations.dart';
@@ -13,12 +15,18 @@ import '../../../../theme/app_haptics.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../theme/app_typography.dart';
 import '../../../../widgets/primary_button.dart';
+import '../../../../widgets/skeleton.dart';
+import '../../data/combined_food_catalog_repository.dart';
 import '../../data/food_catalog_repository.dart';
+import '../../data/open_food_facts_client.dart';
 import '../../domain/allergen_matching.dart';
 import '../../domain/calculators/portion_calculator.dart';
 import '../../domain/models/food_item.dart';
 import '../../domain/models/food_log_entry.dart';
+import '../../domain/open_food_facts_mapper.dart';
+import '../barcode_scanner.dart';
 import '../controllers/edge_fuel_controller.dart';
+import '../controllers/food_search_controller.dart';
 import '../controllers/nutrition_mode_controller.dart';
 import '../recipe_copy.dart';
 
@@ -68,14 +76,36 @@ class AddFoodSheet extends StatefulWidget {
   State<AddFoodSheet> createState() => _AddFoodSheetState();
 }
 
+/// What the scan button left for the athlete to read.
+enum _ScanNotice { notFound, offline, denied, unavailable }
+
 class _AddFoodSheetState extends State<AddFoodSheet> {
   final _search = TextEditingController();
+  FoodSearchController? _results;
+  OnlineFoodSearch? _online;
   String _query = '';
-  Future<List<FoodItem>>? _results;
   FoodItem? _selected;
+  _ScanNotice? _notice;
+  bool _lookingUp = false;
+
+  String get _languageCode => Localizations.localeOf(context).languageCode;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_results != null) return;
+    final catalog = context.read<FoodCatalogRepository>();
+    _online = catalog is OnlineFoodSearch ? catalog as OnlineFoodSearch : null;
+    _results = FoodSearchController(
+      bundled: catalog,
+      online: _online,
+      languageCode: _languageCode,
+    );
+  }
 
   @override
   void dispose() {
+    _results?.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -83,10 +113,74 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
   void _onQuery(String value) {
     setState(() {
       _query = value.trim();
-      _results = _query.isEmpty
-          ? null
-          : context.read<FoodCatalogRepository>().search(_query, limit: 30);
+      _notice = null;
     });
+    _results?.setQuery(value);
+  }
+
+  void _pick(FoodItem food) {
+    AppHaptics.tap();
+    FocusScope.of(context).unfocus();
+    if (food.id.startsWith(OpenFoodFactsMapper.idPrefix)) {
+      // Keep it on the phone so it works offline next time.
+      unawaited(_online?.remember(food));
+    }
+    setState(() => _selected = food);
+  }
+
+  /// Opens the camera (the permission is asked here, on the athlete's tap),
+  /// then looks the barcode up like any other food.
+  Future<void> _scan() async {
+    AppHaptics.tap();
+    FocusScope.of(context).unfocus();
+    final outcome = await context.read<BarcodeScanner>().scan(context);
+    if (!mounted) return;
+    switch (outcome) {
+      case ScanFound(:final code):
+        await _lookUp(code);
+      case ScanCancelled():
+        break;
+      case ScanPermissionDenied():
+        setState(() => _notice = _ScanNotice.denied);
+      case ScanUnavailable():
+        setState(() => _notice = _ScanNotice.unavailable);
+    }
+  }
+
+  Future<void> _lookUp(String code) async {
+    final online = _online;
+    if (online == null) {
+      setState(() => _notice = _ScanNotice.offline);
+      return;
+    }
+    setState(() {
+      _notice = null;
+      _lookingUp = true;
+    });
+    FoodItem? food;
+    _ScanNotice? notice;
+    try {
+      food = await online.lookupBarcode(code, languageCode: _languageCode);
+      if (food == null) notice = _ScanNotice.notFound;
+    } on OpenFoodFactsException {
+      notice = _ScanNotice.offline;
+    } catch (_) {
+      notice = _ScanNotice.offline;
+    }
+    if (!mounted) return;
+    if (food != null) {
+      AppHaptics.selection();
+      setState(() {
+        _lookingUp = false;
+        _selected = food;
+      });
+    } else {
+      AppHaptics.warning();
+      setState(() {
+        _lookingUp = false;
+        _notice = notice;
+      });
+    }
   }
 
   // The entry shows on the day at once; storage confirms in the background.
@@ -120,6 +214,47 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
     // With numbers hidden the sheet shows names only and offers no way to type
     // nutrient numbers in.
     final numbers = context.watch<NutritionModeController>().numbersVisible;
+    final results = _results!;
+    // The scan messages scroll with the list, so a big notice at 200% text
+    // never squeezes the list or the search box off a small screen.
+    final leading = <Widget>[
+      if (_lookingUp)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+              Insets.xl, Insets.none, Insets.xl, Insets.md),
+          child: Skeleton(
+            child: Text(
+              l.addFoodScanLooking,
+              style: AppType.callout(
+                  color: AppAccessibility.textSecondary(context)),
+            ),
+          ),
+        ),
+      if (_notice != null)
+        _ScanNoticeCard(
+          notice: _notice!,
+          onDismiss: () => setState(() => _notice = null),
+        ),
+    ];
+    // Manual entry sits pinned at the bottom, except at large text where it
+    // would take the whole sheet: then it is the last row of the list.
+    final manualRow = numbers
+        ? _SheetRow(
+            icon: AppIcons.notePencil,
+            title: l.addFoodManual,
+            subtitle: l.addFoodManualSubtitle,
+            onTap: () =>
+                Navigator.of(context).pop(const ManualEntryRequested()),
+          )
+        : null;
+    final largeText = AppAccessibility.isLargeText(context);
+    final pinnedFooter = largeText ? null : manualRow;
+    final scrollingFooter = <Widget>[
+      if (largeText && manualRow != null) ...[
+        const Divider(height: 1),
+        manualRow,
+      ],
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -131,41 +266,50 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
         const SizedBox(height: Insets.md),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
-          child: TextField(
-            controller: _search,
-            autofocus:
-                edgeFuel.recentFoods.isEmpty && edgeFuel.savedFoods.isEmpty,
-            onChanged: _onQuery,
-            textInputAction: TextInputAction.search,
-            style: AppType.body(),
-            cursorColor: AppColors.primary,
-            decoration: InputDecoration(
-              hintText: l.nutritionSearchFoods,
-              hintStyle:
-                  AppType.body(color: AppAccessibility.textMuted(context)),
-              prefixIcon: Icon(AppIcons.magnifyingGlass,
-                  color: AppAccessibility.textMuted(context)),
-              suffixIcon: _query.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: 'Clear search',
-                      icon: const Icon(AppIcons.x),
-                      onPressed: () {
-                        _search.clear();
-                        _onQuery('');
-                      },
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _search,
+                  autofocus: edgeFuel.recentFoods.isEmpty &&
+                      edgeFuel.savedFoods.isEmpty,
+                  onChanged: _onQuery,
+                  textInputAction: TextInputAction.search,
+                  style: AppType.body(),
+                  cursorColor: AppColors.primary,
+                  decoration: InputDecoration(
+                    hintText: l.nutritionSearchFoods,
+                    hintStyle: AppType.body(
+                        color: AppAccessibility.textMuted(context)),
+                    prefixIcon: Icon(AppIcons.magnifyingGlass,
+                        color: AppAccessibility.textMuted(context)),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(AppIcons.x),
+                            onPressed: () {
+                              _search.clear();
+                              _onQuery('');
+                            },
+                          ),
+                    filled: true,
+                    fillColor: AppColors.backgroundRaised,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(Radii.button),
+                      borderSide:
+                          BorderSide(color: AppAccessibility.border(context)),
                     ),
-              filled: true,
-              fillColor: AppColors.backgroundRaised,
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.button),
-                borderSide: BorderSide(color: AppAccessibility.border(context)),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(Radii.button),
+                      borderSide: const BorderSide(color: AppColors.primary),
+                    ),
+                  ),
+                ),
               ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.button),
-                borderSide: const BorderSide(color: AppColors.primary),
-              ),
-            ),
+              const SizedBox(width: Insets.sm),
+              _ScanButton(label: l.addFoodScan, onTap: _scan),
+            ],
           ),
         ),
         const SizedBox(height: Insets.md),
@@ -175,30 +319,145 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                   saved: edgeFuel.savedFoods,
                   recent: edgeFuel.recentFoods,
                   onLog: _logAgain,
+                  leading: leading,
+                  trailing: scrollingFooter,
                 )
               : _SearchResults(
-                  results: _results!,
-                  onPick: (food) {
-                    AppHaptics.tap();
-                    FocusScope.of(context).unfocus();
-                    setState(() => _selected = food);
-                  },
+                  controller: results,
+                  onPick: _pick,
+                  leading: leading,
+                  trailing: scrollingFooter,
                 ),
         ),
-        if (numbers) ...[
+        if (numbers && pinnedFooter != null) ...[
           const Divider(height: 1),
-          SafeArea(
-            top: false,
-            child: _SheetRow(
-              icon: AppIcons.notePencil,
-              title: l.addFoodManual,
-              subtitle: l.addFoodManualSubtitle,
-              onTap: () =>
-                  Navigator.of(context).pop(const ManualEntryRequested()),
-            ),
-          ),
+          SafeArea(top: false, child: pinnedFooter),
         ],
       ],
+    );
+  }
+}
+
+class _ScanButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  const _ScanButton({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          key: const ValueKey('food-scan'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(Radii.button),
+          child: Container(
+            width: AppAccessibility.minTouchTarget,
+            height: AppAccessibility.minTouchTarget,
+            decoration: BoxDecoration(
+              color: AppColors.backgroundRaised,
+              borderRadius: BorderRadius.circular(Radii.button),
+              border: Border.all(color: AppAccessibility.border(context)),
+            ),
+            child: const Icon(AppIcons.camera, color: AppColors.accentText),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ScanNoticeCard extends StatelessWidget {
+  final _ScanNotice notice;
+  final VoidCallback onDismiss;
+  const _ScanNoticeCard({required this.notice, required this.onDismiss});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    final (String? title, String body) = switch (notice) {
+      _ScanNotice.notFound => (
+          l.addFoodScanNotFoundTitle,
+          l.addFoodScanNotFoundHint
+        ),
+      _ScanNotice.offline => (null, l.addFoodScanOffline),
+      _ScanNotice.denied => (l.addFoodScanDeniedTitle, l.addFoodScanDeniedHint),
+      _ScanNotice.unavailable => (null, l.addFoodScanUnavailable),
+    };
+    // Only iOS can open the app's own settings page from a link.
+    final canOpenSettings = notice == _ScanNotice.denied &&
+        defaultTargetPlatform == TargetPlatform.iOS;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          Insets.xl, Insets.none, Insets.xl, Insets.md),
+      child: Semantics(
+        liveRegion: true,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(Insets.lg),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceAlt,
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: AppAccessibility.border(context)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (title != null) ...[
+                Text(title, style: AppType.headline()),
+                const SizedBox(height: Insets.xs),
+              ],
+              Text(
+                body,
+                style: AppType.callout(
+                    color: AppAccessibility.textSecondary(context)),
+              ),
+              const SizedBox(height: Insets.sm),
+              Wrap(
+                spacing: Insets.sm,
+                children: [
+                  if (canOpenSettings)
+                    _TextAction(
+                      label: l.addFoodScanOpenSettings,
+                      onTap: () async {
+                        try {
+                          await launchUrl(Uri.parse('app-settings:'));
+                        } catch (_) {
+                          // The settings app could not be opened; the text
+                          // above already says where to go.
+                        }
+                      },
+                    ),
+                  _TextAction(label: l.addFoodScanDismiss, onTap: onDismiss),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TextAction extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  const _TextAction({required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(
+            AppAccessibility.minTouchTarget, AppAccessibility.minTouchTarget),
+        foregroundColor: AppColors.accentText,
+      ),
+      child: Text(label, style: AppType.callout(weight: FontWeight.w600)),
     );
   }
 }
@@ -207,25 +466,33 @@ class _Remembered extends StatelessWidget {
   final List<FoodLogEntry> saved;
   final List<FoodLogEntry> recent;
   final ValueChanged<FoodLogEntry> onLog;
+  final List<Widget> leading;
+  final List<Widget> trailing;
 
   const _Remembered({
     required this.saved,
     required this.recent,
     required this.onLog,
+    this.leading = const [],
+    this.trailing = const [],
   });
 
   @override
   Widget build(BuildContext context) {
     if (saved.isEmpty && recent.isEmpty) {
       return ListView(
-        padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
         children: [
-          const SizedBox(height: Insets.lg),
-          Text(
-            L.of(context).addFoodEmptyHint,
-            style:
-                AppType.callout(color: AppAccessibility.textSecondary(context)),
+          ...leading,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                Insets.xl, Insets.sm, Insets.xl, Insets.lg),
+            child: Text(
+              L.of(context).addFoodEmptyHint,
+              style: AppType.callout(
+                  color: AppAccessibility.textSecondary(context)),
+            ),
           ),
+          ...trailing,
         ],
       );
     }
@@ -237,6 +504,7 @@ class _Remembered extends StatelessWidget {
         .toList();
     return ListView(
       children: [
+        ...leading,
         if (saved.isNotEmpty) ...[
           _SectionLabel(L.of(context).addFoodSaved),
           for (final food in saved) _RememberedRow(food: food, onLog: onLog),
@@ -246,6 +514,7 @@ class _Remembered extends StatelessWidget {
           for (final food in recentOnly)
             _RememberedRow(food: food, onLog: onLog),
         ],
+        ...trailing,
       ],
     );
   }
@@ -273,52 +542,222 @@ class _RememberedRow extends StatelessWidget {
 }
 
 class _SearchResults extends StatelessWidget {
-  final Future<List<FoodItem>> results;
+  final FoodSearchController controller;
   final ValueChanged<FoodItem> onPick;
-  const _SearchResults({required this.results, required this.onPick});
+  final List<Widget> leading;
+  final List<Widget> trailing;
+  const _SearchResults({
+    required this.controller,
+    required this.onPick,
+    this.leading = const [],
+    this.trailing = const [],
+  });
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<FoodItem>>(
-      future: results,
-      builder: (context, snapshot) {
-        final foods = snapshot.data;
-        if (foods == null) return const SizedBox.shrink();
-        if (foods.isEmpty) {
-          return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
-            children: [
-              const SizedBox(height: Insets.lg),
-              Text(L.of(context).addFoodNotFound, style: AppType.headline()),
-              const SizedBox(height: Insets.xs),
-              Text(
-                L.of(context).addFoodNotFoundHint,
-                style: AppType.callout(
-                    color: AppAccessibility.textSecondary(context)),
-              ),
-            ],
-          );
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        if (!controller.bundledDone &&
+            controller.status == OnlineSearchStatus.idle) {
+          return const SizedBox.shrink();
         }
-        return ListView.builder(
-          itemCount: foods.length,
-          itemBuilder: (_, i) {
-            final food = foods[i];
-            final numbers =
-                context.watch<NutritionModeController>().numbersVisible;
-            return _SheetRow(
+        final l = L.of(context);
+        final numbers = context.watch<NutritionModeController>().numbersVisible;
+        final bundled = controller.bundledResults;
+        final online = controller.onlineResults;
+        final status = controller.status;
+        final searching = status == OnlineSearchStatus.waiting ||
+            status == OnlineSearchStatus.loading;
+        final failed = status == OnlineSearchStatus.failed;
+        final nothing = controller.bundledDone &&
+            bundled.isEmpty &&
+            online.isEmpty &&
+            !searching;
+
+        Widget row(FoodItem food) => _SheetRow(
+              key: ValueKey('food-result-${food.id}'),
               icon: AppIcons.caretRight,
               title: food.name,
+              detail: food.brand,
               subtitle: numbers
-                  ? L.of(context).addFoodPerHundred(
-                        food.kcalPer100g.round(),
-                        food.proteinPer100g.toStringAsFixed(0),
-                      )
+                  ? l.addFoodPerHundred(
+                      food.kcalPer100g.round(),
+                      food.proteinPer100g.toStringAsFixed(0),
+                    )
                   : '',
               onTap: () => onPick(food),
             );
-          },
+
+        return ListView(
+          children: [
+            ...leading,
+            if (nothing)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    Insets.xl, Insets.lg, Insets.xl, Insets.none),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.addFoodNotFound, style: AppType.headline()),
+                    const SizedBox(height: Insets.xs),
+                    Text(
+                      l.addFoodNotFoundHint,
+                      style: AppType.callout(
+                          color: AppAccessibility.textSecondary(context)),
+                    ),
+                  ],
+                ),
+              ),
+            for (final food in bundled) row(food),
+            if (online.isNotEmpty) ...[
+              _SectionLabel(l.addFoodPackaged),
+              for (final food in online) row(food),
+              const _OffAttribution(),
+            ],
+            if (searching) ...[
+              if (online.isEmpty) _SectionLabel(l.addFoodPackaged),
+              _OnlineSkeleton(label: l.addFoodOnlineLoading),
+            ],
+            if (failed)
+              _OnlineError(
+                message: l.addFoodOnlineError,
+                retryLabel: l.addFoodOnlineRetry,
+                onRetry: controller.retry,
+              ),
+            ...trailing,
+          ],
         );
       },
+    );
+  }
+}
+
+/// Three row-shaped blocks while the food database answers. The bundled
+/// results above stay usable the whole time.
+class _OnlineSkeleton extends StatelessWidget {
+  final String label;
+  const _OnlineSkeleton({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget block(double widthFactor) => FractionallySizedBox(
+          widthFactor: widthFactor,
+          alignment: Alignment.centerLeft,
+          child: Container(
+            height: Insets.lg,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAlt,
+              borderRadius: BorderRadius.circular(Radii.tile),
+            ),
+          ),
+        );
+    return Semantics(
+      label: label,
+      liveRegion: true,
+      excludeSemantics: true,
+      child: Skeleton(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: Insets.xl, vertical: Insets.md),
+          child: Column(
+            children: [
+              for (final w in const [.7, .55, .62]) ...[
+                block(w),
+                const SizedBox(height: Insets.lg),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OnlineError extends StatelessWidget {
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
+  const _OnlineError({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: Insets.xl, vertical: Insets.sm),
+      child: Semantics(
+        liveRegion: true,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Insets.sm,
+          children: [
+            Text(
+              message,
+              style: AppType.subhead(
+                  color: AppAccessibility.textSecondary(context)),
+            ),
+            _TextAction(label: retryLabel, onTap: onRetry),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// ODbL: where the data comes from, with a link, under every Open Food Facts
+/// result and on every Open Food Facts item. Product photos are not shown
+/// (they carry a different licence).
+class _OffAttribution extends StatelessWidget {
+  /// Side padding: the list gutter under results, none inside the amount step
+  /// (its column is already inset).
+  final double inset;
+  const _OffAttribution({this.inset = Insets.xl});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return Semantics(
+      button: true,
+      link: true,
+      label: l.addFoodOffAttribution,
+      hint: l.addFoodOffAttributionHint,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () async {
+          AppHaptics.tap();
+          try {
+            await launchUrl(openFoodFactsHomepage,
+                mode: LaunchMode.externalApplication);
+          } catch (_) {
+            // No browser: the credit stays visible.
+          }
+        },
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
+          child: Padding(
+            padding:
+                EdgeInsets.symmetric(horizontal: inset, vertical: Insets.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l.addFoodOffAttribution,
+                    style: AppType.subhead(color: AppColors.accentText),
+                  ),
+                ),
+                const SizedBox(width: Insets.sm),
+                const Icon(AppIcons.arrowSquareOut,
+                    size: IconSizes.inline, color: AppColors.accentText),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -345,18 +784,60 @@ class _PortionStep extends StatefulWidget {
 class _PortionStepState extends State<_PortionStep> {
   static const _gramPresets = [50.0, 100.0, 150.0, 200.0];
 
-  late final TextEditingController _grams;
+  late final TextEditingController _grams = TextEditingController();
+  List<HouseholdUnit> _units = const [];
+
+  /// The pack's own serving (Open Food Facts items), among [_units].
+  HouseholdUnit? _serving;
   HouseholdUnit? _unit;
   double _unitCount = 1;
+  bool _ready = false;
+
+  bool get _fromOpenFoodFacts =>
+      widget.food.id.startsWith(OpenFoodFactsMapper.idPrefix);
 
   @override
-  void initState() {
-    super.initState();
-    final units = widget.food.householdUnits.where((u) => u.isValid);
-    _unit = units.isEmpty ? null : units.first;
-    _grams = TextEditingController(
-      text: (_unit?.grams ?? 100).round().toString(),
-    );
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_ready) return;
+    _ready = true;
+    // The serving label is words in the app's language, so it is built here
+    // rather than stored on the food.
+    final servingGrams = widget.food.servingGrams;
+    if (servingGrams != null && servingGrams > 0) {
+      _serving = HouseholdUnit(
+        label: L.of(context).addFoodServingAmount(1, servingGrams.round()),
+        grams: servingGrams,
+      );
+    }
+    _units = [
+      if (_serving != null) _serving!,
+      ...widget.food.householdUnits.where((u) => u.isValid),
+    ];
+    _unit = _units.isEmpty ? null : _units.first;
+    _grams.text = (_unit?.grams ?? 100).round().toString();
+  }
+
+  /// "1 serving (30 g)" for the pack's serving, the unit label otherwise.
+  String _unitLabel(L l, HouseholdUnit unit, double count) {
+    if (unit == _serving) {
+      return l.addFoodServingAmount(
+          count.toInt(), (unit.grams * count).round());
+    }
+    return count == 1 ? unit.label : '${unit.label} ×${count.toInt()}';
+  }
+
+  String _portionNote(L l, double grams) {
+    final unit = _unit;
+    final portion = unit == _serving && unit != null
+        ? _unitLabel(l, unit, _unitCount)
+        : PortionCalculator.label(
+            grams,
+            unitLabel: unit?.label,
+            units: unit == null ? null : _unitCount,
+          );
+    final brand = widget.food.brand;
+    return brand == null ? portion : '$brand · $portion';
   }
 
   @override
@@ -394,7 +875,7 @@ class _PortionStepState extends State<_PortionStep> {
       context.read<EdgeFuelController>().draft?.allergens ?? const [],
     ).matched;
     final conflicts = food.allergens.intersection(userAllergens);
-    final units = food.householdUnits.where((u) => u.isValid).toList();
+    final units = _units;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -413,7 +894,17 @@ class _PortionStepState extends State<_PortionStep> {
                   ),
                   const SizedBox(width: Insets.xs),
                   Expanded(
-                    child: Text(food.name, style: AppType.title2()),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(food.name, style: AppType.title2()),
+                        if (food.brand != null)
+                          Text(
+                            food.brand!,
+                            style: AppType.subhead(color: secondary),
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -460,9 +951,7 @@ class _PortionStepState extends State<_PortionStep> {
                         for (final unit in units)
                           for (final count in const [1.0, 2.0])
                             _AmountChip(
-                              label: count == 1
-                                  ? unit.label
-                                  : '${unit.label} ×${count.toInt()}',
+                              label: _unitLabel(l, unit, count),
                               selected: _unit == unit && _unitCount == count,
                               onTap: () => _setGrams(unit.grams * count,
                                   unit: unit, count: count),
@@ -504,6 +993,14 @@ class _PortionStepState extends State<_PortionStep> {
                       const SizedBox(height: Insets.xl),
                       _NutrientSummary(nutrients: nutrients),
                     ],
+                    if (_fromOpenFoodFacts) ...[
+                      const SizedBox(height: Insets.md),
+                      Text(
+                        l.addFoodOffCaution,
+                        style: AppType.subhead(color: secondary),
+                      ),
+                      const _OffAttribution(inset: Insets.none),
+                    ],
                   ],
                 ),
               ),
@@ -527,16 +1024,14 @@ class _PortionStepState extends State<_PortionStep> {
                         FoodLogEntry(
                           id: 'food-${DateTime.now().microsecondsSinceEpoch}',
                           name: food.name,
-                          notes: PortionCalculator.label(
-                            grams,
-                            unitLabel: _unit?.label,
-                            units: _unit == null ? null : _unitCount,
-                          ),
+                          notes: _portionNote(l, grams),
                           calories: nutrients.calories,
                           proteinGrams: nutrients.proteinGrams,
                           carbGrams: nutrients.carbGrams,
                           fatGrams: nutrients.fatGrams,
-                          source: FoodLogSource.catalog,
+                          source: _fromOpenFoodFacts
+                              ? FoodLogSource.openFoodFacts
+                              : FoodLogSource.catalog,
                           loggedAt: DateTime.now(),
                         ),
                       ),
@@ -657,15 +1152,20 @@ class _SectionLabel extends StatelessWidget {
 class _SheetRow extends StatelessWidget {
   final IconData icon;
   final String title;
+
+  /// A line between the title and the subtitle: the brand of a packaged food.
+  final String? detail;
   final String subtitle;
   final String? semanticHint;
   final VoidCallback onTap;
 
   const _SheetRow({
+    super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.detail,
     this.semanticHint,
   });
 
@@ -673,7 +1173,11 @@ class _SheetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: subtitle.isEmpty ? title : '$title, $subtitle',
+      label: [
+        title,
+        if (detail != null) detail!,
+        if (subtitle.isNotEmpty) subtitle
+      ].join(', '),
       hint: semanticHint,
       excludeSemantics: true,
       child: InkWell(
@@ -691,6 +1195,14 @@ class _SheetRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, style: AppType.headline()),
+                      if (detail != null) ...[
+                        const SizedBox(height: Insets.xxs),
+                        Text(
+                          detail!,
+                          style: AppType.subhead(
+                              color: AppAccessibility.textSecondary(context)),
+                        ),
+                      ],
                       if (subtitle.isNotEmpty) ...[
                         const SizedBox(height: Insets.xxs),
                         Text(

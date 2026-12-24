@@ -318,6 +318,85 @@ class LDe extends L {
   }
 
   @override
+  String get addFoodScan => 'Barcode scannen';
+
+  @override
+  String get addFoodPackaged => 'Verpackte Lebensmittel';
+
+  @override
+  String get addFoodOnlineLoading => 'Suche weitere Lebensmittel';
+
+  @override
+  String get addFoodOnlineError =>
+      'Die Lebensmitteldatenbank ist gerade nicht erreichbar.';
+
+  @override
+  String get addFoodOnlineRetry => 'Nochmal versuchen';
+
+  @override
+  String get addFoodOffAttribution => 'Lebensmitteldaten von Open Food Facts';
+
+  @override
+  String get addFoodOffAttributionHint =>
+      'Öffnet die Website von Open Food Facts';
+
+  @override
+  String get addFoodOffCaution =>
+      'Jeder kann diese Daten ändern. Prüf die Packung auf Allergene.';
+
+  @override
+  String addFoodServingAmount(int count, int grams) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Portionen ($grams g)',
+      one: '1 Portion ($grams g)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addFoodScanTitle => 'Barcode scannen';
+
+  @override
+  String get addFoodScanHint => 'Halte die Kamera auf den Barcode der Packung.';
+
+  @override
+  String get addFoodScanClose => 'Scanner schließen';
+
+  @override
+  String get addFoodScanLooking => 'Suche das Produkt';
+
+  @override
+  String get addFoodScanNotFoundTitle =>
+      'Diesen Barcode gibt es nicht in der Liste';
+
+  @override
+  String get addFoodScanNotFoundHint =>
+      'Such nach dem Namen oder gib die Nährwerte selbst ein.';
+
+  @override
+  String get addFoodScanOffline =>
+      'Die Lebensmitteldatenbank war nicht erreichbar, um den Barcode zu prüfen. Check deine Verbindung oder such nach dem Namen.';
+
+  @override
+  String get addFoodScanDeniedTitle => 'Die Kamera ist aus';
+
+  @override
+  String get addFoodScanDeniedHint =>
+      'Erlaube Fighter Edge in den Einstellungen deines Handys die Kamera, um Barcodes zu scannen. Die Suche nach dem Namen geht weiterhin.';
+
+  @override
+  String get addFoodScanUnavailable =>
+      'Dieses Handy kann hier keine Barcodes scannen. Such stattdessen nach dem Namen.';
+
+  @override
+  String get addFoodScanOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get addFoodScanDismiss => 'Schließen';
+
+  @override
   String get trainTitle => 'Training';
 
   @override
