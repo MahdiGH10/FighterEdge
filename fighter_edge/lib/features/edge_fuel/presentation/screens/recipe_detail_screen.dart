@@ -199,53 +199,55 @@ class _LockedRecipe extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(Insets.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.premium.withValues(alpha: .16),
-                borderRadius: BorderRadius.circular(Radii.card),
-              ),
-              child: const Icon(
-                AppIcons.lockSimple,
-                size: 28,
-                color: AppColors.premium,
-              ),
-            ),
-            const SizedBox(height: Insets.lg),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppType.title1(),
-            ),
-            const SizedBox(height: Insets.sm),
-            Text(
-              'This one is part of the Pro recipe library. Everything you have '
-              'already unlocked stays free.',
-              textAlign: TextAlign.center,
-              style: AppType.subhead(color: AppColors.textMuted),
-            ),
-            const SizedBox(height: Insets.xl),
-            PrimaryButton(
-              'See Pro',
-              icon: AppIcons.lightning,
-              onPressed: () => AppNavigation.push(
-                context,
-                AppRoutes.paywall,
-                extra: const PaywallRouteArgs(
-                  highlight: Feature.edgeFuelPremiumRecipes,
-                  trigger: PaywallTrigger.premiumRecipe,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: AppColors.premium.withValues(alpha: .16),
+                  borderRadius: BorderRadius.circular(Radii.card),
                 ),
-                fallbackBuilder: (_) => const PaywallScreen(
-                  highlight: Feature.edgeFuelPremiumRecipes,
-                  trigger: PaywallTrigger.premiumRecipe,
+                child: const Icon(
+                  AppIcons.lockSimple,
+                  size: 28,
+                  color: AppColors.premium,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: Insets.lg),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: AppType.title1(),
+              ),
+              const SizedBox(height: Insets.sm),
+              Text(
+                'This one is part of the Pro recipe library. Everything you have '
+                'already unlocked stays free.',
+                textAlign: TextAlign.center,
+                style: AppType.subhead(color: AppColors.textMuted),
+              ),
+              const SizedBox(height: Insets.xl),
+              PrimaryButton(
+                'See Pro',
+                icon: AppIcons.lightning,
+                onPressed: () => AppNavigation.push(
+                  context,
+                  AppRoutes.paywall,
+                  extra: const PaywallRouteArgs(
+                    highlight: Feature.edgeFuelPremiumRecipes,
+                    trigger: PaywallTrigger.premiumRecipe,
+                  ),
+                  fallbackBuilder: (_) => const PaywallScreen(
+                    highlight: Feature.edgeFuelPremiumRecipes,
+                    trigger: PaywallTrigger.premiumRecipe,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

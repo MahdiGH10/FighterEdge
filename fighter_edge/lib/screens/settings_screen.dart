@@ -390,46 +390,50 @@ Future<void> _pickNutritionMode(BuildContext context) async {
   await showGlassSheet<void>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
+    useSafeArea: true,
     builder: (sheetContext) => SafeArea(
       top: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-                Insets.xl, Insets.none, Insets.xl, Insets.sm),
-            child: Text(l.settingsNutritionDisplay, style: AppType.title1()),
-          ),
-          for (final option in [
-            (
-              NutritionDisplayMode.normal,
-              l.nutritionModeNormalTitle,
-              l.nutritionModeNormalSubtitle,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  Insets.xl, Insets.none, Insets.xl, Insets.sm),
+              child: Text(l.settingsNutritionDisplay, style: AppType.title1()),
             ),
-            (
-              NutritionDisplayMode.hideNumbers,
-              l.nutritionModeHideTitle,
-              l.nutritionModeHideSubtitle,
-            ),
-            (
-              NutritionDisplayMode.paused,
-              l.nutritionModePausedTitle,
-              l.nutritionModePausedSubtitle,
-            ),
-          ])
-            _ModeOption(
-              title: option.$2,
-              subtitle: option.$3,
-              selected: current == option.$1,
-              onTap: () {
-                AppHaptics.commit();
-                controller.setMode(option.$1);
-                Navigator.of(sheetContext).pop();
-              },
-            ),
-          const SizedBox(height: Insets.lg),
-        ],
+            for (final option in [
+              (
+                NutritionDisplayMode.normal,
+                l.nutritionModeNormalTitle,
+                l.nutritionModeNormalSubtitle,
+              ),
+              (
+                NutritionDisplayMode.hideNumbers,
+                l.nutritionModeHideTitle,
+                l.nutritionModeHideSubtitle,
+              ),
+              (
+                NutritionDisplayMode.paused,
+                l.nutritionModePausedTitle,
+                l.nutritionModePausedSubtitle,
+              ),
+            ])
+              _ModeOption(
+                title: option.$2,
+                subtitle: option.$3,
+                selected: current == option.$1,
+                onTap: () {
+                  AppHaptics.commit();
+                  controller.setMode(option.$1);
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
+            const SizedBox(height: Insets.lg),
+          ],
+        ),
       ),
     ),
   );
@@ -517,42 +521,46 @@ Future<void> _pickLanguage(BuildContext context) async {
   await showGlassSheet<void>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
+    useSafeArea: true,
     builder: (sheetContext) => SafeArea(
       top: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-                Insets.xl, Insets.none, Insets.xl, Insets.sm),
-            child: Text(l.settingsLanguage, style: AppType.title1()),
-          ),
-          for (final option in [
-            (null, l.settingsLanguageSystem),
-            ('en', l.settingsLanguageEnglish),
-            ('de', l.settingsLanguageGerman),
-          ])
-            _LanguageOption(
-              label: option.$2,
-              selected: current == option.$1,
-              onTap: () {
-                AppHaptics.selection();
-                controller
-                    .setLocale(option.$1 == null ? null : Locale(option.$1!));
-                Navigator.of(sheetContext).pop();
-              },
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  Insets.xl, Insets.none, Insets.xl, Insets.sm),
+              child: Text(l.settingsLanguage, style: AppType.title1()),
             ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-                Insets.xl, Insets.sm, Insets.xl, Insets.lg),
-            child: Text(
-              l.settingsLanguageBeta,
-              style: AppType.subhead(
-                  color: AppAccessibility.textSecondary(context)),
+            for (final option in [
+              (null, l.settingsLanguageSystem),
+              ('en', l.settingsLanguageEnglish),
+              ('de', l.settingsLanguageGerman),
+            ])
+              _LanguageOption(
+                label: option.$2,
+                selected: current == option.$1,
+                onTap: () {
+                  AppHaptics.selection();
+                  controller
+                      .setLocale(option.$1 == null ? null : Locale(option.$1!));
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  Insets.xl, Insets.sm, Insets.xl, Insets.lg),
+              child: Text(
+                l.settingsLanguageBeta,
+                style: AppType.subhead(
+                    color: AppAccessibility.textSecondary(context)),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

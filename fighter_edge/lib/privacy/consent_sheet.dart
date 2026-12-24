@@ -43,49 +43,53 @@ class _ConsentSheet extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(Insets.xl),
-        child: Column(
-          key: const ValueKey('consent-sheet'),
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.consentTitle, style: AppType.title2()),
-            const SizedBox(height: Insets.md),
-            Text(
-              l.consentBody,
-              style:
-                  AppType.body(color: AppAccessibility.textSecondary(context)),
-            ),
-            const SizedBox(height: Insets.sm),
-            TextButton(
-              onPressed: () => LegalLinks.open(context, LegalDocument.privacy),
-              child: Text(l.legalPrivacyLink),
-            ),
-            const SizedBox(height: Insets.md),
-            Row(
-              children: [
-                Expanded(
-                  child: GhostButton(
-                    l.consentDecline,
-                    expand: true,
-                    onPressed: () => decide(ConsentChoices.none),
+        child: SingleChildScrollView(
+          child: Column(
+            key: const ValueKey('consent-sheet'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.consentTitle, style: AppType.title2()),
+              const SizedBox(height: Insets.md),
+              Text(
+                l.consentBody,
+                style: AppType.body(
+                    color: AppAccessibility.textSecondary(context)),
+              ),
+              const SizedBox(height: Insets.sm),
+              TextButton(
+                onPressed: () =>
+                    LegalLinks.open(context, LegalDocument.privacy),
+                child: Text(l.legalPrivacyLink),
+              ),
+              const SizedBox(height: Insets.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: GhostButton(
+                      l.consentDecline,
+                      expand: true,
+                      onPressed: () => decide(ConsentChoices.none),
+                    ),
                   ),
-                ),
-                const SizedBox(width: Insets.md),
-                Expanded(
-                  child: GhostButton(
-                    l.consentAllow,
-                    expand: true,
-                    onPressed: () => decide(ConsentChoices.all),
+                  const SizedBox(width: Insets.md),
+                  Expanded(
+                    child: GhostButton(
+                      l.consentAllow,
+                      expand: true,
+                      onPressed: () => decide(ConsentChoices.all),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Insets.sm),
-            Text(
-              l.consentChangeLater,
-              style: AppType.micro(color: AppAccessibility.textMuted(context)),
-            ),
-          ],
+                ],
+              ),
+              const SizedBox(height: Insets.sm),
+              Text(
+                l.consentChangeLater,
+                style:
+                    AppType.micro(color: AppAccessibility.textMuted(context)),
+              ),
+            ],
+          ),
         ),
       ),
     );
