@@ -9,7 +9,9 @@ import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../theme/poster.dart';
 import '../training/corner_cues.dart';
+import '../widgets/press_scale.dart';
 import '../widgets/stat_card.dart';
 import 'paywall_screen.dart';
 
@@ -69,32 +71,66 @@ class CornerCueTeaser extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      onTap: () => AppNavigation.push(
-        context,
-        AppRoutes.paywall,
-        extra: const PaywallRouteArgs(
-          highlight: Feature.cornerCoach,
-          trigger: PaywallTrigger.cornerCoach,
+    final ink = PosterInk.of(context);
+    return Semantics(
+      button: true,
+      child: PressScale(
+        onTap: () => AppNavigation.push(
+          context,
+          AppRoutes.paywall,
+          extra: const PaywallRouteArgs(
+            highlight: Feature.cornerCoach,
+            trigger: PaywallTrigger.cornerCoach,
+          ),
+          fallbackBuilder: (_) => const PaywallScreen(
+            highlight: Feature.cornerCoach,
+            trigger: PaywallTrigger.cornerCoach,
+          ),
         ),
-        fallbackBuilder: (_) => const PaywallScreen(
-          highlight: Feature.cornerCoach,
-          trigger: PaywallTrigger.cornerCoach,
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  L.of(context).timerCornerTeaser,
+                  style: PosterType.body(color: ink.text),
+                ),
+              ),
+              const SizedBox(width: Insets.sm),
+              Icon(AppIcons.caretRight, size: IconSizes.row, color: ink.text),
+            ],
+          ),
         ),
       ),
-      child: Row(
+    );
+  }
+}
+
+/// The corner's note printed straight on the sheet of the session player,
+/// large enough to read standing up.
+class CornerNote extends StatelessWidget {
+  const CornerNote({super.key, required this.cue, this.compact = false});
+
+  final CornerCue cue;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = PosterInk.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(AppIcons.megaphoneSimple,
-              size: IconSizes.inline, color: AppColors.premium),
-          const SizedBox(width: Insets.sm),
-          Expanded(
-            child: Text(
-              L.of(context).timerCornerTeaser,
-              style: AppType.subhead(
-                  color: AppAccessibility.textSecondary(context)),
-            ),
-          ),
-          Icon(AppIcons.caretRight, color: AppAccessibility.textMuted(context)),
+          Text(L.of(context).timerYourCorner,
+              style: PosterType.strong(color: ink.display)),
+          const SizedBox(height: Insets.xxs),
+          Text(cue.tactical,
+              style: PosterType.corner(color: ink.text, compact: compact)),
+          SizedBox(height: compact ? Insets.xs : Insets.sm),
+          Text(cue.recovery, style: PosterType.body(color: ink.text)),
         ],
       ),
     );

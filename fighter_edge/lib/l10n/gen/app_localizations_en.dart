@@ -1151,6 +1151,22 @@ class LEn extends L {
   }
 
   @override
+  String dashboardRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardSessionDone(String session) {
+    return '$session done';
+  }
+
+  @override
   String get dashboardLogSession => 'Log session';
 
   @override

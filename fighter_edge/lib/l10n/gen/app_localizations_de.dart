@@ -1165,6 +1165,22 @@ class LDe extends L {
   }
 
   @override
+  String dashboardRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Runden',
+      one: '1 Runde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardSessionDone(String session) {
+    return '$session erledigt';
+  }
+
+  @override
   String get dashboardLogSession => 'Einheit erfassen';
 
   @override
@@ -3413,7 +3429,7 @@ class LDe extends L {
   String get sessionPlayerSkip => 'Überspringen';
 
   @override
-  String get sessionPlayerPause => 'Pause';
+  String get sessionPlayerPause => 'Anhalten';
 
   @override
   String get sessionPlayerResume => 'Weiter';

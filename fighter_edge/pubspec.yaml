@@ -114,6 +114,11 @@ flutter:
           weight: 600
         - asset: assets/fonts/barlow/Barlow-Bold.ttf
           weight: 700
+    # Archivo (OFL): one variable file with a weight and a width axis, for the
+    # poster lines that fill the sheet. No `weight:`, see above.
+    - family: Archivo
+      fonts:
+        - asset: assets/fonts/archivo/Archivo-Variable.ttf
     # Phosphor icons (MIT), vendored; see lib/theme/app_icons.dart.
     - family: PhosphorRegular
       fonts:

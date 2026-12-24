@@ -2095,6 +2095,18 @@ abstract class L {
   /// **'Next: {day} · {session}'**
   String dashboardNextUp(String day, String session);
 
+  /// No description provided for @dashboardRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 round} other{{count} rounds}}'**
+  String dashboardRounds(int count);
+
+  /// No description provided for @dashboardSessionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{session} done'**
+  String dashboardSessionDone(String session);
+
   /// No description provided for @dashboardLogSession.
   ///
   /// In en, this message translates to:
