@@ -5809,6 +5809,18 @@ abstract class L {
   /// **'Resume'**
   String get sessionPlayerResume;
 
+  /// No description provided for @sessionPlayerWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get sessionPlayerWork;
+
+  /// No description provided for @dashboardSessionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{session} done'**
+  String dashboardSessionDone(String session);
+
   /// No description provided for @sessionPlayerRest.
   ///
   /// In en, this message translates to:

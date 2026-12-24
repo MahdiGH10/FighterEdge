@@ -3381,6 +3381,14 @@ class LEn extends L {
   String get sessionPlayerResume => 'Resume';
 
   @override
+  String get sessionPlayerWork => 'Work';
+
+  @override
+  String dashboardSessionDone(String session) {
+    return '$session done';
+  }
+
+  @override
   String get sessionPlayerRest => 'Rest';
 
   @override

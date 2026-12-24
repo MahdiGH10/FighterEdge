@@ -114,6 +114,12 @@ flutter:
           weight: 600
         - asset: assets/fonts/barlow/Barlow-Bold.ttf
           weight: 700
+    # Anybody (OFL), the display face of the mat direction: titles, buttons
+    # and the clock. Variable in width (50-150) and weight (100-900), so no
+    # `weight:` here; MatType sets both axes.
+    - family: Anybody
+      fonts:
+        - asset: assets/fonts/anybody/Anybody-Variable.ttf
     # Phosphor icons (MIT), vendored; see lib/theme/app_icons.dart.
     - family: PhosphorRegular
       fonts:

@@ -3,7 +3,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../billing/subscription.dart';
 import '../controllers/auth_controller.dart';
@@ -12,16 +14,14 @@ import '../features/training_plan/domain/models/experience_level.dart';
 import '../features/training_plan/domain/models/planned_session.dart';
 import '../features/training_plan/domain/models/session_template.dart';
 import '../features/training_plan/presentation/plan_controller.dart';
-import '../features/training_plan/presentation/plan_labels.dart';
 import '../features/training_plan/presentation/session_cue_labels.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../state/app_state.dart';
 import '../theme/app_accessibility.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
+import '../theme/mat_theme.dart';
 import '../training/corner_cues.dart';
 import '../training/drills/drill.dart';
 import '../training/drills/drill_catalog.dart';
@@ -31,21 +31,20 @@ import '../training/reaction/selectable_coach_voice.dart';
 import '../training/session/session_player.dart';
 import '../training/session/stage_callouts.dart';
 import '../training/session/strike_caller.dart';
-import '../widgets/glass_surface.dart';
-import '../widgets/grouped_list.dart';
-import '../widgets/app_scaffold.dart';
-import '../widgets/premium_effects.dart';
+import '../widgets/mat_clock.dart';
+import '../widgets/mat_floor.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/press_scale.dart';
-import '../widgets/stat_card.dart';
 import 'corner_cue_widgets.dart';
 import 'drill_library_screen.dart';
 import 'session_finish_sheet.dart';
 
-/// Plays a planned session stage by stage: the clock, what the stage is, and
-/// what to do in it (the round's drill with its key points, or the cue). In a
-/// rest it says what is next, and for Pro it adds the corner's note. Every
-/// stage change is felt, announced and, when a speech engine exists, called.
+/// Plays a planned session stage by stage. The stage lies on the screen as a
+/// floor of mats that go dark as its time runs out; under it the phase word,
+/// the clock and one cue, all readable from the floor two metres away. Work is
+/// green ground, a rest is pale ground with the corner's note, and the last
+/// ten seconds of a round are the red edge of the mat. Every stage change is
+/// felt, announced and, when a speech engine exists, called.
 ///
 /// The drills and cues come from the session's template; this screen never
 /// invents any.
@@ -62,7 +61,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   late final SessionPlayer _player;
   Timer? _repaint;
   int _seenStage = 0;
-  String _shownTime = '';
+  int _shownSeconds = -1;
 
   /// The voice, kept so calls can be cut off when the screen goes.
   CoachVoice? _voice;
@@ -95,29 +94,30 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       _checkStage();
       _sayGetReady();
       _callStrikes();
-      final shown = _time(_player.snapshot().remaining);
-      if (shown != _shownTime) setState(() {});
+      final shown = _seconds(_player.snapshot().remaining);
+      if (shown != _shownSeconds) setState(() {});
     });
     if (_optional<AppState>()?.calledStrikes ?? false) {
       unawaited(_voice?.prepare());
     }
+    _keepAwake(true);
     AppHaptics.commit();
   }
 
   @override
   void dispose() {
     _repaint?.cancel();
+    _keepAwake(false);
     _stopCalls();
     super.dispose();
   }
 
-  static String _time(Duration value) {
-    final seconds =
-        (value.inMicroseconds + Duration.microsecondsPerSecond - 1) ~/
-            Duration.microsecondsPerSecond;
-    final minutes = seconds ~/ 60;
-    return '${minutes.toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
-  }
+  /// Whole seconds, counting the one that has begun.
+  static int _seconds(Duration value) =>
+      (value.inMicroseconds + Duration.microsecondsPerSecond - 1) ~/
+      Duration.microsecondsPerSecond;
+
+  static String _time(Duration value) => MatClock.format(_seconds(value));
 
   String _stageLabel(L l, SessionStage stage) {
     if (stage.isRest) return l.sessionPlayerRest;
@@ -197,6 +197,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           )
         : null;
     if (stage == null) {
+      _keepAwake(false);
       if (haptics) AppHaptics.success();
       _sayAll(lines ?? [l.timerCallTime]);
       _announce(l.timerAnnounceDone);
@@ -373,6 +374,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   Future<void> _finish() async {
     _player.pause();
     _stopCalls();
+    _keepAwake(false);
     setState(() {});
     final spent = _player.activeElapsed;
     final saved = await showSessionFinishSheet(
@@ -385,9 +387,61 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     Navigator.pop(context);
   }
 
-  /// What to do now: the round's drill and key points, or the cue. In a
-  /// rest it is the next stage's, headed "Next up", with the corner's note.
-  List<Widget> _guide(L l, SessionPlayerSnapshot snapshot, SessionStage stage) {
+  // -- The screen ------------------------------------------------------------
+
+  void _togglePlay(SessionPlayerSnapshot snapshot) {
+    if (snapshot.isRunning) {
+      _player.pause();
+      _stopCalls();
+      _keepAwake(false);
+    } else {
+      _player.start();
+      _resumeCalls();
+      _keepAwake(true);
+    }
+    AppHaptics.selection();
+    setState(() {});
+  }
+
+  void _skip() {
+    _player.skipStage();
+    _checkStage();
+    setState(() {});
+  }
+
+  void _keepAwake(bool on) {
+    // As in the round timer: a plugin missing on a platform (or in tests)
+    // only costs the screen staying on; never worth an error.
+    unawaited((on ? WakelockPlus.enable() : WakelockPlus.disable())
+        .catchError((Object _) {}));
+  }
+
+  /// The stage in one or two words, and which round it is.
+  ({String word, String? line}) _phase(L l, SessionPlayerSnapshot snapshot) {
+    final stage = snapshot.stage;
+    if (stage == null) return (word: l.sessionPlayerDone, line: null);
+    final label = _stageLabel(l, stage);
+    if (!snapshot.isRunning) {
+      return (word: l.sessionPlayerStatusPaused, line: label);
+    }
+    if (stage.isRest || stage.round == null) return (word: label, line: null);
+    return (word: l.sessionPlayerWork, line: label);
+  }
+
+  /// How many stages "Coming up" lists. A circuit has dozens.
+  static const int maxComingUp = 3;
+
+  /// What scrolls under the clock. Its first screenful is the one thing to
+  /// know now: the drill, the cue, or in a rest the corner's note and what is
+  /// next. The key points and the stages to come follow below it.
+  Widget _cues(
+    L l,
+    SessionPlayerSnapshot snapshot,
+    SessionStage stage,
+    MatField field, {
+    required double fold,
+    required bool small,
+  }) {
     final next = stage.isRest && snapshot.stageIndex + 1 < _player.stages.length
         ? _player.stages[snapshot.stageIndex + 1]
         : null;
@@ -403,43 +457,69 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         stage.rounds != null &&
         (stage.kind == BlockKind.drillRounds ||
             stage.kind == BlockKind.conditioning);
-    return [
-      const SizedBox(height: Insets.xl),
-      if (next != null) ...[
-        Text(
-          l.sessionPlayerNextUp(_stageSummary(l, next)),
-          key: const ValueKey('session-next-up'),
-          style: AppType.title2(),
-        ),
-        const SizedBox(height: Insets.md),
-      ],
-      // In a rest the corner comes first: it is short, and the minute is
-      // short. The drill to get ready for follows.
-      if (cornerStage) ...[
-        PremiumReveal(
-          key: ValueKey('session-corner-${stage.round}'),
-          child: context.watch<AuthController>().allows(Feature.cornerCoach)
-              ? CornerCueCard(
-                  cue: CornerCues.forRest(
-                    style: _cornerStyle(widget.session.discipline),
-                    upcomingRound: stage.round! + 1,
-                    rounds: stage.rounds!,
+    return SingleChildScrollView(
+      // Every stage starts at its own cue, not where the last one was left.
+      key: ValueKey('session-cues-${snapshot.stageIndex}'),
+      padding: const EdgeInsets.symmetric(horizontal: MatSizes.margin),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (next != null) ...[
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: fold),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (cornerStage) ...[
+                    if (context
+                        .watch<AuthController>()
+                        .allows(Feature.cornerCoach))
+                      CornerNote(
+                        key: ValueKey('session-corner-${stage.round}'),
+                        cue: CornerCues.forRest(
+                          style: _cornerStyle(widget.session.discipline),
+                          upcomingRound: stage.round! + 1,
+                          rounds: stage.rounds!,
+                        ),
+                        small: small,
+                      )
+                    else
+                      const CornerNoteTeaser(),
+                    const SizedBox(height: Insets.sm),
+                  ],
+                  Text(
+                    l.sessionPlayerNextUp(_stageSummary(l, next)),
+                    key: const ValueKey('session-next-up'),
+                    style: MatType.body(color: field.soft, strong: true),
                   ),
-                )
-              : const CornerCueTeaser(),
-        ),
-        const SizedBox(height: Insets.lg),
-      ],
-      if (drill != null) _DrillCard(drill: drill),
-      for (final cue in cues) _CueBlock(cue: cue),
-      if (_offersCalls(shown)) ...[
-        const SizedBox(height: Insets.md),
-        _CallStrikesSwitch(
-          value: context.watch<AppState>().calledStrikes,
-          onChanged: _toggleCalledStrikes,
-        ),
-      ],
-    ];
+                ],
+              ),
+            ),
+            const SizedBox(height: Insets.xl),
+          ],
+          if (drill != null)
+            _DrillCue(drill: drill, fold: next == null ? fold : 0),
+          for (final (index, cue) in cues.indexed)
+            _CueBlock(
+              cue: cue,
+              // The first cue fills the first screenful.
+              fold: next == null && index == 0 ? fold : 0,
+              // Exercises of a round are named; a block is also explained.
+              titleOnly: stage.round != null,
+            ),
+          if (_offersCalls(shown)) ...[
+            const SizedBox(height: Insets.md),
+            _CallStrikesSwitch(
+              value: context.watch<AppState>().calledStrikes,
+              onChanged: _toggleCalledStrikes,
+            ),
+          ],
+          if (drill == null && cues.isEmpty) SizedBox(height: fold),
+          ..._comingUp(l, snapshot, field),
+          const SizedBox(height: Insets.xl),
+        ],
+      ),
+    );
   }
 
   /// Whether the switch for called strikes shows: the stage (or, in a rest,
@@ -449,7 +529,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   /// The next few work stages. Rests are left out, and so is the stage a
   /// rest has just announced.
-  List<Widget> _comingUp(L l, SessionPlayerSnapshot snapshot) {
+  List<Widget> _comingUp(
+      L l, SessionPlayerSnapshot snapshot, MatField field) {
     final stages = _player.stages;
     final first =
         snapshot.stageIndex + (snapshot.stage?.isRest ?? false ? 2 : 1);
@@ -458,184 +539,623 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         if (!stages[index].isRest) stages[index],
     ];
     return [
-      const SizedBox(height: Insets.xxl),
-      Text(l.sessionPlayerComingUp, style: AppType.title2()),
-      const SizedBox(height: Insets.sm),
+      const SizedBox(height: Insets.xl),
+      Text(l.sessionPlayerComingUp, style: MatType.section(color: field.ink)),
+      const SizedBox(height: Insets.xs),
       for (final upcomingStage in upcoming.take(maxComingUp))
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+          padding: const EdgeInsets.symmetric(vertical: Insets.xs),
           child: Text(
             _stageSummary(l, upcomingStage),
-            style: AppType.callout(color: AppColors.textSecondary),
+            style: MatType.body(color: field.soft),
           ),
         ),
       if (upcoming.isEmpty)
         Text(
           l.sessionPlayerFinishHint,
-          style: AppType.callout(color: AppColors.textSecondary),
+          style: MatType.body(color: field.soft),
         ),
     ];
   }
 
-  /// How many stages "Coming up" lists. A circuit has dozens.
-  static const int maxComingUp = 3;
-
   @override
   Widget build(BuildContext context) {
-    final l = L.of(context);
     final snapshot = _player.snapshot();
     final stage = snapshot.stage;
-    final title = PlanLabels.title(l, widget.session);
-    _shownTime = _time(snapshot.remaining);
-    final total = _player.totalLength.inMicroseconds;
-    final progress = total == 0
-        ? 0.0
-        : (snapshot.elapsed.inMicroseconds / total).clamp(0.0, 1.0);
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: BackdropGroup(
-        child: AppBackground(
-          child: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-                  child: Row(
-                    children: [
-                      Tooltip(
-                        message: l.sessionPlayerClose,
-                        excludeFromSemantics: true,
-                        child: HeaderIcon(
-                          AppIcons.x,
-                          label: l.sessionPlayerClose,
-                          onTap: () => Navigator.pop(context),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: AppType.micro(color: AppColors.textSecondary),
-                        ),
-                      ),
-                      _QuietAction(
-                        label: l.sessionPlayerFinish,
-                        onTap: _finish,
-                      ),
-                    ],
-                  ),
+    _shownSeconds = _seconds(snapshot.remaining);
+    final field = stage != null && !snapshot.isRunning
+        ? MatField.paused
+        : stage != null && stage.isRest
+            ? MatField.rest
+            : MatField.floor;
+    // The danger zone: a work round has less than ten seconds left.
+    final lastTen = stage != null &&
+        stage.round != null &&
+        !stage.isRest &&
+        _shownSeconds < StageMats.lastTen.count;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: field.overlay,
+      child: Scaffold(
+        backgroundColor: field.ground,
+        body: MatGround(
+          field: field,
+          child: Stack(
+            children: [
+              SafeArea(
+                child: LayoutBuilder(
+                  builder: (context, box) => stage == null
+                      ? _doneBody(context, box, snapshot)
+                      : _stageBody(context, box, snapshot, stage, field,
+                          lastTen: lastTen),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Insets.xl),
-                  child: _ProgressBar(
-                    progress: progress,
-                    label: l.sessionPlayerProgress,
-                  ),
-                ),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.all(Insets.xl),
-                    children: [
-                      Text(
-                        stage == null
-                            ? l.sessionPlayerDone
-                            : _stageLabel(l, stage),
-                        style: AppType.largeTitle(),
-                      ),
-                      const SizedBox(height: Insets.xl),
-                      Center(
-                        child: Semantics(
-                          label: l.sessionPlayerTimeLeft(
-                            _time(snapshot.remaining),
-                          ),
-                          child: Text(
-                            _time(snapshot.remaining),
-                            style: AppType.heroNumeral(),
-                            textScaler: AppAccessibility.heroNumeralScaler(
-                              context,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: Insets.xl),
-                      Text(
-                        snapshot.isDone
-                            ? l.sessionPlayerStatusDone
-                            : snapshot.isRunning
-                                ? l.sessionPlayerStatusRunning
-                                : l.sessionPlayerStatusPaused,
-                        textAlign: TextAlign.center,
-                        style: AppType.micro(color: AppColors.emberSoft),
-                      ),
-                      if (stage != null) ..._guide(l, snapshot, stage),
-                      ..._comingUp(l, snapshot),
-                    ],
-                  ),
-                ),
-                GlassSurface(
-                  kind: GlassKind.nav,
-                  child: Padding(
-                    padding: const EdgeInsets.all(Insets.lg),
-                    child: Row(
-                      children: [
-                        GhostButton(
-                          l.sessionPlayerSkip,
-                          icon: AppIcons.arrowRight,
-                          onPressed: snapshot.isDone
-                              ? null
-                              : () {
-                                  _player.skipStage();
-                                  _checkStage();
-                                  setState(() {});
-                                },
-                        ),
-                        const SizedBox(width: Insets.md),
-                        Expanded(
-                          child: PrimaryButton(
-                            snapshot.isDone
-                                ? l.sessionPlayerFinish
-                                : snapshot.isRunning
-                                    ? l.sessionPlayerPause
-                                    : l.sessionPlayerResume,
-                            icon: snapshot.isDone
-                                ? AppIcons.check
-                                : snapshot.isRunning
-                                    ? AppIconsFill.pause
-                                    : AppIconsFill.play,
-                            expand: true,
-                            onPressed: snapshot.isDone
-                                ? _finish
-                                : () {
-                                    if (snapshot.isRunning) {
-                                      _player.pause();
-                                      _stopCalls();
-                                    } else {
-                                      _player.start();
-                                      _resumeCalls();
-                                    }
-                                    AppHaptics.selection();
-                                    setState(() {});
-                                  },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              if (lastTen && snapshot.isRunning)
+                const Positioned.fill(child: _DangerZone()),
+            ],
           ),
         ),
       ),
     );
   }
+
+  Widget _header(L l, MatField field, {bool finish = true}) => Row(
+        children: [
+          const SizedBox(width: MatSizes.margin - Insets.md),
+          _CloseAction(
+            label: l.sessionPlayerClose,
+            color: field.ink,
+            onTap: () => Navigator.pop(context),
+          ),
+          const Spacer(),
+          if (finish)
+            _QuietAction(
+              label: l.sessionPlayerFinish,
+              color: field.ink,
+              onTap: _finish,
+            ),
+        ],
+      );
+
+  Widget _strip(L l, SessionPlayerSnapshot snapshot, MatField field) {
+    final total = _player.totalLength.inMicroseconds;
+    return _SessionStrip(
+      progress: total == 0
+          ? 0.0
+          : (snapshot.elapsed.inMicroseconds / total).clamp(0.0, 1.0),
+      label: l.sessionPlayerProgress,
+      field: field,
+    );
+  }
+
+  /// Everything but the cues stands still, so the clock is always in the same
+  /// place. The floor gives way first when text is large or the phone small.
+  Widget _stageBody(
+    BuildContext context,
+    BoxConstraints box,
+    SessionPlayerSnapshot snapshot,
+    SessionStage stage,
+    MatField field, {
+    required bool lastTen,
+  }) {
+    final l = L.of(context);
+    final small = MediaQuery.sizeOf(context).height < MatSizes.smallScreen;
+    final metrics = small ? _PlayerMetrics.small : _PlayerMetrics.regular;
+    final width = box.maxWidth - 2 * MatSizes.margin;
+    final phase = _phase(l, snapshot);
+
+    final skipStyle = MatType.row(strong: true);
+    final skipWidth = max(
+      _PlayerMetrics.skipWidth,
+      MatMeasure.width(context, l.sessionPlayerSkip, skipStyle) +
+          2 * Insets.md,
+    );
+    final wordWidth = width - skipWidth - Insets.md;
+    final large = AppAccessibility.isLargeText(context);
+    final head = _PhaseHead.measure(
+      context,
+      word: phase.word,
+      line: phase.line,
+      wordSize: metrics.phaseSize,
+      wordWidth: wordWidth,
+      // Large text: the round goes under the word and Skip, on the full width.
+      lineWidth: large ? width : wordWidth,
+      lineBelow: large,
+    );
+
+    // The clock takes the width it is given; the size belongs to the stage's
+    // full length, so it never changes while the stage runs.
+    final long = _seconds(stage.length) >= 600;
+    final digits = long ? 4 : 3;
+    final byWidth = width /
+        (digits * MatType.digitWidth + MatType.colonWidth) *
+        _PlayerMetrics.clockFill;
+    final clockSize = lastTen
+        ? metrics.lastTenSize
+        : min(byWidth, long ? metrics.longClockMax : metrics.clockMax);
+    final clockHeight = clockSize * MatType.digitHeight;
+
+    final fixed = _PlayerMetrics.header +
+        MatSizes.strip +
+        MatSizes.seam +
+        metrics.floorGap +
+        head.height +
+        metrics.clockGap +
+        clockHeight +
+        metrics.cueGap(rest: stage.isRest) +
+        metrics.pauseGap +
+        metrics.pause +
+        metrics.bottom;
+    final wanted = large
+        ? (stage.isRest
+            ? _PlayerMetrics.restFloorLarge
+            : _PlayerMetrics.workFloorLarge)
+        : box.maxWidth *
+            (stage.isRest ? metrics.restFloor : metrics.workFloor);
+    final room = box.maxHeight -
+        fixed -
+        (lastTen ? 0 : (stage.isRest ? metrics.restCues : metrics.workCues));
+    final floor = room.clamp(0.0, wanted);
+    // The danger zone narrows the floor instead of covering its outer mats.
+    final inset = lastTen && snapshot.isRunning
+        ? MatSizes.dangerFrame + MatSizes.dangerLine
+        : 0.0;
+    final gone = lastTen
+        ? StageMats.lastTen.count - _shownSeconds
+        : _seconds(stage.length) - _shownSeconds;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(height: _PlayerMetrics.header, child: _header(l, field)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: inset),
+          child: Column(
+            children: [
+              _strip(l, snapshot, field),
+              const SizedBox(height: MatSizes.seam),
+              StageFloor(
+                key: ValueKey('session-floor-${snapshot.stageIndex}-$lastTen'),
+                mats: lastTen ? StageMats.lastTen : StageMats.of(stage.length),
+                gone: gone,
+                field: field,
+                height: floor,
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: metrics.floorGap),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: MatSizes.margin),
+          child: _PhaseHead(
+            word: phase.word,
+            line: phase.line,
+            layout: head,
+            color: field.ink,
+            skip: SizedBox(
+              width: skipWidth,
+              height: _PlayerMetrics.skipHeight,
+              child: GhostButton(
+                l.sessionPlayerSkip,
+                minHeight: _PlayerMetrics.skipHeight,
+                labelStyle: skipStyle,
+                onPressed: _skip,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: metrics.clockGap),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: MatSizes.margin),
+          child: MatClock(
+            seconds: _shownSeconds,
+            size: clockSize,
+            maxWidth: width,
+            color: field.ink,
+            secondsOnly: lastTen,
+            label: l.sessionPlayerTimeLeft(_time(snapshot.remaining)),
+          ),
+        ),
+        SizedBox(height: metrics.cueGap(rest: stage.isRest)),
+        Expanded(
+          child: lastTen
+              ? const SizedBox.shrink()
+              : LayoutBuilder(
+                  builder: (context, region) => _cues(
+                    l,
+                    snapshot,
+                    stage,
+                    field,
+                    fold: min(region.maxHeight, _PlayerMetrics.foldMax),
+                    small: small,
+                  ),
+                ),
+        ),
+        SizedBox(height: metrics.pauseGap),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+              MatSizes.margin, 0, MatSizes.margin, metrics.bottom),
+          child: PrimaryButton(
+            snapshot.isRunning ? l.sessionPlayerPause : l.sessionPlayerResume,
+            expand: true,
+            minHeight: metrics.pause,
+            labelStyle: MatType.playerButton(),
+            // Running, the button stays back; only Resume is lit.
+            color: snapshot.isRunning ? MatColors.deep : MatColors.pale,
+            border: snapshot.isRunning && field == MatField.floor
+                ? const BorderSide(
+                    color: MatColors.pale, width: MatSizes.heavyOutline)
+                : BorderSide.none,
+            onPressed: () => _togglePlay(snapshot),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The whole floor is lit, and one thing is left to do.
+  Widget _doneBody(
+    BuildContext context,
+    BoxConstraints box,
+    SessionPlayerSnapshot snapshot,
+  ) {
+    final l = L.of(context);
+    const field = MatField.floor;
+    final small = MediaQuery.sizeOf(context).height < MatSizes.smallScreen;
+    final metrics = small ? _PlayerMetrics.small : _PlayerMetrics.regular;
+    final spent = _player.activeElapsed;
+    final rounds = _roundsDone();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: _PlayerMetrics.header,
+          child: _header(l, field, finish: false),
+        ),
+        _strip(l, snapshot, field),
+        const SizedBox(height: MatSizes.seam),
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              SessionFloor(
+                blocks: widget.session.blocks,
+                look: FloorLook.done,
+                maxHeight: small ? MatSizes.floorMaxSmall : MatSizes.floorMax,
+              ),
+              SizedBox(height: metrics.floorGap),
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: MatSizes.margin),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.sessionPlayerDone,
+                      style: MatType.phase(metrics.phaseSize, field.ink),
+                      textScaler: AppAccessibility.heroNumeralScaler(context),
+                    ),
+                    const SizedBox(height: Insets.md),
+                    if (spent >= const Duration(minutes: 1))
+                      Text(
+                        l.planSessionMinutes(spent.inMinutes),
+                        style: MatType.drill(metrics.phaseSize, field.ink),
+                        textScaler:
+                            AppAccessibility.heroNumeralScaler(context),
+                      ),
+                    if (rounds != null)
+                      Text(
+                        l.sessionFinishRounds(rounds),
+                        style: MatType.drill(metrics.phaseSize, field.ink),
+                        textScaler:
+                            AppAccessibility.heroNumeralScaler(context),
+                      ),
+                    const SizedBox(height: Insets.md),
+                    Text(l.sessionPlayerFinishHint,
+                        style: MatType.body(color: field.soft)),
+                    const SizedBox(height: Insets.xl),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(MatSizes.margin, metrics.pauseGap,
+              MatSizes.margin, metrics.bottom),
+          child: PrimaryButton(
+            l.sessionPlayerFinish,
+            expand: true,
+            minHeight: metrics.pause,
+            labelStyle: MatType.playerButton(),
+            onPressed: _finish,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Where things stand on the player, for a normal phone and for a small one.
+class _PlayerMetrics {
+  const _PlayerMetrics({
+    required this.workFloor,
+    required this.restFloor,
+    required this.floorGap,
+    required this.phaseSize,
+    required this.clockGap,
+    required this.clockMax,
+    required this.longClockMax,
+    required this.lastTenSize,
+    required this.workCueGap,
+    required this.restCueGap,
+    required this.workCues,
+    required this.restCues,
+    required this.pauseGap,
+    required this.pause,
+    required this.bottom,
+  });
+
+  static const regular = _PlayerMetrics(
+    workFloor: .592,
+    restFloor: .315,
+    floorGap: 14,
+    phaseSize: 40,
+    clockGap: 15,
+    clockMax: 212,
+    longClockMax: 164,
+    lastTenSize: 300,
+    workCueGap: 24,
+    restCueGap: 14,
+    workCues: 104,
+    restCues: 200,
+    pauseGap: 12,
+    pause: 96,
+    bottom: 8,
+  );
+
+  static const small = _PlayerMetrics(
+    workFloor: .297,
+    restFloor: .147,
+    floorGap: 8,
+    phaseSize: 32,
+    clockGap: 2,
+    clockMax: 172,
+    longClockMax: 133,
+    lastTenSize: 240,
+    workCueGap: 19,
+    restCueGap: 10,
+    workCues: 88,
+    restCues: 176,
+    pauseGap: 8,
+    pause: 72,
+    bottom: 16,
+  );
+
+  static const double header = 48;
+  static const double skipWidth = 96;
+  static const double skipHeight = 72;
+
+  /// The floors at large text.
+  static const double workFloorLarge = 78;
+  static const double restFloorLarge = 40;
+
+  /// The clock leaves a hair of the width free.
+  static const double clockFill = .988;
+
+  /// On a tall screen more than one thing fits above the fold.
+  static const double foldMax = 240;
+
+  /// Floor heights, as a share of the width: the mats stay square.
+  final double workFloor;
+  final double restFloor;
+  final double floorGap;
+  final double phaseSize;
+  final double clockGap;
+  final double clockMax;
+  final double longClockMax;
+  final double lastTenSize;
+  final double workCueGap;
+  final double restCueGap;
+
+  /// The least room the cues get before the floor stops shrinking.
+  final double workCues;
+  final double restCues;
+  final double pauseGap;
+  final double pause;
+  final double bottom;
+
+  double cueGap({required bool rest}) => rest ? restCueGap : workCueGap;
+}
+
+/// The phase word, the round under it, and Skip on the right.
+class _PhaseHead extends StatelessWidget {
+  const _PhaseHead({
+    required this.word,
+    required this.line,
+    required this.layout,
+    required this.color,
+    required this.skip,
+  });
+
+  final String word;
+  final String? line;
+  final _PhaseLayout layout;
+  final Color color;
+  final Widget skip;
+
+  /// Words too long for one line even at the smallest size take two.
+  static const _narrower = [34.0, 30.0, 26.0];
+  static const _roundSizes = [24.0, 20.0];
+
+  static _PhaseLayout measure(
+    BuildContext context, {
+    required String word,
+    required String? line,
+    required double wordSize,
+    required double wordWidth,
+    required double lineWidth,
+    required bool lineBelow,
+  }) {
+    final hero = AppAccessibility.heroNumeralScaler(context).scale(1);
+    TextStyle style(double size) => MatType.phase(size, MatColors.pale);
+    final size = MatMeasure.fit(
+      context,
+      word,
+      [
+        for (final s in [wordSize, ..._narrower])
+          if (s <= wordSize) s * hero,
+        for (final s in _narrower)
+          if (s <= wordSize) s,
+      ],
+      style,
+      wordWidth,
+    );
+    final wordHeight = MatMeasure.wrapped(
+            context, word, style(size), wordWidth,
+            scaler: TextScaler.noScaling)
+        .height;
+    if (line == null) {
+      return _PhaseLayout(size, 0, lineBelow,
+          max(_PlayerMetrics.skipHeight, wordHeight));
+    }
+    var lineSize = _roundSizes.last;
+    var lineHeight = 0.0;
+    for (final candidate in _roundSizes) {
+      final box = MatMeasure.wrapped(context, line,
+          MatType.round(candidate, MatColors.pale), lineWidth);
+      lineSize = candidate;
+      lineHeight = box.height;
+      if (box.lines == 1) break;
+    }
+    return _PhaseLayout(
+      size,
+      lineSize,
+      lineBelow,
+      lineBelow
+          ? max(_PlayerMetrics.skipHeight, wordHeight) + lineHeight
+          : max(_PlayerMetrics.skipHeight, wordHeight + lineHeight),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wordText = Semantics(
+      header: true,
+      child: Text(
+        word,
+        style: MatType.phase(layout.wordSize, color),
+        textScaler: TextScaler.noScaling,
+      ),
+    );
+    final roundText = line == null
+        ? null
+        : Text(line!, style: MatType.round(layout.lineSize, color));
+    return SizedBox(
+      height: layout.height,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    wordText,
+                    if (roundText != null && !layout.lineBelow) roundText,
+                  ],
+                ),
+              ),
+              const SizedBox(width: Insets.md),
+              skip,
+            ],
+          ),
+          if (roundText != null && layout.lineBelow) roundText,
+        ],
+      ),
+    );
+  }
+}
+
+class _PhaseLayout {
+  const _PhaseLayout(this.wordSize, this.lineSize, this.lineBelow, this.height);
+
+  final double wordSize;
+  final double lineSize;
+  final bool lineBelow;
+  final double height;
+}
+
+/// The red edge of the mat: ten seconds left. The pale line inside it carries
+/// the shape for eyes that do not see the red.
+class _DangerZone extends StatelessWidget {
+  const _DangerZone();
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: MatColors.danger,
+              width: MatSizes.dangerFrame,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(MatSizes.dangerFrame),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: MatColors.pale,
+                  width: MatSizes.dangerLine,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _CloseAction extends StatelessWidget {
+  const _CloseAction({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: Semantics(
+          container: true,
+          button: true,
+          label: label,
+          child: PressScale(
+            onTap: onTap,
+            child: SizedBox.square(
+              dimension: AppAccessibility.minTouchTarget,
+              child: Icon(AppIcons.x, color: color),
+            ),
+          ),
+        ),
+      );
 }
 
 /// A quiet text action in the header: a 48 pt target, no fill.
 class _QuietAction extends StatelessWidget {
-  const _QuietAction({required this.label, required this.onTap});
+  const _QuietAction({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 
   final String label;
+  final Color color;
   final VoidCallback onTap;
 
   @override
@@ -656,8 +1176,8 @@ class _QuietAction extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
-              child: Text(label, style: AppType.callout()),
+              padding: const EdgeInsets.symmetric(horizontal: MatSizes.margin),
+              child: Text(label, style: MatType.body(color: color, strong: true)),
             ),
           ),
         ),
@@ -666,13 +1186,18 @@ class _QuietAction extends StatelessWidget {
   }
 }
 
-/// A thin bar across every stage of the session, in the crimson-to-ember
-/// ramp. It stays where the athlete left it while paused.
-class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.progress, required this.label});
+/// A thin strip across every stage of the session. It stays where the athlete
+/// left it while paused.
+class _SessionStrip extends StatelessWidget {
+  const _SessionStrip({
+    required this.progress,
+    required this.label,
+    required this.field,
+  });
 
   final double progress;
   final String label;
+  final MatField field;
 
   @override
   Widget build(BuildContext context) {
@@ -680,22 +1205,17 @@ class _ProgressBar extends StatelessWidget {
       label: label,
       value: '${(progress * 100).round()}%',
       excludeSemantics: true,
-      child: ClipRRect(
+      child: SizedBox(
         key: const ValueKey('session-progress'),
-        borderRadius: BorderRadius.circular(Radii.chip),
-        child: SizedBox(
-          height: Insets.xs,
-          child: ColoredBox(
-            color: AppColors.track,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FractionallySizedBox(
-                widthFactor: progress,
-                heightFactor: 1,
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(gradient: AppColors.progressRamp),
-                ),
-              ),
+        height: MatSizes.strip,
+        child: ColoredBox(
+          color: field.matGone,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FractionallySizedBox(
+              widthFactor: progress,
+              heightFactor: 1,
+              child: ColoredBox(color: field.ink),
             ),
           ),
         ),
@@ -704,67 +1224,87 @@ class _ProgressBar extends StatelessWidget {
   }
 }
 
-/// The round's drill: its title and first key points. Tap for the full
-/// drill, as in the library.
-class _DrillCard extends StatelessWidget {
-  const _DrillCard({required this.drill});
+/// The one big title under the clock, as large as it fits on two lines.
+class _CueTitle extends StatelessWidget {
+  const _CueTitle(this.text, {required this.maxHeight});
 
-  /// How many key points fit beside the clock.
+  static const _sizes = [48.0, 40.0, 32.0, 28.0];
+
+  final String text;
+  final double maxHeight;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          final hero = AppAccessibility.heroNumeralScaler(context).scale(1);
+          final color = MatField.of(context).ink;
+          final size = MatMeasure.fit(
+            context,
+            text,
+            [if (hero > 1) for (final s in _sizes) s * hero, ..._sizes],
+            (size) => MatType.drill(size, color),
+            box.maxWidth,
+            maxLines: 2,
+            maxHeight: maxHeight,
+          );
+          return Text(
+            text,
+            style: MatType.drill(size, color),
+            textScaler: TextScaler.noScaling,
+          );
+        },
+      );
+}
+
+/// The round's drill: its title now, its key points below the fold. Tap for
+/// the full drill, as in the library.
+class _DrillCue extends StatelessWidget {
+  const _DrillCue({required this.drill, required this.fold});
+
+  /// How many key points the player shows.
   static const int keyPointCount = 3;
 
   final Drill drill;
 
+  /// Height of the first screenful, or 0 when something else already fills it.
+  final double fold;
+
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    return Semantics(
-      button: true,
-      hint: l.sessionPlayerOpenDrill(drill.title),
-      child: AppCard(
-        key: const ValueKey('session-drill-card'),
-        onTap: () => unawaited(showDrillDetailSheet(context, drill)),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(drill.title, style: AppType.title1()),
-                  const SizedBox(height: Insets.sm),
-                  for (final point in drill.keyPoints.take(keyPointCount))
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: Insets.sm),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            AppIcons.caretRight,
-                            size: IconSizes.inline,
-                            color: AppAccessibility.textSecondary(context),
-                          ),
-                          const SizedBox(width: Insets.sm),
-                          Expanded(
-                            child: Text(point, style: AppType.callout()),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
+    final color = MatField.of(context).ink;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          hint: l.sessionPlayerOpenDrill(drill.title),
+          child: PressScale(
+            key: const ValueKey('session-drill-card'),
+            onTap: () => unawaited(showDrillDetailSheet(context, drill)),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  minHeight: max(fold, AppAccessibility.minTouchTarget)),
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: _CueTitle(drill.title,
+                    maxHeight: fold > 0 ? fold : double.infinity),
               ),
             ),
-            Icon(
-              AppIcons.caretRight,
-              color: AppAccessibility.textMuted(context),
-            ),
-          ],
+          ),
         ),
-      ),
+        const SizedBox(height: Insets.sm),
+        for (final point in drill.keyPoints.take(keyPointCount))
+          Padding(
+            padding: const EdgeInsets.only(bottom: Insets.sm),
+            child: Text(point, style: MatType.body(color: color)),
+          ),
+      ],
     );
   }
 }
 
-/// The opt-in for called strikes: a card with a switch, off until chosen.
+/// The opt-in for called strikes: a row with a switch, off until chosen.
 class _CallStrikesSwitch extends StatelessWidget {
   const _CallStrikesSwitch({required this.value, required this.onChanged});
 
@@ -774,50 +1314,102 @@ class _CallStrikesSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = L.of(context);
-    return AppCard(
+    final field = MatField.of(context);
+    return Row(
       key: const ValueKey('session-call-strikes'),
-      padding: EdgeInsets.zero,
-      child: GroupedRow(
-        title: l.sessionPlayerCallStrikes,
-        subtitle: l.sessionPlayerCallStrikesHint,
-        trailing: Semantics(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.sessionPlayerCallStrikes,
+                  style: MatType.body(color: field.ink, strong: true)),
+              const SizedBox(height: Insets.xxs),
+              Text(l.sessionPlayerCallStrikesHint,
+                  style: MatType.secondary(color: field.soft)),
+            ],
+          ),
+        ),
+        const SizedBox(width: Insets.md),
+        Semantics(
           label: l.sessionPlayerCallStrikes,
-          child: Switch.adaptive(
+          child: Switch(
             value: value,
-            activeTrackColor: AppColors.textSecondary,
+            activeTrackColor: field.ink,
+            activeThumbColor: field.ground,
+            inactiveTrackColor: field.ground,
+            inactiveThumbColor: field.ink,
+            trackOutlineColor: WidgetStatePropertyAll(field.ink),
             onChanged: onChanged,
           ),
         ),
-      ),
+      ],
     );
   }
 }
 
 /// One cue: what it is, then how to do it.
 class _CueBlock extends StatelessWidget {
-  const _CueBlock({required this.cue});
+  const _CueBlock({
+    required this.cue,
+    required this.fold,
+    required this.titleOnly,
+  });
 
   final SessionCueText cue;
 
+  /// Height of the first screenful, or 0 when something else already fills it.
+  final double fold;
+
+  /// Whether the first screenful holds the title alone.
+  final bool titleOnly;
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(cue.title, style: AppType.title1()),
-          if (cue.body.isNotEmpty) ...[
-            const SizedBox(height: Insets.xs),
-            Text(
-              cue.body,
-              style: AppType.body(
-                color: AppAccessibility.textSecondary(context),
-              ),
-            ),
+    final field = MatField.of(context);
+    final body = cue.body.isEmpty
+        ? null
+        : Text(cue.body, style: MatType.body(color: field.soft));
+    if (fold <= 0) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Insets.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(cue.title, style: MatType.section(color: field.ink)),
+            if (body != null) ...[const SizedBox(height: Insets.xs), body],
           ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(builder: (context, box) {
+          // A timed block runs for minutes: how to do it stands under the
+          // title when both fit.
+          final under = body == null || titleOnly
+              ? 0.0
+              : MatMeasure.wrapped(context, cue.body,
+                          MatType.body(color: field.soft), box.maxWidth)
+                      .height +
+                  Insets.xs;
+          return ConstrainedBox(
+            constraints: BoxConstraints(minHeight: titleOnly ? fold : 0),
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              heightFactor: titleOnly ? null : 1,
+              child: _CueTitle(cue.title, maxHeight: max(0, fold - under)),
+            ),
+          );
+        }),
+        if (body != null) ...[
+          SizedBox(height: titleOnly ? Insets.sm : Insets.xs),
+          body,
         ],
-      ),
+        const SizedBox(height: Insets.xl),
+      ],
     );
   }
 }

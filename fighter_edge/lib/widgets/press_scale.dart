@@ -37,6 +37,10 @@ class PressScale extends StatefulWidget {
   /// for commits or selections, or null for surfaces that shouldn't buzz.
   final VoidCallback? haptic;
 
+  /// Told when the finger goes down and up, for a surface that also changes
+  /// its fill.
+  final ValueChanged<bool>? onPressedChanged;
+
   /// Corner radius of the keyboard focus ring. Match the surface's own shape:
   /// [Radii.tile] for a chip, [Radii.card] for a card.
   final BorderRadius focusBorderRadius;
@@ -48,6 +52,7 @@ class PressScale extends StatefulWidget {
     this.onLongPress,
     this.pressedScale = 0.97,
     this.haptic = AppHaptics.tap,
+    this.onPressedChanged,
     this.focusBorderRadius =
         const BorderRadius.all(Radius.circular(Radii.button)),
   });
@@ -103,6 +108,7 @@ class _PressScaleState extends State<PressScale> {
   void _setPressed(bool value) {
     if (_pressed == value) return;
     setState(() => _pressed = value);
+    widget.onPressedChanged?.call(value);
   }
 
   void _setKeyboardFocused(bool value) {

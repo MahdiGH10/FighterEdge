@@ -1,22 +1,31 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_accessibility.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../theme/mat_theme.dart';
 import 'press_scale.dart';
 
-/// Solid red call-to-action button used across the app.
+/// The main action: one solid pale mat, square and flat.
 ///
-/// Flat on purpose: one solid fill, no gradient, no glow. It is already the
-/// brightest thing on the screen; a halo under it only blurs the edge.
-class PrimaryButton extends StatelessWidget {
+/// It is the brightest thing on the screen; nothing under or around it adds
+/// to that.
+class PrimaryButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool expand;
+
+  /// The fill. A dark fill takes pale text.
   final Color color;
+
+  /// A line round a fill that is close to the ground it lies on.
+  final BorderSide border;
+  final double minHeight;
+
+  /// Size and face of the label; the colour comes from [color].
+  final TextStyle? labelStyle;
 
   const PrimaryButton(
     this.label, {
@@ -24,36 +33,59 @@ class PrimaryButton extends StatelessWidget {
     this.onPressed,
     this.icon,
     this.expand = false,
-    this.color = AppColors.primaryFill,
+    this.color = MatColors.pale,
+    this.border = BorderSide.none,
+    this.minHeight = AppAccessibility.minTouchTarget,
+    this.labelStyle,
   });
 
   @override
+  State<PrimaryButton> createState() => _PrimaryButtonState();
+}
+
+class _PrimaryButtonState extends State<PrimaryButton> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    final enabled = onPressed != null;
+    final enabled = widget.onPressed != null;
+    final pale = widget.color.computeLuminance() > .3;
+    final fill = !enabled
+        ? MatColors.gone
+        : _pressed && pale
+            ? MatColors.paleWorn
+            : widget.color;
 
     return Semantics(
       container: true,
       button: true,
       enabled: enabled,
       child: PressScale(
-        onTap: onPressed,
+        onTap: widget.onPressed,
+        onPressedChanged: (value) => setState(() => _pressed = value),
+        focusBorderRadius: BorderRadius.circular(MatSizes.radius),
         // The primary button is the screen's commitment: it starts the session,
         // saves the plan, takes the payment. It earns a heavier confirmation
         // than an ordinary card tap.
         haptic: AppHaptics.commit,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: enabled ? color : AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(Radii.button),
+            color: fill,
+            borderRadius: BorderRadius.circular(MatSizes.radius),
+            border: Border.fromBorderSide(widget.border),
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-                minHeight: AppAccessibility.minTouchTarget),
+            constraints: BoxConstraints(minHeight: widget.minHeight),
             child: _ButtonContent(
-              label: label,
-              icon: icon,
-              color: AppColors.onPrimary,
-              expand: expand,
+              label: widget.label,
+              icon: widget.icon,
+              color: !enabled
+                  ? MatColors.soft
+                  : pale
+                      ? MatColors.deep
+                      : MatColors.pale,
+              expand: widget.expand,
+              style: widget.labelStyle,
             ),
           ),
         ),
@@ -62,38 +94,49 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-/// Secondary (outlined) button — used for RESET etc.
+/// The second action: an outline in the ink of the ground it stands on.
 class GhostButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool expand;
+  final double minHeight;
+  final TextStyle? labelStyle;
 
-  const GhostButton(this.label,
-      {super.key, this.onPressed, this.icon, this.expand = false});
+  const GhostButton(
+    this.label, {
+    super.key,
+    this.onPressed,
+    this.icon,
+    this.expand = false,
+    this.minHeight = AppAccessibility.minTouchTarget,
+    this.labelStyle,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final field = MatField.of(context);
+    final color = onPressed == null ? field.soft : field.ink;
     return Semantics(
       container: true,
       button: true,
       enabled: onPressed != null,
       child: PressScale(
         onTap: onPressed,
+        focusBorderRadius: BorderRadius.circular(MatSizes.radius),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(Radii.button),
-            border: Border.all(color: AppAccessibility.border(context)),
+            borderRadius: BorderRadius.circular(MatSizes.radius),
+            border: Border.all(color: color, width: MatSizes.outline),
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-                minHeight: AppAccessibility.minTouchTarget),
+            constraints: BoxConstraints(minHeight: minHeight),
             child: _ButtonContent(
               label: label,
               icon: icon,
-              color: AppColors.textPrimary,
+              color: color,
               expand: expand,
+              style: labelStyle,
             ),
           ),
         ),
@@ -113,12 +156,14 @@ class _ButtonContent extends StatelessWidget {
   final IconData? icon;
   final Color color;
   final bool expand;
+  final TextStyle? style;
 
   const _ButtonContent({
     required this.label,
     required this.icon,
     required this.color,
     required this.expand,
+    this.style,
   });
 
   static const double _compactWidth = 168;
@@ -146,13 +191,15 @@ class _ButtonContent extends StatelessWidget {
                 Flexible(
                   child: Text(
                     label,
+                    textAlign: TextAlign.center,
                     style: AppAccessibility.adjustStyle(
                       context,
-                      AppType.subhead(
-                        weight: FontWeight.w700,
-                        color: color,
-                        spacing: 0,
-                      ),
+                      style?.copyWith(color: color) ??
+                          AppType.callout(
+                            weight: FontWeight.w700,
+                            color: color,
+                            spacing: 0,
+                          ),
                     ),
                   ),
                 ),
