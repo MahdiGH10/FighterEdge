@@ -5,10 +5,10 @@ import '../theme/app_accessibility.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
+import '../theme/poster.dart';
 import 'press_scale.dart';
 
-/// Pill selector (filter chips / segmented tabs).
+/// A row or a grid of choices.
 ///
 /// Three layouts, and none of them may hide an option without saying so:
 /// - [scrollable] (the default): one row that scrolls sideways when it
@@ -230,53 +230,44 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final ink = PosterInk.of(context);
     return Semantics(
       button: true,
       selected: selected,
       label: label,
       child: PressScale(
         onTap: onTap,
-        focusBorderRadius: BorderRadius.circular(Radii.tile),
-        // Moving between filters commits nothing — it deserves the lightest
+        // Moving between filters commits nothing: it deserves the lightest
         // tick, not the impact a button gets.
         haptic: AppHaptics.selection,
-        child: AnimatedContainer(
-          duration: reduceMotion ? Duration.zero : MotionTokens.fast,
-          curve: MotionTokens.snap,
-          // The app's most-used segmented control had no floor at all — text
-          // plus padding alone landed around 37px, well under the target.
-          constraints:
-              const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
+        child: DecoratedBox(
+          // One selected style in the whole app: a solid block of the text
+          // colour with the ground as its text. It never competes with the
+          // screen's one yellow button.
           decoration: BoxDecoration(
-            // Selection is an inverted chip: near-white with dark text, well
-            // over AA, and it never competes with the screen's one red
-            // primary button. Unselected chips are outlined, not filled.
-            color: selected ? AppColors.textPrimary : AppColors.transparent,
-            borderRadius: BorderRadius.circular(Radii.tile),
+            color: selected ? ink.text : null,
             border: Border.all(
-              color: selected
-                  ? AppColors.textPrimary
-                  : AppAccessibility.border(context),
+              color: selected ? ink.text : ink.outline,
+              width: PosterTokens.rule,
             ),
           ),
-          padding: const EdgeInsets.symmetric(
-              horizontal: Insets.lg, vertical: Insets.sm + Insets.xxs),
-          child: Center(
-            widthFactor: 1,
-            child: ExcludeSemantics(
-              child: Text(
-                label,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                style: AppAccessibility.adjustStyle(
-                  context,
-                  AppType.subhead(
-                    weight: FontWeight.w600,
-                    color: selected
-                        ? AppColors.background
-                        : AppAccessibility.textSecondary(context),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+                minHeight: AppAccessibility.minTouchTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: Insets.md, vertical: Insets.sm),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: ExcludeSemantics(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: PosterType.segment(
+                        color: selected ? ink.ground : ink.text),
                   ),
                 ),
               ),

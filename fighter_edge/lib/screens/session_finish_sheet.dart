@@ -10,6 +10,7 @@ import '../theme/app_accessibility.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_icons.dart';
+import '../theme/poster.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import '../widgets/app_text_field.dart';
@@ -331,8 +332,9 @@ class _EffortButton extends StatelessWidget {
     final l = L.of(context);
     // Selected is neutral (a white border and a lifted surface), never
     // crimson: Save is the one "do this".
-    final border =
-        selected ? AppColors.textPrimary : AppAccessibility.border(context);
+    final border = selected
+        ? AppColors.textPrimary
+        : AppAccessibility.controlEdge(context);
     return Semantics(
       container: true,
       button: true,
@@ -345,9 +347,9 @@ class _EffortButton extends StatelessWidget {
         haptic: null,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: selected ? AppColors.surfaceElevated : AppColors.surface,
+            color: selected ? AppColors.textPrimary : AppColors.surfaceAlt,
             borderRadius: BorderRadius.circular(Radii.button),
-            border: Border.all(color: border, width: selected ? 2 : 1),
+            border: Border.all(color: border, width: PosterTokens.rule),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(
@@ -362,8 +364,9 @@ class _EffortButton extends StatelessWidget {
                   '$value',
                   maxLines: 1,
                   softWrap: false,
-                  style: AppType.callout(
-                    weight: selected ? FontWeight.w700 : FontWeight.w500,
+                  style: PosterType.segment(
+                    color:
+                        selected ? AppColors.background : AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -375,7 +378,7 @@ class _EffortButton extends StatelessWidget {
   }
 }
 
-/// A thin progress bar in the crimson-to-ember ramp.
+/// A thin progress bar.
 class _WeekBar extends StatelessWidget {
   const _WeekBar({required this.progress});
 

@@ -36,7 +36,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
-BACKGROUND = (8, 7, 12)  # AppColors.background, #08070C
+BACKGROUND = (8, 7, 12)  # the ground of the app icon, #08070C
 
 
 def render(browser: str, svg: str, size: int, out: Path) -> None:

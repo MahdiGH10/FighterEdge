@@ -285,7 +285,7 @@ class _VerifiedView extends StatelessWidget {
         const _StatusCircle(
           fill: AppColors.positiveSoft,
           icon: AppIcons.check,
-          iconColor: AppColors.positiveStrong,
+          iconColor: AppColors.positive,
         ),
         const SizedBox(height: Insets.xl),
         Text(l.verifiedTitle, style: AppType.title1()),

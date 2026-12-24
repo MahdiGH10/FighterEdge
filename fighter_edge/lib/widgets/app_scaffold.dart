@@ -9,7 +9,7 @@ import 'glass_surface.dart';
 import 'premium_effects.dart';
 import 'press_scale.dart';
 
-/// Standard screen scaffold: dark header with title + optional actions,
+/// Standard screen scaffold: title on the left with optional actions,
 /// then a scrollable body. Used by the secondary (non-tab) screens.
 class ScreenScaffold extends StatefulWidget {
   final String title;
@@ -22,15 +22,15 @@ class ScreenScaffold extends StatefulWidget {
   final bool collapsingHeader;
 
   /// Tab screens whose body is one scrolling list: the body runs behind the
-  /// header, and once scrolled the header turns to glass (the navigation
-  /// layer) over the content passing under it. The body's top
+  /// header, and once scrolled the header becomes a solid bar with a rule over
+  /// the content passing under it. The body's top
   /// `MediaQuery.padding` then includes the header, so its list must use it as
   /// top padding. Tabs that pin controls above their list leave this off:
-  /// nothing scrolls under their header, so there is nothing to blur.
+  /// nothing scrolls under their header, so there is nothing to cover.
   final bool scrollsUnderHeader;
 
   /// Bottom padding for a tab's scrolling content. The home shell draws the
-  /// glass nav over the body (`extendBody`), and the Scaffold folds the bar's
+  /// nav over the body (`extendBody`), and the Scaffold folds the bar's
   /// height into the body's `MediaQuery.padding.bottom`, so the last row ends
   /// above the bar.
   static double tabBottomPadding(BuildContext context) =>
@@ -97,9 +97,9 @@ class _ScreenScaffoldState extends State<ScreenScaffold> {
     final Widget content;
     if (widget.scrollsUnderHeader) {
       final media = MediaQuery.of(context);
-      // Glass only once something is under it: at the top of the list the
+      // A solid bar only once something is under it: at the top of the list the
       // large title sits on the ground. Switched, never faded.
-      final glass = _scrollOffset >= 4;
+      final covered = _scrollOffset >= 4;
       final top = SafeArea(bottom: false, child: header);
       content = AppBackground(
         child: NotificationListener<ScrollNotification>(
@@ -121,7 +121,7 @@ class _ScreenScaffoldState extends State<ScreenScaffold> {
                 top: 0,
                 left: 0,
                 right: 0,
-                child: glass
+                child: covered
                     ? GlassSurface(
                         kind: GlassKind.nav,
                         edge: GlassEdge.bottom,
@@ -183,12 +183,11 @@ class _CollapsingTabHeader extends StatelessWidget {
         expandedHeight + ((_collapsedHeight - expandedHeight) * progress);
     final largeOpacity = 1 - progress;
     final compactOpacity = progress;
-    final displayTitle = title.toUpperCase();
 
     return Semantics(
       container: true,
       header: true,
-      label: displayTitle,
+      label: title,
       child: SizedBox(
         height: height,
         child: Padding(
@@ -197,10 +196,11 @@ class _CollapsingTabHeader extends StatelessWidget {
             children: [
               if (compactOpacity > 0.01)
                 Align(
-                  alignment: Alignment.topCenter,
+                  alignment: Alignment.topLeft,
                   child: SizedBox(
                     height: _collapsedHeight,
-                    child: Center(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
                       child: ExcludeSemantics(
                         child: Opacity(
                           opacity: compactOpacity,
@@ -209,12 +209,12 @@ class _CollapsingTabHeader extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              displayTitle,
+                              title,
                               maxLines: 1,
                               softWrap: false,
                               style: AppAccessibility.adjustStyle(
                                 context,
-                                AppType.title2(spacing: 1.5),
+                                AppType.title1(),
                               ),
                             ),
                           ),
@@ -240,12 +240,12 @@ class _CollapsingTabHeader extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            displayTitle,
+                            title,
                             maxLines: 1,
                             softWrap: false,
                             style: AppAccessibility.adjustStyle(
                               context,
-                              AppType.largeTitle(spacing: 1.2),
+                              AppType.largeTitle(),
                             ),
                           ),
                         ),
@@ -281,31 +281,29 @@ class AppHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding:
-          const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.md),
-      child: Row(
-        children: [
-          if (showBack)
-            _IconBtn(
-              icon: AppIcons.caretLeft,
-              onTap: () => Navigator.of(context).maybePop(),
-            ),
-          Expanded(
-            child: Text(
-              title.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: AppAccessibility.adjustStyle(
-                context,
-                AppType.title2(spacing: 1.5),
+      // The back caret's own empty space hangs in the margin, so the title
+      // starts close to the line the content starts on.
+      padding: EdgeInsets.fromLTRB(
+          showBack ? Insets.xs : Insets.lg, Insets.sm, Insets.lg, Insets.sm),
+      child: ConstrainedBox(
+        constraints:
+            const BoxConstraints(minHeight: AppAccessibility.minTouchTarget),
+        child: Row(
+          children: [
+            if (showBack)
+              _IconBtn(
+                icon: AppIcons.caretLeft,
+                onTap: () => Navigator.of(context).maybePop(),
+              ),
+            Expanded(
+              child: Text(
+                title,
+                style: AppAccessibility.adjustStyle(context, AppType.title1()),
               ),
             ),
-          ),
-          // Balances the back button exactly, so the title sits on the
-          // screen's centre line rather than 10pt to the right of it.
-          if (actions.isEmpty && showBack)
-            const SizedBox(width: AppAccessibility.minTouchTarget),
-          ...actions,
-        ],
+            ...actions,
+          ],
+        ),
       ),
     );
   }
@@ -323,7 +321,6 @@ class _IconBtn extends StatelessWidget {
       label: 'Back',
       child: PressScale(
         onTap: onTap,
-        pressedScale: 0.9,
         child: SizedBox.square(
           dimension: AppAccessibility.minTouchTarget,
           child: Icon(icon, color: AppColors.textPrimary, size: 26),
@@ -347,7 +344,6 @@ class HeaderIcon extends StatelessWidget {
       label: label,
       child: PressScale(
         onTap: onTap,
-        pressedScale: 0.9,
         child: SizedBox.square(
           dimension: AppAccessibility.minTouchTarget,
           child: Icon(icon,

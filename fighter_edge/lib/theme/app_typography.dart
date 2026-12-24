@@ -1,22 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'poster.dart';
 
-/// The FIGHTER EDGE type scale.
+/// The type scale by role, for screens on the ink ground. Call sites ask for a
+/// *role*, never a number, so hierarchy stays the same when a screen changes.
 ///
-/// Ten semantic roles replace the 21 arbitrary sizes the app used to pass in at
-/// each call site. Call sites ask for a *role* — never a number — so hierarchy
-/// stays consistent when a screen changes.
+/// One family, Archivo, in two fixed widths (see [PosterType]): condensed and
+/// heavy for titles and figures, normal for everything that is read. Poster
+/// lines, buttons and the clock have their own roles on [PosterType].
 ///
-/// Two families, two ladders:
-///   Oswald (condensed, uppercase-friendly) carries the brand voice — titles,
-///   hero numerals. Its `wght` axis stops at 700, which is the weight every
-///   display role uses.
-///   Barlow carries everything readable. It is a sturdy, slightly squared
-///   grotesque drawn after road signage: it reads as sport and as a working
-///   instrument, and (unlike the default UI sans) it does not look like every
-///   other app. It runs a little small for its size, so the readable ladder is
-///   one point larger than the usual 17/15/13.
+/// `spacing` is accepted and ignored. Older call sites track their small
+/// labels out by a point or so; Archivo is set at its own spacing everywhere,
+/// and widely tracked capitals are not part of this look.
 class AppType {
   AppType._();
 
@@ -29,144 +25,102 @@ class AppType {
         color: AppColors.googleDarkText,
       );
 
-  static TextStyle _oswald(
-    double size, {
-    FontWeight weight = FontWeight.w700,
-    Color? color,
-    double? spacing,
-    double height = 1.05,
-  }) {
-    return TextStyle(
-      fontFamily: 'Oswald',
-      fontSize: size,
-      fontWeight: weight,
-      color: color ?? AppColors.textPrimary,
-      letterSpacing: spacing,
-      height: height,
-    );
-  }
+  static TextStyle _title(double size, double line, int weight, Color? color,
+          {bool tabular = false}) =>
+      PosterType.set(size,
+          line: line,
+          weight: weight,
+          width: PosterType.condensed,
+          color: color ?? AppColors.textPrimary,
+          tabular: tabular);
 
-  static TextStyle _barlow(
-    double size, {
-    FontWeight weight = FontWeight.w500,
-    Color? color,
-    double? spacing,
-    double height = 1.35,
-  }) {
-    return TextStyle(
-      fontFamily: 'Barlow',
-      fontSize: size,
-      fontWeight: weight,
-      color: color ?? AppColors.textPrimary,
-      letterSpacing: spacing,
-      height: height,
-    );
-  }
+  static TextStyle _text(
+          double size, double line, FontWeight weight, Color? color) =>
+      PosterType.set(size,
+          line: line,
+          weight: weight.value,
+          color: color ?? AppColors.textPrimary);
 
   // ---------------------------------------------------------------------------
-  // Oswald — brand voice
+  // Condensed: titles and figures
   // ---------------------------------------------------------------------------
 
-  /// 160 · A drill's "get in stance" countdown. The phone is on the floor two
+  /// 176 · A drill's "get in stance" countdown. The phone is on the floor two
   /// or three metres away, so this is sized like a scoreboard, not a dashboard.
   /// Pair with `AppAccessibility.heroNumeralScaler`, as for [heroNumeral].
-  static TextStyle stageNumeral({Color? color}) => _oswald(160, color: color);
+  static TextStyle stageNumeral({Color? color}) =>
+      _title(176, 168, 900, color, tabular: true);
 
-  /// 64 · The round timer's digits. The largest thing held in the hand.
+  /// 72 · The round timer's digits. The largest thing held in the hand.
   static TextStyle heroNumeral({Color? color, double? spacing}) =>
-      _oswald(64, color: color, spacing: spacing);
+      _title(72, 72, 800, color, tabular: true);
 
-  /// 52 · Full-screen hero figures — current weight, headline totals.
+  /// 56 · A screen's one figure: current weight, headline totals.
   static TextStyle display({Color? color, double? spacing}) =>
-      _oswald(52, color: color, spacing: spacing);
+      _title(56, 56, 900, color, tabular: true);
 
-  /// 30 · Screen hero titles and the large collapsing title.
+  /// 34 · Screen titles.
   static TextStyle largeTitle({Color? color, double? spacing}) =>
-      _oswald(30, color: color, spacing: spacing);
+      _title(34, 36, 900, color);
 
-  /// 22 · Card titles, setup-step questions, stat values.
+  /// 24 · Section titles, setup-step questions, stat values.
   static TextStyle title1({Color? color, double? spacing}) =>
-      _oswald(22, color: color, spacing: spacing);
+      _title(24, 28, 800, color);
 
-  /// 18 · Screen headers and small card titles.
+  /// 20 · Small titles inside a section.
   static TextStyle title2({Color? color, double? spacing}) =>
-      _oswald(18, color: color, spacing: spacing);
+      _title(20, 24, 800, color);
 
   // ---------------------------------------------------------------------------
-  // Barlow — everything readable
+  // Normal: everything that is read
   // ---------------------------------------------------------------------------
 
-  /// 17/w600 · Emphasized rows and list titles. Same size as [body] by design:
+  /// 17/700 · Emphasized rows and list titles. Same size as [body] by design:
   /// weight carries the emphasis, not scale.
-  static TextStyle headline({Color? color, double? spacing}) => _barlow(17,
-      weight: FontWeight.w600, color: color, spacing: spacing, height: 1.3);
+  static TextStyle headline({Color? color, double? spacing}) =>
+      _text(17, 23, FontWeight.w700, color);
 
-  /// 17 · Default body copy. iOS sets body at 17 for a reason — this is the
-  /// comfortable reading size the app previously had no role for.
+  /// 17 · Default body copy.
   static TextStyle body({FontWeight? weight, Color? color, double? spacing}) =>
-      _barlow(17,
-          weight: weight ?? FontWeight.w500,
-          color: color,
-          spacing: spacing,
-          height: 1.4);
+      _text(17, 24, weight ?? FontWeight.w500, color);
 
   /// 16 · Secondary copy, supporting descriptions.
   static TextStyle callout(
           {FontWeight? weight, Color? color, double? spacing}) =>
-      _barlow(16,
-          weight: weight ?? FontWeight.w500,
-          color: color,
-          spacing: spacing,
-          height: 1.35);
+      _text(16, 22, weight ?? FontWeight.w500, color);
 
   /// 14 · Metadata, timestamps, captions. The app's densest working size.
   static TextStyle subhead(
           {FontWeight? weight, Color? color, double? spacing}) =>
-      _barlow(14,
-          weight: weight ?? FontWeight.w500,
-          color: color,
-          spacing: spacing,
-          height: 1.3);
+      _text(14, 19, weight ?? FontWeight.w500, color);
 
-  /// 12 · Uppercase eyebrow labels only, always tracked. This is the floor —
-  /// nothing in the app renders below 12.
+  /// 13 · Short labels. This is the floor: nothing in the app is smaller.
   static TextStyle micro({FontWeight? weight, Color? color, double? spacing}) =>
-      _barlow(12,
-          weight: weight ?? FontWeight.w700,
-          color: color,
-          spacing: spacing ?? 0.8,
-          height: 1.2);
+      _text(13, 17, weight ?? FontWeight.w700, color);
 
   // ---------------------------------------------------------------------------
   // Escape hatch
   // ---------------------------------------------------------------------------
 
-  /// Oswald at a computed size. The *only* legitimate use is a proportionally
-  /// scaled mark (see `BrandLogo`), where the size is a multiple of a layout
-  /// dimension rather than a role. Everything else takes a role above.
-  ///
-  /// [weight] is clamped to w700 — Oswald's `wght` axis stops there, and asking
-  /// for more gets a synthesized fake rather than a drawn weight.
+  /// The condensed cut at a computed size. The *only* legitimate use is a
+  /// proportionally scaled mark (see `BrandLogo`), where the size is a multiple
+  /// of a layout dimension rather than a role. Everything else takes a role
+  /// above.
   static TextStyle scaledDisplay(
     double size, {
-    FontWeight weight = FontWeight.w700,
+    FontWeight weight = FontWeight.w900,
     Color? color,
     double? spacing,
   }) =>
-      _oswald(
-        size,
-        weight: weight.value > 700 ? FontWeight.w700 : weight,
-        color: color,
-        spacing: spacing,
-      );
+      _title(size, size * 1.05, weight.value, color);
 
-  /// Barlow at a computed size. Same rule as [scaledDisplay]: proportionally
-  /// scaled marks only.
+  /// The normal cut at a computed size. Same rule as [scaledDisplay]:
+  /// proportionally scaled marks only.
   static TextStyle scaledBody(
     double size, {
     FontWeight weight = FontWeight.w500,
     Color? color,
     double? spacing,
   }) =>
-      _barlow(size, weight: weight, color: color, spacing: spacing);
+      _text(size, size * 1.35, weight, color);
 }

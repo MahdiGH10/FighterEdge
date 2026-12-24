@@ -5,8 +5,9 @@ import '../theme/app_accessibility.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../theme/poster.dart';
 
-/// Dark, brand-styled text input used across the auth screens.
+/// The labelled text field of every form.
 class AppTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
@@ -75,7 +76,7 @@ class AppTextField extends StatelessWidget {
       showCursor: readOnly ? false : null,
       onTap: onTap,
       style: AppAccessibility.adjustStyle(context, AppType.callout()),
-      // Neutral: crimson is reserved for the screen's one primary action.
+      // Neutral: yellow is reserved for the screen's one primary action.
       cursorColor: AppColors.textPrimary,
       decoration: InputDecoration(
         labelText: label,
@@ -94,23 +95,14 @@ class AppTextField extends StatelessWidget {
         suffixIcon: suffix,
         errorText: multilineError ? null : errorText,
         error: multilineError && errorText != null ? Text(errorText!) : null,
+        // The edges (idle, focused, error) come from the theme.
         filled: true,
         fillColor: AppColors.surface,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Radii.button),
-          borderSide: BorderSide(color: AppAccessibility.border(context)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.button),
-          borderSide: const BorderSide(color: AppColors.textPrimary),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.button),
-          borderSide: const BorderSide(color: AppColors.negative),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.button),
-          borderSide: const BorderSide(color: AppColors.negative),
+          borderSide: BorderSide(
+              color: AppAccessibility.controlEdge(context),
+              width: PosterTokens.rule),
         ),
       ),
     );

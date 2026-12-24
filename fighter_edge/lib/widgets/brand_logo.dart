@@ -61,22 +61,16 @@ class BrandWordmark extends StatelessWidget {
           text: TextSpan(
             children: [
               TextSpan(
-                  text: 'FIGHTER ',
-                  style: AppType.scaledDisplay(28 * scale, spacing: 1.5)),
-              TextSpan(
-                  text: 'EDGE',
-                  style: AppType.scaledDisplay(28 * scale,
-                      color: AppColors.accentText, spacing: 1.5)),
+                  text: 'FIGHTER ', style: AppType.scaledDisplay(28 * scale)),
+              TextSpan(text: 'EDGE', style: AppType.scaledDisplay(28 * scale)),
             ],
           ),
         ),
         if (showTagline) ...[
           SizedBox(height: Insets.xs * scale),
           Text('YOUR EDGE. EVERY DAY.',
-              style: AppType.scaledBody(11 * scale,
-                  weight: FontWeight.w600,
-                  color: AppColors.textMuted,
-                  spacing: 2)),
+              style: AppType.scaledBody(13 * scale,
+                  weight: FontWeight.w600, color: AppColors.textMuted)),
         ],
       ],
     );

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
@@ -7,6 +5,7 @@ import '../theme/app_accessibility.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 import '../theme/poster.dart';
+import 'poster_parts.dart';
 import 'poster_section.dart';
 import 'press_scale.dart';
 
@@ -76,7 +75,7 @@ class WeeklyTargetCard extends StatelessWidget {
         Text(headline, style: PosterType.count(color: ink.text)),
       ],
     );
-    final blocks = _WeekBlocks(completed: completed, planned: planned);
+    final blocks = WeekBlocks(completed: completed, planned: planned);
     final stacked = AppAccessibility.isLargeText(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,47 +115,6 @@ class WeeklyTargetCard extends StatelessWidget {
             child: _ReviewRow(onTap: onOpenReview!),
           ),
       ],
-    );
-  }
-}
-
-/// One block a planned session, solid once it is done. The words beside it
-/// say the same to a screen reader.
-class _WeekBlocks extends StatelessWidget {
-  const _WeekBlocks({required this.completed, required this.planned});
-
-  final int completed;
-  final int planned;
-
-  /// Weeks with more sessions than this get narrower blocks.
-  static const int _full = 4;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = PosterInk.of(context).display;
-    final count = math.max(planned, completed);
-    const span = _full * PosterTokens.weekBlockWidth +
-        (_full - 1) * PosterTokens.weekBlockGap;
-    final width = count <= _full
-        ? PosterTokens.weekBlockWidth
-        : (span - (count - 1) * PosterTokens.weekBlockGap) / count;
-    return ExcludeSemantics(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < count; i++) ...[
-            if (i > 0) const SizedBox(width: PosterTokens.weekBlockGap),
-            Container(
-              width: width,
-              height: PosterTokens.weekBlockHeight,
-              decoration: BoxDecoration(
-                color: i < completed ? color : null,
-                border: Border.all(color: color, width: PosterTokens.outline),
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

@@ -6,28 +6,28 @@ import '../theme/app_accessibility.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../theme/poster.dart';
 import 'press_scale.dart';
 
-/// Reusable dark card container.
+/// One separate object on the ground: a flat, square block. A list of related
+/// rows is a `GroupedList`, not a stack of these.
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final Color? color;
 
-  /// Tints the border to carry *state or meaning*: a selected option, a
-  /// warning, a Pro surface. Never decoration: when every card is outlined in
-  /// red, none of them reads as the important one.
+  /// Outlines the card to carry *state or meaning*: a selected option, a
+  /// warning, a Pro surface. Never decoration: when every card has an outline,
+  /// none of them reads as the important one.
   final Color? accent;
 
   /// Lifts the card one step up the surface ramp. Depth comes from the
-  /// surfaces, not from shadows or gradients, which read as noise on a dark
-  /// ground.
+  /// surfaces, not from shadows or gradients.
   final bool elevated;
 
-  /// With [accent], marks the card with a short bar on its left edge, like a
-  /// fight-card rank marker, instead of tinting the whole outline. Use it for
-  /// the one featured card on a screen.
+  /// With [accent], marks the card with a heavy rule along its top edge instead
+  /// of the whole outline. Use it for the one featured card on a screen.
   final bool edge;
 
   const AppCard({
@@ -43,39 +43,20 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final barred = edge && accent != null;
-    final borderColor = barred
-        ? AppAccessibility.border(context)
-        : accent?.withValues(alpha: .42) ?? AppAccessibility.border(context);
-    Widget content = DecoratedBox(
+    final line = accent ??
+        (MediaQuery.highContrastOf(context) ? AppColors.borderStrong : null);
+    final content = DecoratedBox(
       decoration: BoxDecoration(
         color: color ?? (elevated ? AppColors.surfaceAlt : AppColors.surface),
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: borderColor),
+        border: line == null
+            ? null
+            : edge
+                ? Border(
+                    top: BorderSide(color: line, width: PosterTokens.ruleHeavy))
+                : Border.all(color: line, width: PosterTokens.rule),
       ),
       child: Padding(padding: padding, child: child),
     );
-    if (barred) {
-      content = Stack(
-        children: [
-          content,
-          Positioned(
-            left: 0,
-            top: Insets.md,
-            bottom: Insets.md,
-            width: 3,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: accent,
-                borderRadius: const BorderRadius.horizontal(
-                  right: Radius.circular(Radii.chip),
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
     if (onTap == null) return content;
     return Semantics(
       button: true,
@@ -163,7 +144,7 @@ class StatCard extends StatelessWidget {
               Row(
                 children: [
                   if (deltaIcon != null)
-                    Icon(deltaIcon, size: 12, color: deltaColor),
+                    Icon(deltaIcon, size: IconSizes.small, color: deltaColor),
                   const SizedBox(width: Insets.xxs),
                   Expanded(
                     child: Text(

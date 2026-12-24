@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../theme/poster.dart';
 import 'primary_button.dart';
 
 /// One stop on a coach-mark tour: the widget to light up and what to say
@@ -189,7 +190,7 @@ class _ScrimPainter extends CustomPainter {
       rrect,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
+        ..strokeWidth = PosterTokens.outline
         ..color = AppColors.primary,
     );
   }
@@ -233,9 +234,11 @@ class _Caption extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(Insets.lg),
         decoration: BoxDecoration(
-          color: AppColors.surfaceElevated,
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: AppAccessibility.border(context)),
+          color: AppColors.surface,
+          border: const Border(
+            top: BorderSide(
+                color: AppColors.textPrimary, width: PosterTokens.ruleHeavy),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

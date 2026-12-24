@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:fighter_edge/theme/app_colors.dart';
+import 'package:fighter_edge/theme/poster.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Guards the contrast promises written into `app_colors.dart`.
@@ -30,6 +31,14 @@ double _contrast(Color fg, Color bg) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+const _inkSurfaces = <String, Color>{
+  'background': AppColors.background,
+  'backgroundRaised': AppColors.backgroundRaised,
+  'surface': AppColors.surface,
+  'surfaceAlt': AppColors.surfaceAlt,
+  'surfaceElevated': AppColors.surfaceElevated,
+};
+
 void main() {
   // The lightest surface body text renders on. Passing here implies passing on
   // every darker surface in the ramp.
@@ -40,23 +49,17 @@ void main() {
       'accentText': AppColors.accentText,
       'textPrimary': AppColors.textPrimary,
       'textSecondary': AppColors.textSecondary,
-      'crimson50': AppColors.crimson50,
-      'crimson100': AppColors.crimson100,
-      'crimson200': AppColors.crimson200,
-      'crimson300': AppColors.crimson300,
-      'crimson400': AppColors.crimson400,
-      'ember50': AppColors.ember50,
-      'ember100': AppColors.ember100,
-      'ember200': AppColors.ember200,
-      'ember300': AppColors.ember300,
-      'ember400': AppColors.ember400,
+      'primary': AppColors.primary,
+      'primaryBright': AppColors.primaryBright,
       'emberSoft': AppColors.emberSoft,
       'textMuted': AppColors.textMuted,
-      'positiveStrong': AppColors.positiveStrong,
-      'warningStrong': AppColors.warningStrong,
-      'negativeStrong': AppColors.negativeStrong,
-      'infoStrong': AppColors.infoStrong,
-      'premiumStrong': AppColors.premiumStrong,
+      'positive': AppColors.positive,
+      'warning': AppColors.warning,
+      'negative': AppColors.negative,
+      'premium': AppColors.premium,
+      'protein': AppColors.protein,
+      'carbs': AppColors.carbs,
+      'fats': AppColors.fats,
     };
 
     textSafe.forEach((name, color) {
@@ -100,226 +103,212 @@ void main() {
     });
   });
 
+  group('every pair printed on a sheet clears AA', () {
+    const sheets = <String, PosterInk>{
+      'up': PosterInk.up,
+      'wall': PosterInk.wall,
+      'work': PosterInk.work,
+      'rest': PosterInk.rest,
+      'paused': PosterInk.paused,
+    };
+    sheets.forEach((name, normal) {
+      for (final (contrastName, ink) in [
+        ('normal', normal),
+        ('high', normal.highContrast)
+      ]) {
+        test('$name, $contrastName contrast', () {
+          void readable(String pair, Color fg, Color bg, [double min = 4.5]) {
+            final ratio = _contrast(fg, bg);
+            expect(ratio, greaterThanOrEqualTo(min),
+                reason: '$pair on $name is ${ratio.toStringAsFixed(2)}:1');
+          }
+
+          readable('text', ink.text, ink.ground);
+          readable('display', ink.display, ink.ground);
+          readable('soft', ink.soft, ink.ground);
+          readable('ok', ink.ok, ink.ground);
+          readable('alert', ink.alert, ink.ground);
+          readable('button label', ink.onAction, ink.action);
+          readable('pressed button label', ink.onAction, ink.actionPressed);
+          // A selected block is the text colour with the ground as its label.
+          readable('selected label', ink.ground, ink.text);
+          // Parts of controls: 1.4.11 asks for 3:1.
+          readable('control edge', ink.outline, ink.ground, 3);
+          readable('button edge', ink.action, ink.ground, 3);
+          readable('focus ring', ink.focus, ink.ground, 3);
+          // Words stay readable on a surface while it is pressed.
+          readable('text while pressed', ink.text,
+              Color.alphaBlend(ink.pressed, ink.ground));
+        });
+      }
+    });
+  });
+
   group('documented non-text tokens stay honest', () {
-    test('primary is NOT text-safe, which is why accentText exists', () {
-      // If this ever starts passing, the accentText token has become redundant
-      // and the comment in app_colors.dart is wrong.
-      expect(_contrast(AppColors.primary, bg), lessThan(4.5));
-    });
-  });
-
-  group('ramp aliases match the roles they document', () {
-    test('neutral ramp aliases are exact', () {
-      expect(AppColors.neutral0, AppColors.textPrimary);
-      expect(AppColors.neutral100, AppColors.textSecondary);
-      expect(AppColors.neutral200, AppColors.textMuted);
-      expect(AppColors.neutral500, AppColors.borderStrong);
-      expect(AppColors.neutral600, AppColors.border);
-      expect(AppColors.neutral700, AppColors.surfaceElevated);
-      expect(AppColors.neutral800, AppColors.surfaceAlt);
-      expect(AppColors.neutral850, AppColors.surface);
-      expect(AppColors.neutral900, AppColors.backgroundRaised);
-      expect(AppColors.neutral950, AppColors.background);
-    });
-
-    test('crimson500 is the brand red', () {
-      expect(AppColors.crimson500, AppColors.primary);
-    });
-
-    test('ember ramp gets monotonically darker', () {
-      const ramp = [
-        AppColors.ember50,
-        AppColors.ember100,
-        AppColors.ember200,
-        AppColors.ember300,
-        AppColors.ember400,
-        AppColors.ember500,
-        AppColors.ember600,
-        AppColors.ember700,
-        AppColors.ember800,
-        AppColors.ember900,
-      ];
-      for (var i = 1; i < ramp.length; i++) {
-        expect(
-          _luminance(ramp[i]),
-          lessThan(_luminance(ramp[i - 1])),
-          reason: 'ember ramp step $i is not darker than step ${i - 1}.',
-        );
-      }
-    });
-
-    test('accent aliases point at the ramps', () {
-      expect(AppColors.accentText, AppColors.crimson400);
-      expect(AppColors.primaryFill, AppColors.crimson600);
-      expect(AppColors.emberSoft, AppColors.ember300);
-      expect(AppColors.ember, AppColors.ember500);
-    });
-
-    test('neutral ramp gets monotonically darker', () {
-      const ramp = [
-        AppColors.neutral0,
-        AppColors.neutral50,
-        AppColors.neutral100,
-        AppColors.neutral200,
-        AppColors.neutral300,
-        AppColors.neutral400,
-        AppColors.neutral500,
-        AppColors.neutral600,
-        AppColors.neutral700,
-        AppColors.neutral800,
-        AppColors.neutral850,
-        AppColors.neutral900,
-        AppColors.neutral950,
-      ];
-      for (var i = 1; i < ramp.length; i++) {
-        expect(
-          _luminance(ramp[i]),
-          lessThan(_luminance(ramp[i - 1])),
-          reason: 'neutral ramp step $i is not darker than step ${i - 1}.',
-        );
-      }
-    });
-
-    test('crimson ramp gets monotonically darker', () {
-      const ramp = [
-        AppColors.crimson50,
-        AppColors.crimson100,
-        AppColors.crimson200,
-        AppColors.crimson300,
-        AppColors.crimson400,
-        AppColors.crimson500,
-        AppColors.crimson600,
-        AppColors.crimson700,
-        AppColors.crimson800,
-        AppColors.crimson900,
-      ];
-      for (var i = 1; i < ramp.length; i++) {
-        expect(
-          _luminance(ramp[i]),
-          lessThan(_luminance(ramp[i - 1])),
-          reason: 'crimson ramp step $i is not darker than step ${i - 1}.',
-        );
+    test('a hairline is NOT a control edge, which is why borderStrong exists',
+        () {
+      for (final surface in _inkSurfaces.values) {
+        expect(_contrast(AppColors.border, surface), lessThan(3));
+        expect(_contrast(AppColors.borderStrong, surface),
+            greaterThanOrEqualTo(3));
       }
     });
   });
 
-  group('text over glass is judged at the brightest case', () {
-    // The text roles of the design system board, by name.
+  group('roles point at the palette they document', () {
+    test('surface ramp aliases are exact', () {
+      expect(AppColors.textPrimary, PosterColors.white);
+      expect(AppColors.textSecondary, PosterColors.softOnInk);
+      expect(AppColors.textMuted, PosterColors.mutedOnInk);
+      expect(AppColors.borderStrong, PosterColors.outline);
+      expect(AppColors.border, PosterColors.hairline);
+      expect(AppColors.surfaceElevated, PosterColors.paused);
+      expect(AppColors.surfaceAlt, PosterColors.block);
+      expect(AppColors.surface, PosterColors.raised);
+      expect(AppColors.backgroundRaised, PosterColors.bar);
+      expect(AppColors.background, PosterColors.ink);
+    });
+
+    test('there is one accent, and it is the poster stock', () {
+      expect(AppColors.primary, PosterColors.poster);
+      expect(AppColors.accentText, AppColors.primary);
+      expect(AppColors.primaryFill, AppColors.primary);
+      expect(AppColors.primaryBright, AppColors.primary);
+      expect(AppColors.primaryDark, PosterColors.posterPressed);
+    });
+
+    test('nothing quiet, wrong, finished or Pro borrows the accent', () {
+      for (final other in [
+        AppColors.emberSoft,
+        AppColors.premium,
+        AppColors.warning,
+        AppColors.negative,
+        AppColors.positive,
+        ...AppColors.chartSeries,
+        ...AppColors.progressRamp.colors,
+      ]) {
+        expect(other, isNot(AppColors.primary));
+      }
+    });
+
+    test('progress is one flat colour, not a ramp', () {
+      expect(AppColors.progressRamp.colors.toSet(), {AppColors.textPrimary});
+    });
+
+    test('the ink ramp gets monotonically darker', () {
+      const ramp = [
+        AppColors.textPrimary,
+        AppColors.premium,
+        AppColors.textSecondary,
+        AppColors.textMuted,
+        AppColors.borderStrong,
+        AppColors.border,
+        AppColors.surfaceElevated,
+        AppColors.surfaceAlt,
+        AppColors.surface,
+        AppColors.backgroundRaised,
+        AppColors.background,
+      ];
+      for (var i = 1; i < ramp.length; i++) {
+        expect(
+          _luminance(ramp[i]),
+          lessThan(_luminance(ramp[i - 1])),
+          reason: 'ink ramp step $i is not darker than step ${i - 1}.',
+        );
+      }
+    });
+
+    test('the yellow ramp gets monotonically darker', () {
+      const ramp = [
+        PosterColors.poster,
+        PosterColors.posterPressed,
+        PosterColors.softOnPoster,
+        PosterColors.ink,
+      ];
+      for (var i = 1; i < ramp.length; i++) {
+        expect(
+          _luminance(ramp[i]),
+          lessThan(_luminance(ramp[i - 1])),
+          reason: 'yellow ramp step $i is not darker than step ${i - 1}.',
+        );
+      }
+    });
+
+    test('a status colour is darker on yellow than on ink', () {
+      expect(_luminance(PosterColors.okOnPoster),
+          lessThan(_luminance(PosterColors.okOnInk)));
+      expect(_luminance(PosterColors.alertOnPoster),
+          lessThan(_luminance(PosterColors.alertOnInk)));
+    });
+  });
+
+  group('text on the solid navigation and card surfaces', () {
+    // The text roles, by name. The surfaces are opaque, so unlike the glass
+    // they replace, every role is allowed on every one of them.
     const roles = <String, Color>{
       'Text': AppColors.textPrimary,
       'Text 2': AppColors.textSecondary,
       'Text 3': AppColors.textMuted,
       'Accent text': AppColors.accentText,
-      'Ember soft': AppColors.emberSoft,
-      'Gold': AppColors.premium,
+      'Eyebrow': AppColors.emberSoft,
+      'Pro': AppColors.premium,
       'Done green': AppColors.positive,
       'Danger': AppColors.negative,
     };
 
-    // What the rule must come out as. A token change that flips a cell has to
-    // flip this table on purpose.
-    const smallTextOnGlass = <GlassKind, Set<String>>{
-      GlassKind.hero: {'Text', 'Text 2', 'Ember soft', 'Gold', 'Done green'},
-      GlassKind.heroGold: {'Text', 'Text 2', 'Gold'},
-      GlassKind.nav: {
-        'Text',
-        'Text 2',
-        'Text 3',
-        'Accent text',
-        'Ember soft',
-        'Gold',
-        'Done green',
-        'Danger',
-      },
-      GlassKind.sheet: {'Text', 'Text 2', 'Ember soft', 'Gold', 'Done green'},
-    };
-
     for (final kind in GlassKind.values) {
-      final backdrop = GlassColors.worstCaseBackdrop(kind);
       roles.forEach((name, color) {
-        final expectAllowed = smallTextOnGlass[kind]!.contains(name);
-        test('$name on ${kind.name} glass at its brightest', () {
-          final ratio = _contrast(color, backdrop);
-          expect(GlassColors.allowsText(kind, color), expectAllowed,
-              reason: '$name measures ${ratio.toStringAsFixed(2)}:1.');
-          if (expectAllowed) {
-            expect(ratio, greaterThanOrEqualTo(4.5));
-          } else {
-            expect(ratio, lessThan(4.5));
-          }
+        test('$name on the ${kind.name} surface', () {
+          final surface = GlassColors.solidFill(kind);
+          expect(surface.a, 1, reason: 'the surface is opaque');
+          expect(_contrast(color, surface), greaterThanOrEqualTo(4.5));
+          expect(GlassColors.allowsText(kind, color), isTrue);
         });
       });
     }
 
-    test('18px bold text may use the roles small text may not (hero, sheet)',
+    test('18px bold text may use a control edge colour, small text may not',
         () {
-      for (final kind in [GlassKind.hero, GlassKind.sheet]) {
-        for (final name in ['Text 3', 'Accent text', 'Danger']) {
-          expect(
-            GlassColors.allowsText(kind, roles[name]!, largeBold: true),
-            isTrue,
-            reason: '$name at 18px bold on ${kind.name}: '
-                '${_contrast(roles[name]!, GlassColors.worstCaseBackdrop(kind)).toStringAsFixed(2)}:1',
-          );
-        }
+      for (final kind in GlassKind.values) {
+        expect(GlassColors.allowsText(kind, AppColors.borderStrong), isFalse);
+        expect(
+          GlassColors.allowsText(kind, AppColors.borderStrong, largeBold: true),
+          isTrue,
+        );
       }
     });
 
-    test('the gold hero is stricter: Danger fails even at 18px bold', () {
-      expect(
-        GlassColors.allowsText(GlassKind.heroGold, AppColors.negative,
-            largeBold: true),
-        isFalse,
-      );
-      expect(
-        GlassColors.allowsText(GlassKind.heroGold, AppColors.negative),
-        isFalse,
-      );
+    test('a hairline colour is refused even at 18px bold', () {
+      for (final kind in GlassKind.values) {
+        expect(GlassColors.allowsText(kind, AppColors.border, largeBold: true),
+            isFalse);
+        expect(GlassColors.allowsText(kind, AppColors.border), isFalse);
+      }
     });
 
     test('text() hands back an allowed colour untouched', () {
       expect(GlassColors.text(GlassKind.hero, AppColors.emberSoft),
           AppColors.emberSoft);
       expect(
-          GlassColors.text(GlassKind.hero, AppColors.negative, largeBold: true),
-          AppColors.negative);
+          GlassColors.text(GlassKind.hero, AppColors.borderStrong,
+              largeBold: true),
+          AppColors.borderStrong);
     });
 
     test('text() refuses a disallowed colour in debug builds', () {
       expect(
-        () => GlassColors.text(GlassKind.hero, AppColors.accentText),
+        () => GlassColors.text(GlassKind.hero, AppColors.border),
         throwsAssertionError,
       );
     });
 
-    test('the near-opaque fills used without blur are no worse than blurred',
+    test('the label on the primary button fill, idle and pressed, clears AA',
         () {
-      final navTinted =
-          Color.alphaBlend(GlassColors.navFillTinted, AppColors.ember);
-      final sheetTinted =
-          Color.alphaBlend(GlassColors.sheetFillTinted, AppColors.ember);
-      for (final entry in roles.entries) {
-        expect(_contrast(entry.value, navTinted), greaterThanOrEqualTo(4.5),
-            reason: '${entry.key} on nav, tinted level');
-        expect(_contrast(entry.value, sheetTinted), greaterThanOrEqualTo(4.5),
-            reason: '${entry.key} on sheet, tinted level');
-      }
-    });
-
-    test('every text role clears AA on the solid fallbacks', () {
-      for (final kind in GlassKind.values) {
-        final solid = GlassColors.solidFill(kind);
-        for (final entry in roles.entries) {
-          expect(_contrast(entry.value, solid), greaterThanOrEqualTo(4.5),
-              reason: '${entry.key} on the ${kind.name} solid fallback');
-        }
-      }
-    });
-
-    test('white on the primary button fill and on primary clears AA', () {
       expect(_contrast(AppColors.onPrimary, AppColors.primaryFill),
           greaterThanOrEqualTo(4.5));
       expect(_contrast(AppColors.onPrimary, AppColors.primary),
+          greaterThanOrEqualTo(4.5));
+      expect(_contrast(AppColors.onPrimary, AppColors.primaryDark),
           greaterThanOrEqualTo(4.5));
     });
   });

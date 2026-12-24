@@ -35,7 +35,7 @@ class AppAccessibility {
         ? base.colorScheme.copyWith(
             onSurface: AppColors.textPrimary,
             onSurfaceVariant: AppColors.textPrimary,
-            outline: AppColors.borderStrong,
+            outline: AppColors.textPrimary,
             outlineVariant: AppColors.textSecondary,
           )
         : base.colorScheme;
@@ -71,10 +71,17 @@ class AppAccessibility {
           ? AppColors.textSecondary
           : AppColors.textMuted;
 
+  /// Lines between rows and around objects.
   static Color border(BuildContext context) =>
       MediaQuery.highContrastOf(context)
           ? AppColors.borderStrong
           : AppColors.border;
+
+  /// The edge of a control that is not selected.
+  static Color controlEdge(BuildContext context) =>
+      MediaQuery.highContrastOf(context)
+          ? AppColors.textPrimary
+          : AppColors.borderStrong;
 
   static Color accentText(BuildContext context) =>
       MediaQuery.highContrastOf(context)
@@ -126,11 +133,13 @@ class AppAccessibility {
     return style.copyWith(fontWeight: _stronger(style.fontWeight));
   }
 
+  /// One step heavier, up to 700. Titles are already heavier than that and
+  /// stay as they are: bold text never makes anything lighter.
   static FontWeight _stronger(FontWeight? weight) {
     final value = weight?.value ?? FontWeight.w500.value;
-    final stronger = (value + 100).clamp(400, 700);
+    if (value >= FontWeight.w700.value) return weight!;
     return FontWeight.values.firstWhere(
-      (candidate) => candidate.value == stronger,
+      (candidate) => candidate.value == value + 100,
       orElse: () => FontWeight.w700,
     );
   }

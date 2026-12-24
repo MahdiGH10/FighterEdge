@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_accessibility.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
@@ -30,29 +31,25 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(Insets.xxl),
+        padding: const EdgeInsets.all(Insets.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceElevated,
-                borderRadius: BorderRadius.circular(Radii.card),
-              ),
-              child: Icon(icon, size: 28, color: AppColors.textMuted),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Icon(icon,
+                  size: IconSizes.statusGlyph, color: AppColors.textSecondary),
             ),
-            const SizedBox(height: Insets.lg),
-            Text(title, textAlign: TextAlign.center, style: AppType.title2()),
-            const SizedBox(height: Insets.sm),
+            const SizedBox(height: Insets.md),
+            Text(title, style: AppType.title1()),
+            const SizedBox(height: Insets.xs),
             Text(message,
-                textAlign: TextAlign.center,
-                style: AppType.subhead(
-                    weight: FontWeight.w500, color: AppColors.textMuted)),
+                style: AppType.callout(
+                    color: AppAccessibility.textSecondary(context))),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: Insets.lg),
-              GhostButton(actionLabel!, onPressed: onAction),
+              const SizedBox(height: Insets.xl),
+              GhostButton(actionLabel!, expand: true, onPressed: onAction),
             ],
           ],
         ),

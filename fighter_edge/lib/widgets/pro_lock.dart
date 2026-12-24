@@ -40,16 +40,8 @@ class ProLock extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(Radii.card),
-              ),
-              child: const Icon(AppIcons.lockSimple,
-                  size: 28, color: AppColors.primary),
-            ),
+            const Icon(AppIcons.lockSimple,
+                size: IconSizes.badge, color: AppColors.textPrimary),
             const SizedBox(height: Insets.lg),
             Text('${feature.title} is Pro',
                 textAlign: TextAlign.center, style: AppType.title1()),

@@ -7,6 +7,7 @@ import '../../../../billing/subscription.dart';
 import '../../../../controllers/auth_controller.dart';
 import '../../../../theme/app_accessibility.dart';
 import '../../../../theme/app_colors.dart';
+import '../../../../theme/poster.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../theme/app_typography.dart';
 import '../../../../widgets/skeleton.dart';
@@ -146,15 +147,9 @@ class _Body extends StatelessWidget {
                 size: 20,
                 color: AppColors.textMuted,
               ),
-              filled: true,
-              fillColor: AppColors.surfaceAlt,
               contentPadding: const EdgeInsets.symmetric(
                 vertical: Insets.md + Insets.xxs,
                 horizontal: Insets.md,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(Radii.button),
-                borderSide: BorderSide.none,
               ),
             ),
           ),
@@ -410,7 +405,7 @@ class _Toggle extends StatelessWidget {
           haptic: AppHaptics.selection,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: selected ? AppColors.primarySoft : AppColors.surfaceAlt,
+              color: selected ? AppColors.textPrimary : AppColors.transparent,
               borderRadius: BorderRadius.circular(Radii.chip),
             ),
             child: Container(
@@ -425,16 +420,17 @@ class _Toggle extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Radii.chip),
                 border: Border.all(
-                  color: selected ? AppColors.primary : AppColors.transparent,
+                  color: selected
+                      ? AppColors.textPrimary
+                      : AppAccessibility.controlEdge(context),
+                  width: PosterTokens.rule,
                 ),
               ),
               child: Text(
                 label,
-                style: AppType.subhead(
-                  weight: FontWeight.w600,
-                  color: selected
-                      ? AppColors.primaryBright
-                      : AppColors.textSecondary,
+                style: PosterType.segment(
+                  color:
+                      selected ? AppColors.background : AppColors.textPrimary,
                 ),
               ),
             ),

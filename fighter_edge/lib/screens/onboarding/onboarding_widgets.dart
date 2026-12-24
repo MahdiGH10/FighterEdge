@@ -5,6 +5,7 @@ import '../../features/edge_fuel/domain/models/nutrition_enums.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../theme/app_accessibility.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/poster.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_typography.dart';
 import '../../widgets/press_scale.dart';
@@ -68,23 +69,21 @@ class ChoiceWrap extends StatelessWidget {
             ),
             selected: value == selected,
             onSelected: (_) => onSelected(value),
-            // Selected is white on a lifted fill, not crimson: crimson is
+            // Selected is a solid block with a mark, from the theme; yellow is
             // reserved for the one primary action on the screen.
-            selectedColor: AppColors.surfaceElevated,
-            backgroundColor: AppColors.backgroundRaised,
             side: BorderSide(
-              color:
-                  value == selected ? AppColors.textPrimary : AppColors.border,
-            ),
-            labelStyle: AppType.subhead(
-              weight: FontWeight.w800,
               color: value == selected
                   ? AppColors.textPrimary
-                  : AppColors.textSecondary,
+                  : AppAccessibility.controlEdge(context),
+              width: PosterTokens.rule,
+            ),
+            labelStyle: PosterType.segment(
+              color: value == selected
+                  ? AppColors.background
+                  : AppColors.textPrimary,
             ),
             // Selection is shown by a mark as well as by colour.
             showCheckmark: true,
-            checkmarkColor: AppColors.textPrimary,
           ),
       ],
     );

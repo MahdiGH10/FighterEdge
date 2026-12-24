@@ -1,15 +1,14 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_accessibility.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
-import '../theme/app_typography.dart';
+import '../theme/poster.dart';
+import 'press_scale.dart';
 
-/// A short set of sections on one line (Train: Week, History, Drills,
-/// Reaction; Fuel: Today, Meals, Recipes). One thumb slides under the chosen
-/// label.
+/// A short set of sections in one outlined strip (Train: Week, History, Drills,
+/// Reaction; Fuel: Today, Meals, Recipes). The chosen one is a solid block of
+/// the text colour, like every selected thing in the app.
 ///
 /// At large text sizes ([AppAccessibility.isLargeText]) the segments stack as
 /// full-width rows instead, so no label is ever cut or pushed off-screen.
@@ -27,48 +26,81 @@ class SegmentedTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (AppAccessibility.isLargeText(context)) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final (index, label) in labels.indexed)
-          Semantics(
-              selected: selected == index,
-              child: TextButton(
-                  style: TextButton.styleFrom(
-                      minimumSize: const Size.fromHeight(
-                          AppAccessibility.minTouchTarget),
-                      backgroundColor: selected == index
-                          ? AppColors.surfaceElevated
-                          : AppColors.surface,
-                      foregroundColor: AppColors.textPrimary),
-                  onPressed: () => onSelected(index),
-                  child: Text(label, style: AppType.callout()))),
-      ]);
-    }
-    return SizedBox(
-        width: double.infinity,
-        child: CupertinoSlidingSegmentedControl<int>(
-          groupValue: selected,
-          backgroundColor: AppColors.surface,
-          thumbColor: AppColors.surfaceElevated,
-          padding: const EdgeInsets.all(Insets.xs),
-          onValueChanged: (value) {
-            if (value != null) {
-              AppHaptics.selection();
-              onSelected(value);
-            }
-          },
-          children: {
-            for (final (index, label) in labels.indexed)
-              index: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                      minHeight: AppAccessibility.minTouchTarget),
-                  child: Center(
-                      child: Text(label,
-                          style: AppType.subhead(
-                              color: selected == index
-                                  ? AppColors.textPrimary
-                                  : AppAccessibility.textSecondary(context)))))
-          },
-        ));
+    final ink = PosterInk.of(context);
+    final stacked = AppAccessibility.isLargeText(context);
+    final segments = [
+      for (final (index, label) in labels.indexed)
+        _Segment(
+          label: label,
+          selected: selected == index,
+          fit: !stacked,
+          onTap: () => onSelected(index),
+        ),
+    ];
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        border: Border.all(color: ink.outline, width: PosterTokens.rule),
+      ),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: segments,
+            )
+          : Row(children: [for (final s in segments) Expanded(child: s)]),
+    );
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment({
+    required this.label,
+    required this.selected,
+    required this.fit,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+
+  /// Side by side a long label gives way in size; stacked it wraps.
+  final bool fit;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = PosterInk.of(context);
+    final text = Text(
+      label,
+      textAlign: TextAlign.center,
+      maxLines: fit ? 1 : null,
+      style: PosterType.segment(color: selected ? ink.ground : ink.text),
+    );
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      child: PressScale(
+        onTap: onTap,
+        haptic: AppHaptics.selection,
+        child: ColoredBox(
+          color: selected ? ink.text : ink.ground,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+                minHeight: AppAccessibility.minTouchTarget),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: Insets.xs, vertical: Insets.sm),
+              child: Center(
+                heightFactor: 1,
+                child:
+                    fit ? FittedBox(fit: BoxFit.scaleDown, child: text) : text,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

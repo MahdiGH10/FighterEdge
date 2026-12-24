@@ -75,7 +75,7 @@ class SkeletonBox extends StatelessWidget {
   /// A line of text at body size.
   const SkeletonBox.line({super.key, this.width})
       : height = Insets.lg,
-        radius = Insets.xs;
+        radius = Radii.tile;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +83,7 @@ class SkeletonBox extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
+        color: AppColors.surfaceAlt,
         borderRadius: BorderRadius.circular(radius),
       ),
     );

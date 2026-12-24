@@ -31,6 +31,7 @@ import '../training/reaction/selectable_coach_voice.dart';
 import '../training/session/session_player.dart';
 import '../training/session/stage_callouts.dart';
 import '../training/session/strike_caller.dart';
+import '../widgets/poster_parts.dart';
 import '../widgets/poster_type.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/press_scale.dart';
@@ -761,9 +762,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
                 ),
               ),
               SizedBox(height: compact ? Insets.md : Insets.lg),
-              _TimeBar(
-                left: seconds / _seconds(stage.length),
-                compact: compact,
+              PosterBar(
+                value: seconds / _seconds(stage.length),
+                height: compact ? PosterTokens.barCompact : PosterTokens.bar,
               ),
               SizedBox(height: compact ? Insets.md : Insets.lg),
             ],
@@ -850,34 +851,6 @@ class _ProgressStrip extends StatelessWidget {
   }
 }
 
-/// The stage as a rule that gets shorter, one step a second.
-class _TimeBar extends StatelessWidget {
-  const _TimeBar({required this.left, required this.compact});
-
-  final double left;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = PosterInk.of(context).display;
-    return ExcludeSemantics(
-      child: Container(
-        height: compact ? PosterTokens.barCompact : PosterTokens.bar,
-        // Over the fill, so no seam shows between the two.
-        foregroundDecoration: BoxDecoration(
-          border: Border.all(color: color, width: PosterTokens.outline),
-        ),
-        alignment: AlignmentDirectional.centerStart,
-        child: FractionallySizedBox(
-          widthFactor: left.clamp(0.0, 1.0),
-          heightFactor: 1,
-          child: ColoredBox(color: color),
-        ),
-      ),
-    );
-  }
-}
-
 /// The last seconds of a round: one digit as tall as the sheet allows. The
 /// words it replaces are still there for a screen reader.
 class _LastSeconds extends StatelessWidget {
@@ -926,7 +899,10 @@ class _LastSeconds extends StatelessWidget {
               ),
             ),
             SizedBox(height: compact ? Insets.md : Insets.xl),
-            _TimeBar(left: seconds / 10, compact: compact),
+            PosterBar(
+              value: seconds / 10,
+              height: compact ? PosterTokens.barCompact : PosterTokens.bar,
+            ),
             SizedBox(height: compact ? Insets.sm : Insets.xl),
           ],
         ),
@@ -1117,17 +1093,10 @@ class _CallStrikesSwitch extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Insets.md),
-            Semantics(
+            PosterSwitch(
               label: l.sessionPlayerCallStrikes,
-              child: Switch(
-                value: value,
-                activeTrackColor: ink.text,
-                activeThumbColor: ink.ground,
-                inactiveTrackColor: ink.ground,
-                inactiveThumbColor: ink.text,
-                trackOutlineColor: WidgetStatePropertyAll(ink.text),
-                onChanged: onChanged,
-              ),
+              value: value,
+              onChanged: onChanged,
             ),
           ],
         ),

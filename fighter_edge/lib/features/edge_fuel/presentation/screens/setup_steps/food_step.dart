@@ -4,6 +4,7 @@ import '../../../../../theme/app_icons.dart';
 
 import '../../../../../theme/app_accessibility.dart';
 import '../../../../../theme/app_colors.dart';
+import '../../../../../theme/poster.dart';
 import '../../../../../theme/app_theme.dart';
 import '../../../../../theme/app_typography.dart';
 import '../../../../../widgets/app_text_field.dart';
@@ -174,17 +175,16 @@ class _ChipRow extends StatelessWidget {
             label: Text(_optionLabel(l, value)),
             selected: value == selected,
             onSelected: (_) => onSelected(value),
-            selectedColor: AppColors.surfaceElevated,
-            backgroundColor: AppColors.backgroundRaised,
             side: BorderSide(
-              color:
-                  value == selected ? AppColors.textPrimary : AppColors.border,
-            ),
-            labelStyle: AppType.subhead(
-              weight: FontWeight.w800,
               color: value == selected
                   ? AppColors.textPrimary
-                  : AppColors.textSecondary,
+                  : AppAccessibility.controlEdge(context),
+              width: PosterTokens.rule,
+            ),
+            labelStyle: PosterType.segment(
+              color: value == selected
+                  ? AppColors.background
+                  : AppColors.textPrimary,
             ),
             showCheckmark: false,
           ),

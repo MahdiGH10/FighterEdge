@@ -12,6 +12,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../../theme/app_accessibility.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_haptics.dart';
+import '../../../../theme/poster.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../theme/app_typography.dart';
 import '../../../../widgets/primary_button.dart';
@@ -300,7 +301,6 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                   onChanged: _onQuery,
                   textInputAction: TextInputAction.search,
                   style: AppType.body(),
-                  cursorColor: AppColors.primary,
                   decoration: InputDecoration(
                     hintText: l.nutritionSearchFoods,
                     hintStyle: AppType.body(
@@ -317,17 +317,6 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                               _onQuery('');
                             },
                           ),
-                    filled: true,
-                    fillColor: AppColors.backgroundRaised,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radii.button),
-                      borderSide:
-                          BorderSide(color: AppAccessibility.border(context)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radii.button),
-                      borderSide: const BorderSide(color: AppColors.primary),
-                    ),
                   ),
                 ),
               ),
@@ -1008,7 +997,6 @@ class _PortionStepState extends State<_PortionStep> {
                       ],
                       onChanged: (_) => setState(() => _unit = null),
                       style: AppType.body(),
-                      cursorColor: AppColors.primary,
                       decoration: InputDecoration(
                         labelText: l.addFoodGrams,
                         suffixText: 'g',
@@ -1147,14 +1135,14 @@ class _AmountChip extends StatelessWidget {
       label: Text(label),
       selected: selected,
       onSelected: (_) => onTap(),
-      labelStyle: AppType.callout(
-        weight: FontWeight.w600,
-        color: selected ? AppColors.textPrimary : AppColors.textSecondary,
+      labelStyle: PosterType.segment(
+        color: selected ? AppColors.background : AppColors.textPrimary,
       ),
-      selectedColor: AppColors.primarySoft,
-      backgroundColor: AppColors.backgroundRaised,
       side: BorderSide(
-        color: selected ? AppColors.primary : AppAccessibility.border(context),
+        color: selected
+            ? AppColors.textPrimary
+            : AppAccessibility.controlEdge(context),
+        width: PosterTokens.rule,
       ),
       showCheckmark: false,
       materialTapTargetSize: MaterialTapTargetSize.padded,

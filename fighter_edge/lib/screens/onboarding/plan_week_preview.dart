@@ -49,7 +49,7 @@ class PlanWeekPreview extends StatelessWidget {
     if (rows.isEmpty) return const SizedBox.shrink();
     final muted = AppAccessibility.textSecondary(context);
     return AppCard(
-      accent: AppColors.primary,
+      accent: AppColors.textPrimary,
       edge: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +70,7 @@ class PlanWeekPreview extends StatelessWidget {
                       child: Icon(
                         PlanLabels.icon(
                             row.session.kind, row.session.discipline),
-                        color: AppColors.accentText,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: Insets.md),

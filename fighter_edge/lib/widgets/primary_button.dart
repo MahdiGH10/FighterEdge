@@ -36,6 +36,10 @@ class PrimaryButton extends StatelessWidget {
   /// Extra height under the label, for a home indicator the block runs behind.
   final double bottomInset;
 
+  /// The tap was taken and the answer is on its way: the button keeps its
+  /// colour and its words, shows a moving rule and cannot be pressed again.
+  final bool busy;
+
   const PrimaryButton(
     this.label, {
     super.key,
@@ -45,11 +49,13 @@ class PrimaryButton extends StatelessWidget {
     this.color,
     this.scale = ButtonScale.regular,
     this.bottomInset = 0,
+    this.busy = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final ink = PosterInk.of(context);
+    final off = onPressed == null && !busy;
     final fill = color ?? ink.action;
     final onFill = color == null
         ? ink.onAction
@@ -62,14 +68,15 @@ class PrimaryButton extends StatelessWidget {
       expand: expand,
       scale: scale,
       bottomInset: bottomInset,
-      onPressed: onPressed,
+      busy: busy,
+      onPressed: busy ? null : onPressed,
       // The primary button is the screen's commitment: it starts the session,
       // saves the plan, takes the payment. It earns a heavier confirmation
       // than an ordinary card tap.
       haptic: AppHaptics.commit,
-      fill: onPressed == null ? ink.track : fill,
+      fill: off ? ink.track : fill,
       pressedFill: color ?? ink.actionPressed,
-      foreground: onPressed == null ? ink.soft : onFill,
+      foreground: off ? ink.soft : onFill,
     );
   }
 }
@@ -123,6 +130,7 @@ class _Block extends StatefulWidget {
     this.outline,
     this.outlined = false,
     this.bottomInset = 0,
+    this.busy = false,
   });
 
   final String label;
@@ -137,6 +145,7 @@ class _Block extends StatefulWidget {
   final Color? outline;
   final bool outlined;
   final double bottomInset;
+  final bool busy;
 
   @override
   State<_Block> createState() => _BlockState();
@@ -152,16 +161,13 @@ class _BlockState extends State<_Block> {
 
   @override
   Widget build(BuildContext context) {
-    final compact =
-        MediaQuery.sizeOf(context).height < PosterTokens.compactHeight;
+    final metrics = PosterMetrics.of(context);
     final height = switch (widget.scale) {
       ButtonScale.regular => AppAccessibility.minTouchTarget,
       ButtonScale.medium => PosterTokens.buttonOutlined,
-      ButtonScale.large => widget.outlined || !compact
-          ? PosterTokens.buttonLarge
-          : PosterTokens.buttonLargeCompact,
-      ButtonScale.foot =>
-        compact ? PosterTokens.footCompact : PosterTokens.foot,
+      ButtonScale.large =>
+        widget.outlined ? PosterTokens.buttonLarge : metrics.buttonLarge,
+      ButtonScale.foot => metrics.foot,
     };
     final style = switch (widget.scale) {
       ButtonScale.regular => PosterType.buttonRegular(color: widget.foreground),
@@ -169,8 +175,8 @@ class _BlockState extends State<_Block> {
       ButtonScale.large => widget.outlined
           ? PosterType.button(color: widget.foreground)
           : PosterType.buttonLarge(color: widget.foreground),
-      ButtonScale.foot =>
-        PosterType.buttonFoot(color: widget.foreground, compact: compact),
+      ButtonScale.foot => PosterType.buttonFoot(
+          color: widget.foreground, compact: metrics.compact),
     };
     return Semantics(
       container: true,
@@ -183,9 +189,10 @@ class _BlockState extends State<_Block> {
         child: PressScale(
           onTap: widget.onPressed,
           haptic: widget.haptic,
-          pressedScale: 1,
+          wash: false,
           focusBorderRadius: BorderRadius.zero,
-          child: DecoratedBox(
+          child: AnimatedContainer(
+            duration: metrics.press,
             decoration: BoxDecoration(
               color: _pressed ? widget.pressedFill : widget.fill,
               border: widget.outline == null
@@ -197,12 +204,24 @@ class _BlockState extends State<_Block> {
               padding: EdgeInsets.only(bottom: widget.bottomInset),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: height),
-                child: _ButtonContent(
-                  label: widget.label,
-                  icon: widget.icon,
-                  style: style,
-                  expand: widget.expand,
-                  oneLine: widget.scale != ButtonScale.regular,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    _ButtonContent(
+                      label: widget.label,
+                      icon: widget.icon,
+                      style: style,
+                      expand: widget.expand,
+                      oneLine: widget.scale != ButtonScale.regular,
+                    ),
+                    if (widget.busy)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: _BusyRule(color: widget.foreground),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -277,4 +296,53 @@ class _ButtonContent extends StatelessWidget {
       },
     );
   }
+}
+
+/// A rule that keeps growing across the foot of a busy button. With reduced
+/// motion it is simply there.
+class _BusyRule extends StatefulWidget {
+  const _BusyRule({required this.color});
+
+  final Color color;
+
+  @override
+  State<_BusyRule> createState() => _BusyRuleState();
+}
+
+class _BusyRuleState extends State<_BusyRule>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _run =
+      AnimationController(vsync: this, duration: MotionTokens.loadingPulse);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _run.value = 1;
+    } else if (!_run.isAnimating) {
+      _run.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _run.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: AnimatedBuilder(
+          animation: _run,
+          builder: (context, child) => FractionallySizedBox(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: _run.value,
+            child: child,
+          ),
+          child: SizedBox(
+            height: PosterTokens.ruleHeavy,
+            child: ColoredBox(color: widget.color),
+          ),
+        ),
+      );
 }

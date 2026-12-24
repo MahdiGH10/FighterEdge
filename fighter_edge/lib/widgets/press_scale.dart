@@ -1,22 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../theme/app_accessibility.dart';
 import '../theme/app_haptics.dart';
 import '../theme/app_theme.dart';
+import '../theme/poster.dart';
 
 /// Wraps a tappable surface so it responds on press-*down*, not on release.
 ///
 /// Respond on pointer-down: waiting for touch-up to show feedback feels dead.
-/// This replaces Material's ink ripple across the app — a ripple is a Material
-/// signature, and on dark premium surfaces it reads as an Android tell. A short
-/// scale plus a haptic says the same thing in the platform-neutral way both
-/// iOS and this brand want.
-///
-/// The scale is deliberately small (0.97) and the timing short. Under
-/// `MediaQuery.disableAnimationsOf` the scale is dropped entirely — reduced
-/// motion means no transform, not a slower one. The haptic still fires: it is
-/// feedback, not animation.
+/// The surface changes colour under the finger (a wash of the text colour, on
+/// yellow and on ink) and a haptic confirms the tap. Nothing is scaled or
+/// moved, so there is nothing to drop under reduced motion.
 ///
 /// ## Keyboard
 ///
@@ -30,8 +24,8 @@ class PressScale extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
-  /// Scale applied while pressed. 1.0 disables the effect.
-  final double pressedScale;
+  /// Off for a surface that draws its own pressed colour.
+  final bool wash;
 
   /// Haptic fired on tap. Defaults to [AppHaptics.tap]; pass a different one
   /// for commits or selections, or null for surfaces that shouldn't buzz.
@@ -46,7 +40,7 @@ class PressScale extends StatefulWidget {
     required this.child,
     this.onTap,
     this.onLongPress,
-    this.pressedScale = 0.97,
+    this.wash = true,
     this.haptic = AppHaptics.tap,
     this.focusBorderRadius =
         const BorderRadius.all(Radius.circular(Radii.button)),
@@ -117,10 +111,7 @@ class _PressScaleState extends State<PressScale> {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final enabled = widget.onTap != null;
-    final scale =
-        (!enabled || reduceMotion || !_pressed) ? 1.0 : widget.pressedScale;
     final showRing = enabled && _keyboardFocused;
 
     return Focus(
@@ -148,20 +139,18 @@ class _PressScaleState extends State<PressScale> {
           child: DecoratedBox(
             position: DecorationPosition.foreground,
             decoration: BoxDecoration(
+              color: enabled && _pressed && widget.wash
+                  ? PosterInk.of(context).pressed
+                  : null,
               borderRadius: widget.focusBorderRadius,
               border: showRing
                   ? Border.all(
-                      color: AppAccessibility.accentText(context),
+                      color: PosterInk.of(context).focus,
                       width: FocusTokens.ringWidth,
                     )
                   : null,
             ),
-            child: AnimatedScale(
-              scale: scale,
-              duration: reduceMotion ? Duration.zero : MotionTokens.press,
-              curve: MotionTokens.snap,
-              child: widget.child,
-            ),
+            child: widget.child,
           ),
         ),
       ),

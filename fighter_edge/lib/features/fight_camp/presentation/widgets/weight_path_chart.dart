@@ -180,7 +180,7 @@ class WeightPathChart extends StatelessWidget {
               isCurved: true,
               curveSmoothness: 0.2,
               preventCurveOverShooting: true,
-              color: AppColors.primary,
+              color: AppColors.textPrimary,
               barWidth: ChartTokens.line,
               dotData: const FlDotData(show: false),
             ),
@@ -280,7 +280,7 @@ class WeightPathLegend extends StatelessWidget {
           ),
           l.fightChartWeighIns,
         ),
-        item(line(AppColors.primary, ChartTokens.line), l.fightChartTrend),
+        item(line(AppColors.textPrimary, ChartTokens.line), l.fightChartTrend),
         if (showPlan && planColor != null)
           item(line(planColor!, ChartTokens.guide), l.fightChartPlan),
       ],

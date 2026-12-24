@@ -367,10 +367,7 @@ class _SwitchRow extends StatelessWidget {
       subtitle: subtitle,
       trailing: Semantics(
           label: title,
-          child: Switch.adaptive(
-              value: value,
-              activeTrackColor: AppColors.textSecondary,
-              onChanged: onChanged)));
+          child: Switch.adaptive(value: value, onChanged: onChanged)));
 }
 
 class _TrustCard extends StatelessWidget {

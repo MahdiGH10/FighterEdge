@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
 
 import 'app_colors.dart';
 import 'app_typography.dart';
+import 'poster.dart';
 
 /// Spacing tokens (4pt scale).
 class Insets {
@@ -25,21 +25,23 @@ class Insets {
   static const double xxxl = 40;
 }
 
+/// Corners. The poster is cut from a sheet: every corner is square.
+///
+/// The names stay so that a shape says what it is, and so that a change of mind
+/// is one line here. A true circle (a radio mark, a ring, an avatar) is drawn
+/// as a circle, not as a radius.
 class Radii {
   Radii._();
-  static const double card = 12;
-  static const double button = 10;
+  static const double card = 0;
+  static const double button = 0;
 
-  /// Small inset surfaces: icon wells, badges, swatches. One step tighter
-  /// than [button] so a tile inside a card reads as nested, not parallel.
-  static const double tile = 8;
-  static const double chip = 100;
-
-  /// Hero cards (Today, weekly target): the V2 tinted-glass look.
-  static const double hero = 24;
+  /// Small inset surfaces: icon wells, badges, swatches.
+  static const double tile = 0;
+  static const double chip = 0;
+  static const double hero = 0;
 
   /// Top corners of a bottom sheet.
-  static const double sheet = 24;
+  static const double sheet = 0;
 }
 
 /// Keyboard focus indication, drawn only when focus arrived by keyboard.
@@ -48,7 +50,7 @@ class FocusTokens {
 
   /// Ring thickness around a focused control. Thick enough to see against a
   /// card edge at a glance, thin enough not to crowd a 48dp target.
-  static const double ringWidth = 2;
+  static const double ringWidth = 3;
 }
 
 /// Fixed illustrations and layout breakpoints, separate from spacing.
@@ -140,62 +142,28 @@ class IconSizes {
   static const double statusGlyph = 28;
 }
 
-/// A [Curve] driven by a real spring simulation.
-///
-/// Cubic curves always take exactly their allotted time and ease out the same
-/// way regardless of distance; a spring settles like a physical object, which
-/// is most of what "fluid" means on iOS. The simulation is normalized so it
-/// starts at 0 and lands exactly on 1.
-class SpringCurve extends Curve {
-  SpringCurve({double stiffness = 380, double damping = 28, double mass = 1})
-      : _simulation = SpringSimulation(
-          SpringDescription(mass: mass, stiffness: stiffness, damping: damping),
-          0,
-          1,
-          0,
-        );
-
-  final SpringSimulation _simulation;
-
-  @override
-  double transformInternal(double t) {
-    // Normalize: the simulation approaches 1 asymptotically, so rescale by its
-    // value at t=1 to guarantee the animation actually arrives.
-    final end = _simulation.x(1);
-    if (end == 0) return t;
-    return _simulation.x(t) / end;
-  }
-}
-
+/// How long things take. A new sheet cuts in, a bar steps, a control changes
+/// colour; nothing bounces, floats up or fades in on its own. A widget that
+/// must also respect reduced motion can take these from `PosterMetrics.of`.
 class MotionTokens {
   MotionTokens._();
 
-  // Durations
   /// Slow loading pulse and monotonic count/scroll transitions.
   static const Duration loadingPulse = Duration(milliseconds: 1100);
   static const Curve count = Curves.easeOutCubic;
   static const Curve scroll = Curves.easeOut;
   static const Curve pulse = Curves.easeInOut;
 
-  static const Duration press = Duration(milliseconds: 90);
+  static const Duration press = Duration(milliseconds: 60);
   static const Duration fast = Duration(milliseconds: 160);
-  static const Duration standard = Duration(milliseconds: 260);
+  static const Duration standard = Duration(milliseconds: 180);
   static const Duration reveal = Duration(milliseconds: 380);
 
-  /// Per-item offset for staggered entrances. A stagger is one shared duration
-  /// with offset *delays* — not, as before, different durations starting
-  /// together, which made everything move at once and finish raggedly.
-  static const Duration stagger = Duration(milliseconds: 40);
-
-  /// Legacy emphasized cubic. Retained for the page transition; new work should
-  /// reach for [snap] or [settle].
+  /// Everything that moves starts fast and stops dead, like a sheet slapped on
+  /// a wall. No overshoot.
   static const Curve emphasized = Cubic(0.2, 0.8, 0.2, 1);
-
-  /// Crisp and quick — chips, toggles, tab switches.
-  static final Curve snap = SpringCurve(stiffness: 380, damping: 28);
-
-  /// Softer arrival — cards, sheets, reveals.
-  static final Curve settle = SpringCurve(stiffness: 220, damping: 30);
+  static const Curve snap = emphasized;
+  static const Curve settle = emphasized;
 }
 
 class AppTheme {
@@ -237,11 +205,13 @@ class AppTheme {
   static ColorScheme _colorScheme() {
     return const ColorScheme.dark(
       primary: AppColors.primary,
-      onPrimary: Colors.white,
-      primaryContainer: AppColors.primaryDark,
-      onPrimaryContainer: Colors.white,
-      secondary: AppColors.premium,
+      onPrimary: AppColors.onPrimary,
+      primaryContainer: AppColors.primary,
+      onPrimaryContainer: AppColors.onPrimary,
+      secondary: AppColors.textPrimary,
       onSecondary: AppColors.background,
+      secondaryContainer: AppColors.textPrimary,
+      onSecondaryContainer: AppColors.background,
       surface: AppColors.surface,
       onSurface: AppColors.textPrimary,
       surfaceContainerLowest: AppColors.background,
@@ -250,10 +220,12 @@ class AppTheme {
       surfaceContainerHigh: AppColors.surfaceAlt,
       surfaceContainerHighest: AppColors.surfaceElevated,
       onSurfaceVariant: AppColors.textSecondary,
-      outline: AppColors.border,
-      outlineVariant: AppColors.borderStrong,
+      outline: AppColors.borderStrong,
+      outlineVariant: AppColors.border,
       error: AppColors.negative,
-      onError: Colors.white,
+      onError: AppColors.background,
+      scrim: AppColors.scrim,
+      surfaceTint: AppColors.transparent,
     );
   }
 
@@ -279,20 +251,59 @@ class AppTheme {
     );
   }
 
-  /// The only theme the app ships. This is a deliberate identity decision,
-  /// not an unfinished one: "a calm, premium fight-camp instrument" is dark
-  /// by definition, the same way several premium fitness/recovery and
-  /// trading apps ship dark-only with no store-review consequence in
-  /// practice. Google Play's Core App Quality guidelines list light+dark
-  /// support as a visual-design ideal, not a submission blocker — worth
-  /// knowing if this ever gets flagged by a Play quality checklist, but not
-  /// worth compromising the identity over. See
+  /// The edge of a text field: a square outline that gets thicker and white
+  /// with focus, and coral with an error (which always has words under it).
+  static InputDecorationTheme _inputs() {
+    OutlineInputBorder edge(Color color, double width) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(Radii.button),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.surface,
+      hintStyle: AppType.body(color: AppColors.textMuted),
+      labelStyle: AppType.callout(color: AppColors.textMuted),
+      helperStyle: AppType.subhead(color: AppColors.textSecondary),
+      errorStyle: AppType.subhead(color: AppColors.negative),
+      errorMaxLines: 4,
+      prefixIconColor: AppColors.textMuted,
+      suffixIconColor: AppColors.textSecondary,
+      border: edge(AppColors.borderStrong, PosterTokens.rule),
+      enabledBorder: edge(AppColors.borderStrong, PosterTokens.rule),
+      disabledBorder: edge(AppColors.border, PosterTokens.rule),
+      focusedBorder: edge(AppColors.textPrimary, PosterTokens.outline),
+      errorBorder: edge(AppColors.negative, PosterTokens.rule),
+      focusedErrorBorder: edge(AppColors.negative, PosterTokens.outline),
+    );
+  }
+
+  static WidgetStateProperty<T> _selected<T>(T on, T off, {T? disabled}) =>
+      WidgetStateProperty.resolveWith(
+          (states) => disabled != null && states.contains(WidgetState.disabled)
+              ? disabled
+              : states.contains(WidgetState.selected)
+                  ? on
+                  : off);
+
+  /// The only theme the app ships, the ink ground. Yellow is not a second
+  /// theme: a screen that is "up" stands on a [PosterSheet], and its own
+  /// widgets ask [PosterInk.of] for their colours.
+  ///
+  /// Google Play's Core App Quality guidelines list light+dark support as a
+  /// visual-design ideal, not a submission blocker. See
   /// docs/UI_UX_DESIGN_AUDIT_20260919.md §8 for the full reasoning.
   static ThemeData dark() {
     final scheme = _colorScheme();
     final base = ThemeData.dark(useMaterial3: true);
+    const square = RoundedRectangleBorder();
+    const outlined = RoundedRectangleBorder(
+      side:
+          BorderSide(color: AppColors.textPrimary, width: PosterTokens.outline),
+    );
     return base.copyWith(
+      extensions: const [PosterInk.wall, PosterMetrics.regular],
       scaffoldBackgroundColor: AppColors.background,
+      canvasColor: AppColors.background,
       colorScheme: scheme,
       textTheme: _textTheme(),
       primaryTextTheme: _textTheme(),
@@ -302,46 +313,141 @@ class AppTheme {
         space: 1,
         thickness: 1,
       ),
-      // The ink ripple is a Material signature, and on dark premium surfaces it
-      // reads as an Android tell. Every tappable surface in the app now answers
-      // with PressScale (press-down scale + haptic) instead, so the ripple is
-      // switched off globally rather than fought widget by widget.
-      // Without this, confirmations like "Added - Undo" fall back to
-      // Material's light inverse-surface bar, the one light object on a dark
-      // screen.
+      iconTheme: const IconThemeData(color: AppColors.textPrimary, size: 24),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.surfaceElevated,
         contentTextStyle: AppType.callout(color: AppColors.textPrimary),
-        actionTextColor: AppColors.accentText,
+        actionTextColor: AppColors.textPrimary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.button),
-          side: const BorderSide(color: AppColors.borderStrong),
-        ),
+        elevation: 0,
+        shape: square,
       ),
-      // Every AlertDialog in the app (confirmations, quick-entry forms)
-      // inherits this, so none of them falls back to Material 3's 28pt
-      // tinted-surface card. Same radius and hairline edge as the app's own
-      // cards; the title takes the brand voice, the body stays readable.
+      // Every AlertDialog in the app inherits this: a notice nailed to the
+      // wall. The outline is what separates it, not a shadow.
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.surfaceAlt,
-        surfaceTintColor: Colors.transparent,
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: AppColors.transparent,
         elevation: 0,
         barrierColor: AppColors.scrim,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.card),
-          side: const BorderSide(color: AppColors.borderStrong),
-        ),
-        titleTextStyle: AppType.title2(),
+        shape: outlined,
+        titleTextStyle: AppType.title1(),
         contentTextStyle: AppType.callout(color: AppColors.textSecondary),
         insetPadding: const EdgeInsets.symmetric(
           horizontal: Insets.xl,
           vertical: Insets.xxl,
         ),
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: AppColors.transparent,
+        modalBarrierColor: AppColors.scrim,
+        elevation: 0,
+        modalElevation: 0,
+        shape: square,
+      ),
+      // A quiet action in words: underlined, so it reads as something to press
+      // without a box. The colour is white; yellow is the main action's.
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(
+          foregroundColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.disabled)
+                  ? AppColors.textMuted
+                  : AppColors.textPrimary),
+          overlayColor: _pressOverlay,
+          side: _focusEdge,
+          textStyle: WidgetStatePropertyAll(PosterType.link()),
+          minimumSize: const WidgetStatePropertyAll(Size.square(48)),
+          padding: const WidgetStatePropertyAll(
+              EdgeInsets.symmetric(horizontal: Insets.md)),
+          shape: const WidgetStatePropertyAll(square),
+          splashFactory: NoSplash.splashFactory,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          overlayColor: _pressOverlay,
+          side: _focusEdge,
+          minimumSize: const WidgetStatePropertyAll(Size.square(48)),
+          shape: const WidgetStatePropertyAll(square),
+        ),
+      ),
+      inputDecorationTheme: _inputs(),
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: AppColors.textPrimary,
+        selectionColor: AppColors.border,
+        selectionHandleColor: AppColors.textPrimary,
+      ),
+      // On: a solid white track with an ink thumb. Off: an empty track with a
+      // white thumb. The two differ by fill and by position, not by hue.
+      switchTheme: SwitchThemeData(
+        trackColor: _selected(AppColors.textPrimary, AppColors.background,
+            disabled: AppColors.surfaceAlt),
+        thumbColor: _selected(AppColors.background, AppColors.textPrimary,
+            disabled: AppColors.textMuted),
+        trackOutlineColor: _selected(
+            AppColors.textPrimary, AppColors.textPrimary,
+            disabled: AppColors.borderStrong),
+        trackOutlineWidth: const WidgetStatePropertyAll(PosterTokens.rule),
+        overlayColor: _pressOverlay,
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: _selected(AppColors.textPrimary, AppColors.transparent),
+        checkColor: const WidgetStatePropertyAll(AppColors.background),
+        side: const BorderSide(
+            color: AppColors.textSecondary, width: PosterTokens.rule),
+        overlayColor: _pressOverlay,
+        shape: square,
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: _selected(AppColors.textPrimary, AppColors.textSecondary),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.transparent,
+        selectedColor: AppColors.textPrimary,
+        checkmarkColor: AppColors.background,
+        elevation: 0,
+        pressElevation: 0,
+        shape: square,
+        padding: const EdgeInsets.symmetric(
+            horizontal: Insets.md, vertical: Insets.md),
+        labelPadding: EdgeInsets.zero,
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.textPrimary,
+        linearTrackColor: AppColors.track,
+        circularTrackColor: AppColors.track,
+        borderRadius: BorderRadius.zero,
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: const BoxDecoration(color: AppColors.textPrimary),
+        textStyle: AppType.subhead(color: AppColors.background),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: AppColors.transparent,
+        elevation: 0,
+        shape: outlined,
+        dayShape: const WidgetStatePropertyAll(square),
+        dayBackgroundColor:
+            _selected(AppColors.textPrimary, AppColors.transparent),
+        dayForegroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? AppColors.textMuted
+                : states.contains(WidgetState.selected)
+                    ? AppColors.background
+                    : AppColors.textPrimary),
+        todayBackgroundColor:
+            _selected(AppColors.textPrimary, AppColors.transparent),
+        todayForegroundColor:
+            _selected(AppColors.background, AppColors.textPrimary),
+        todayBorder: const BorderSide(
+            color: AppColors.textPrimary, width: PosterTokens.rule),
+      ),
+      // Every surface answers a press by changing colour (see PressScale), so
+      // the ink ripple, a Material signature, is off everywhere.
       splashFactory: NoSplash.splashFactory,
-      splashColor: Colors.transparent,
-      highlightColor: Colors.transparent,
+      splashColor: AppColors.transparent,
+      highlightColor: AppColors.transparent,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: _FighterEdgePageTransitionsBuilder(),
@@ -352,15 +458,34 @@ class AppTheme {
         },
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.background,
         elevation: 0,
       ),
     );
   }
+
+  static final _pressOverlay = WidgetStateProperty.resolveWith<Color?>(
+      (states) => states.contains(WidgetState.pressed)
+          ? PosterInk.wall.pressed
+          : AppColors.transparent);
+
+  /// The keyboard focus ring of Material's own buttons, the same as
+  /// `PressScale` draws.
+  static final _focusEdge = WidgetStateProperty.resolveWith<BorderSide?>(
+      (states) => states.contains(WidgetState.focused)
+          ? const BorderSide(
+              color: AppColors.accentText, width: FocusTokens.ringWidth)
+          : null);
 }
 
+/// A new screen cuts in from the bottom, edge first, over the old one: the next
+/// poster going up. Nothing slides or fades. See `PosterWipe` for the same cut
+/// inside a screen.
 class _FighterEdgePageTransitionsBuilder extends PageTransitionsBuilder {
   const _FighterEdgePageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => PosterTokens.wipe;
 
   @override
   Widget buildTransitions<T>(
@@ -374,21 +499,24 @@ class _FighterEdgePageTransitionsBuilder extends PageTransitionsBuilder {
         MediaQuery.disableAnimationsOf(context)) {
       return child;
     }
-
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: MotionTokens.emphasized,
-      reverseCurve: Curves.easeInCubic,
-    );
-    return FadeTransition(
-      opacity: curved,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, .025),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
+    return ClipRect(
+      clipper: _CutFromBottom(
+        CurvedAnimation(parent: animation, curve: MotionTokens.emphasized),
       ),
+      child: child,
     );
   }
+}
+
+class _CutFromBottom extends CustomClipper<Rect> {
+  _CutFromBottom(this.shown) : super(reclip: shown);
+
+  final Animation<double> shown;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(
+      0, size.height * (1 - shown.value), size.width, size.height);
+
+  @override
+  bool shouldReclip(_CutFromBottom oldClipper) => oldClipper.shown != shown;
 }

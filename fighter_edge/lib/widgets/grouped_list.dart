@@ -5,18 +5,24 @@ import '../theme/app_accessibility.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../theme/poster.dart';
 import 'press_scale.dart';
-import 'stat_card.dart';
 
-/// A single surface for related rows, separated by accessible hairlines.
-/// Children own their padding, so compound rows can keep their existing actions.
+/// Related rows printed on the ground: a rule above and below, a hairline
+/// between two rows, no box. Text starts on the screen's margin like everything
+/// else, so a row needs vertical padding only.
 class GroupedList extends StatelessWidget {
   final List<Widget> children;
   const GroupedList({super.key, required this.children});
 
   @override
-  Widget build(BuildContext context) => AppCard(
-        padding: EdgeInsets.zero,
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.symmetric(
+            horizontal: BorderSide(
+                color: PosterInk.of(context).outline, width: PosterTokens.rule),
+          ),
+        ),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (final (index, child) in children.indexed) ...[
@@ -51,13 +57,13 @@ class GroupedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final large = AppAccessibility.isLargeText(context);
     final content = Padding(
-      padding: const EdgeInsets.all(Insets.lg),
+      padding: const EdgeInsets.symmetric(vertical: Insets.lg),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (leading != null) ...[leading!, const SizedBox(width: Insets.md)],
         Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: AppType.callout(weight: FontWeight.w600)),
+          Text(title, style: AppType.headline()),
           if (subtitle != null) ...[
             const SizedBox(height: Insets.xs),
             Text(subtitle!,
@@ -76,7 +82,7 @@ class GroupedRow extends StatelessWidget {
         if (onTap != null) ...[
           const SizedBox(width: Insets.sm),
           const Icon(AppIcons.caretRight,
-              color: AppColors.textMuted, size: IconSizes.row),
+              color: AppColors.textPrimary, size: IconSizes.row),
         ],
       ]),
     );

@@ -315,7 +315,6 @@ class _SwitchRow extends StatelessWidget {
           label: title,
           child: Switch.adaptive(
             value: value,
-            activeTrackColor: AppColors.textSecondary,
             onChanged: onChanged,
           ),
         ),

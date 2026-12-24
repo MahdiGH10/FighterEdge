@@ -23,7 +23,7 @@ class ProgressRing extends StatelessWidget {
     required this.progress,
     this.size = 44,
     this.strokeWidth = 4,
-    this.color = AppColors.primary,
+    this.color = AppColors.textPrimary,
     this.gradient,
     this.trackColor = AppColors.track,
     this.child,
@@ -81,7 +81,7 @@ class _RingPainter extends CustomPainter {
       ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = StrokeCap.butt;
     canvas.drawCircle(center, radius, trackPaint);
 
     if (progress > 0) {
@@ -90,7 +90,7 @@ class _RingPainter extends CustomPainter {
         ..shader = gradient?.createShader(Offset.zero & size)
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round;
+        ..strokeCap = StrokeCap.butt;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         -math.pi / 2,

@@ -85,7 +85,6 @@ class _NavButton extends StatelessWidget {
           child: PressScale(
         onTap: onTap,
         haptic: AppHaptics.selection,
-        pressedScale: 0.94,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.fromLTRB(

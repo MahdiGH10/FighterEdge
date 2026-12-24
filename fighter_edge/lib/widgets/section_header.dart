@@ -21,10 +21,7 @@ class SectionHeader extends StatelessWidget {
               title,
               style: AppAccessibility.adjustStyle(
                 context,
-                AppType.subhead(
-                    weight: FontWeight.w700,
-                    color: AppAccessibility.textSecondary(context),
-                    spacing: 1.4),
+                AppType.title2(),
               ),
             ),
           ),
