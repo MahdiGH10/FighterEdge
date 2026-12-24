@@ -19,6 +19,8 @@ void main() {
       ..addFont(rootBundle.load('assets/fonts/barlow/Barlow-Medium.ttf'))
       ..addFont(rootBundle.load('assets/fonts/barlow/Barlow-SemiBold.ttf'))
       ..addFont(rootBundle.load('assets/fonts/barlow/Barlow-Bold.ttf'));
+    final archivo = FontLoader('Archivo')
+      ..addFont(rootBundle.load('assets/fonts/archivo/Archivo-Variable.ttf'));
     final materialIcons = FontLoader('MaterialIcons')
       ..addFont(_loadMaterialIconsFont());
     final phosphorRegular = FontLoader('PhosphorRegular')
@@ -27,6 +29,7 @@ void main() {
       ..addFont(rootBundle.load('assets/fonts/phosphor/Phosphor-Fill.ttf'));
     await Future.wait([
       oswald.load(),
+      archivo.load(),
       barlow.load(),
       materialIcons.load(),
       phosphorRegular.load(),

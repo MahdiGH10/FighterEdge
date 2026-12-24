@@ -233,7 +233,7 @@ class _FactLine extends StatelessWidget {
               weight: 800);
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: Insets.lg),
-            child: fit.size < PosterTokens.factFloor
+            child: parts.length == 1 && fit.size < PosterTokens.factFloor
                 ? Text(parts.join(),
                     style:
                         PosterType.statement(color: PosterInk.of(context).text))

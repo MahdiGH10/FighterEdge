@@ -164,9 +164,8 @@ class _BlockState extends State<_Block> {
         compact ? PosterTokens.footCompact : PosterTokens.foot,
     };
     final style = switch (widget.scale) {
-      ButtonScale.regular ||
-      ButtonScale.medium =>
-        PosterType.button(color: widget.foreground),
+      ButtonScale.regular => PosterType.buttonRegular(color: widget.foreground),
+      ButtonScale.medium => PosterType.button(color: widget.foreground),
       ButtonScale.large => widget.outlined
           ? PosterType.button(color: widget.foreground)
           : PosterType.buttonLarge(color: widget.foreground),

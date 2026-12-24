@@ -90,78 +90,84 @@ class DashboardScreen extends StatelessWidget {
                       MediaQuery.paddingOf(context).top + Insets.md,
                       Insets.lg,
                       Insets.lg),
+                  // Home is one short sheet, laid out whole.
                   children: [
-                    // Only while a change was refused by the server.
-                    const SyncNotice(),
-                    // The date is the heading of the day; no "Today" above it.
-                    Builder(
-                      builder: (context) {
-                        final style = PosterType.dateline(
-                            color: PosterInk.of(context).text);
-                        return Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          spacing: Insets.lg,
-                          children: [
-                            Text(DateFormat.MMMEd(locale).format(state.now),
-                                style: style),
-                            Text(
-                                user?.displayName.isNotEmpty == true
-                                    ? user!.displayName
-                                    : l.dashboardFighter,
-                                style: style),
-                          ],
-                        );
-                      },
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Only while a change was refused by the server.
+                        const SyncNotice(),
+                        // The date is the heading of the day; no "Today" above it.
+                        Builder(
+                          builder: (context) {
+                            final style = PosterType.dateline(
+                                color: PosterInk.of(context).text);
+                            return Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: Insets.lg,
+                              children: [
+                                Text(DateFormat.MMMEd(locale).format(state.now),
+                                    style: style),
+                                Text(
+                                    user?.displayName.isNotEmpty == true
+                                        ? user!.displayName
+                                        : l.dashboardFighter,
+                                    style: style),
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: Insets.md),
+                        if (urgent) ...[
+                          _VerificationRow(auth: auth),
+                          const SizedBox(height: Insets.md),
+                        ],
+                        if (ended) const AccessStatus(),
+                        const DevMessageCard(),
+                        TodayHero(today: today),
+                        if (fightWeek) const FightCountdownSection(lead: true),
+                        if (firstRun.isActive)
+                          FirstWeekChecklist(
+                              key: checklistKey,
+                              compact: true,
+                              ruled: !underTitle,
+                              onStartTour: onStartTour ?? () {},
+                              onLogMeal: () => onNavigate(2),
+                              onTrain: () => onNavigate(1)),
+                        WeeklyTargetCard(
+                          completed: week.completed,
+                          planned: week.planned,
+                          target: week.target,
+                          streakWeeks: streakWeeks,
+                          ruled: !underTitle || firstRun.isActive,
+                          showNext: today.state != TodayState.recovery ||
+                              nextThisWeek == null,
+                          nextDay: nextThisWeek == null
+                              ? null
+                              : PlanLabels.weekday(context, nextThisWeek.date),
+                          nextTitle: nextThisWeek == null
+                              ? null
+                              : PlanLabels.title(l, nextThisWeek.session),
+                          onOpenWeek: () => onNavigate(1),
+                          onOpenReview: reviewReady
+                              ? () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                      builder: (_) => WeeklyReviewScreen(
+                                          weekStart: reviewWeek)))
+                              : null,
+                        ),
+                        TodayFuel(today: today),
+                        // One fight line: the countdown while a fight is ahead,
+                        // otherwise the quiet row that adds one.
+                        if (!fightWeek) const FightCountdownSection(),
+                        const AddFightRow(),
+                        if (verify && !urgent)
+                          PosterSection(
+                              space: Insets.sm,
+                              child: _VerificationRow(auth: auth)),
+                        if (!ended) const AccessStatus(),
+                      ],
                     ),
-                    const SizedBox(height: Insets.md),
-                    if (urgent) ...[
-                      _VerificationRow(auth: auth),
-                      const SizedBox(height: Insets.md),
-                    ],
-                    if (ended) const AccessStatus(),
-                    const DevMessageCard(),
-                    TodayHero(today: today),
-                    if (fightWeek) const FightCountdownSection(lead: true),
-                    if (firstRun.isActive)
-                      FirstWeekChecklist(
-                          key: checklistKey,
-                          compact: true,
-                          ruled: !underTitle,
-                          onStartTour: onStartTour ?? () {},
-                          onLogMeal: () => onNavigate(2),
-                          onTrain: () => onNavigate(1)),
-                    WeeklyTargetCard(
-                      completed: week.completed,
-                      planned: week.planned,
-                      target: week.target,
-                      streakWeeks: streakWeeks,
-                      ruled: !underTitle || firstRun.isActive,
-                      showNext: today.state != TodayState.recovery ||
-                          nextThisWeek == null,
-                      nextDay: nextThisWeek == null
-                          ? null
-                          : PlanLabels.weekday(context, nextThisWeek.date),
-                      nextTitle: nextThisWeek == null
-                          ? null
-                          : PlanLabels.title(l, nextThisWeek.session),
-                      onOpenWeek: () => onNavigate(1),
-                      onOpenReview: reviewReady
-                          ? () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                  builder: (_) => WeeklyReviewScreen(
-                                      weekStart: reviewWeek)))
-                          : null,
-                    ),
-                    TodayFuel(today: today),
-                    // One fight line: the countdown while a fight is ahead,
-                    // otherwise the quiet row that adds one.
-                    if (!fightWeek) const FightCountdownSection(),
-                    const AddFightRow(),
-                    if (verify && !urgent)
-                      PosterSection(
-                          space: Insets.sm,
-                          child: _VerificationRow(auth: auth)),
-                    if (!ended) const AccessStatus(),
                   ],
                 ),
               ),
@@ -205,13 +211,12 @@ class _SheetEdgeState extends State<_SheetEdge> {
         child: Stack(
           children: [
             widget.child,
-            if (_more)
-              const Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: PosterRule(),
-              ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Opacity(opacity: _more ? 1 : 0, child: const PosterRule()),
+            ),
           ],
         ),
       ),

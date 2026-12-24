@@ -246,7 +246,7 @@ class FightCountdownCard extends StatelessWidget {
               onTap: onTap,
               focusBorderRadius: BorderRadius.zero,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: Insets.lg),
+                padding: const EdgeInsets.symmetric(vertical: Insets.md),
                 child: content,
               ),
             ),

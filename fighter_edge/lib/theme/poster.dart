@@ -293,6 +293,9 @@ class PosterType {
   static TextStyle dateline({Color? color}) =>
       _archivo(16, line: 22, weight: 700, color: color);
 
+  static TextStyle buttonRegular({Color? color}) =>
+      _archivo(16, line: 18, weight: 800, width: 87, color: color);
+
   /// An action in words.
   static TextStyle link({Color? color}) => strong(color: color).copyWith(
         decoration: TextDecoration.underline,
