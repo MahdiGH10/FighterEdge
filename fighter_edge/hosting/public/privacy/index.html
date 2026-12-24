@@ -173,6 +173,26 @@ the first video, and you can change your choice in
 AI coach described in 2.3 and needs its consent too. Google also processes
 this data under its own privacy policy (policies.google.com/privacy).</p>
 
+<h3>2.11 Food database search and barcode scanning</h3>
+<p>To find packaged food, the app asks Open Food Facts, a non-profit open food
+database (openfoodfacts.org). When you type three or more characters in the food
+search, those search words are sent to it; when you scan a barcode, the barcode
+number is sent. No account data and no personal data from the app goes with
+them: no name, email, account ID, food log, weight or target. As with any
+internet request, Open Food Facts receives your IP address and sees that the
+request comes from Fighter Edge. It handles this data under its own privacy
+policy.</p>
+<p>The camera is used only on your phone, and only after you tap the scan
+button, to read the barcode. No images are stored or sent. On Android the scan
+uses Google ML Kit, which reads the barcode on the phone and sends Google
+technical data about the device, the app and how the scanner performs, never the
+image. Products you picked
+or scanned are kept on your phone so they also work offline.</p>
+<p><em>Legal basis:</em> performance of our contract with you (Art. 6(1)(b)
+GDPR).</p>
+<p><mark class="todo">TODO(owner): ask the legal reviewer to confirm the legal
+basis for the ML Kit diagnostics sent to Google.</mark></p>
+
 <h2>3. Who receives your data</h2>
 <table>
   <tr><th>Recipient</th><th>Role</th><th>What</th></tr>
@@ -180,6 +200,8 @@ this data under its own privacy policy (policies.google.com/privacy).</p>
   <tr><td>RevenueCat, Inc.</td><td>Processor</td><td>Account ID, purchase receipts, subscription status</td></tr>
   <tr><td>Groq, Inc. or OpenRouter, Inc., and the AI model provider it routes to</td><td>Processor / sub-processor</td><td>AI coach input described in 2.3, only when you use it</td></tr>
   <tr><td>Google Ireland Ltd. / Google LLC (AdMob)</td><td>Independent controller</td><td>Device and ad-interaction data described in 2.10, only when you choose to watch a video</td></tr>
+  <tr><td>Open Food Facts (non-profit food database)</td><td>Independent controller</td><td>Search words, barcodes and IP address, as described in 2.11</td></tr>
+  <tr><td>Google LLC (ML Kit, Android only)</td><td><mark class="todo">TODO(owner): confirm role</mark></td><td>Technical data about device, app and scanner performance, as described in 2.11; never camera images</td></tr>
   <tr><td>Apple Inc. / Google LLC as app stores</td><td>Independent controllers</td><td>Payments, under their own privacy policies</td></tr>
 </table>
 <p>We don't sell your personal data, and we don't use it for advertising.

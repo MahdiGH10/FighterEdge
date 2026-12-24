@@ -89,6 +89,16 @@ class LayoutTokens {
   static const double authContentWidth = 420;
 }
 
+/// The barcode scanner's framing window. Wide and short, like the barcodes it
+/// reads; narrow phones shrink it to fit (see `BarcodeScanScreen`).
+class ScanTokens {
+  ScanTokens._();
+
+  static const double frameWidth = 280;
+  static const double frameHeight = 168;
+  static const double frameBorder = 3;
+}
+
 /// Line-chart marks, shared by every weight chart so they read the same.
 class ChartTokens {
   ChartTokens._();

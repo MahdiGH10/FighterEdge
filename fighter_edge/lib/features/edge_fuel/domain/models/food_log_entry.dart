@@ -1,6 +1,16 @@
 import '../../../../../models/meal.dart';
 
-enum FoodLogSource { manual, legacyMeal, recent, savedMeal, recipe, catalog }
+enum FoodLogSource {
+  manual,
+  legacyMeal,
+  recent,
+  savedMeal,
+  recipe,
+  catalog,
+
+  /// A packaged product found in Open Food Facts, by name or barcode.
+  openFoodFacts,
+}
 
 class FoodLogEntry {
   static const schemaVersion = 1;

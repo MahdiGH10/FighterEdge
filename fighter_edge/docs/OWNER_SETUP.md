@@ -156,6 +156,24 @@ The German translations are under `/de/` on the same site.
   deletion**, set the account-deletion URL to
   `https://fighter-edge-app.web.app/delete-account`.
 
+### 2.7 Play Data safety: food search and camera
+
+Food search and barcode scanning use Open Food Facts. When you fill in the
+Data safety form (and Apple's App Privacy answers), keep in mind:
+
+- The camera permission is used to read barcodes. No photos or video are
+  stored or leave the phone. On Android, though, the scanner is Google ML Kit,
+  which sends Google device and app information, a device or per-installation
+  identifier and diagnostics (performance, configuration, events, errors).
+  Consider these in the Data safety form:
+  <https://developers.google.com/ml-kit/android-data-disclosure>
+  (terms: <https://developers.google.com/ml-kit/terms>).
+- Open Food Facts receives the words typed in the food search and the scanned
+  barcodes (and, like any web server, the IP address). No account or personal
+  data from the app is sent. Declare this as in-app search history sent to a
+  third party for app functionality, and check Google's current definitions
+  when you answer.
+
 ## 3. Automatic backend deploys (optional)
 
 After this setup, every merge to `main` that changes the backend runs the

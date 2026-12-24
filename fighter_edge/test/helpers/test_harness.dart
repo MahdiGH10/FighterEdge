@@ -14,6 +14,7 @@ import 'package:fighter_edge/billing/billing_gateway.dart';
 import 'package:fighter_edge/billing/subscription.dart';
 import 'package:fighter_edge/controllers/auth_controller.dart';
 import 'package:fighter_edge/features/edge_fuel/data/asset_food_catalog_repository.dart';
+import 'package:fighter_edge/features/edge_fuel/presentation/barcode_scanner.dart';
 import 'package:fighter_edge/features/edge_fuel/data/asset_recipe_catalog_repository.dart';
 import 'package:fighter_edge/features/edge_fuel/data/edge_fuel_repository.dart';
 import 'package:fighter_edge/features/edge_fuel/data/food_catalog_repository.dart';
@@ -88,6 +89,7 @@ Widget wrapApp(
   PlanController? planController,
   EdgeFuelRepository? edgeFuelRepo,
   FoodCatalogRepository? foodCatalogRepo,
+  BarcodeScanner? barcodeScanner,
   RecipeCatalogRepository? recipeCatalogRepo,
   BillingGateway? billingGateway,
   ReminderGateway? reminderGateway,
@@ -123,6 +125,9 @@ Widget wrapApp(
       ChangeNotifierProvider(create: (_) => state ?? AppState()),
       Provider<EdgeFuelRepository>.value(value: resolvedEdgeFuelRepo),
       Provider<FoodCatalogRepository>.value(value: resolvedFoodCatalog),
+      Provider<BarcodeScanner>.value(
+        value: barcodeScanner ?? const CameraBarcodeScanner(),
+      ),
       Provider<RecipeCatalogRepository>.value(value: resolvedRecipeCatalog),
       Provider<ReminderGateway>.value(
         value: reminderGateway ?? const UnavailableReminderGateway(),

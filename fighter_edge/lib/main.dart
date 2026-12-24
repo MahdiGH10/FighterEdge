@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 import 'auth/auth_repository.dart';
@@ -17,11 +18,14 @@ import 'data/data_repository.dart';
 import 'data/firestore_data_repository.dart';
 import 'features/edge_fuel/data/asset_food_catalog_repository.dart';
 import 'features/edge_fuel/data/asset_recipe_catalog_repository.dart';
+import 'features/edge_fuel/data/combined_food_catalog_repository.dart';
+import 'features/edge_fuel/data/open_food_facts_client.dart';
 import 'features/edge_fuel/data/edge_fuel_repository.dart';
 import 'features/edge_fuel/data/food_catalog_repository.dart';
 import 'features/edge_fuel/data/recipe_catalog_repository.dart';
 import 'features/edge_fuel/data/firestore_edge_fuel_repository.dart';
 import 'features/edge_fuel/data/in_memory_edge_fuel_repository.dart';
+import 'features/edge_fuel/presentation/barcode_scanner.dart';
 import 'features/edge_fuel/presentation/controllers/edge_fuel_controller.dart';
 import 'features/edge_fuel/presentation/controllers/nutrition_mode_controller.dart';
 import 'features/fight_camp/data/fight_camp_repository.dart';
@@ -302,7 +306,13 @@ class FighterEdgeApp extends StatelessWidget {
     // the right default everywhere -- there is no Firebase variant to swap in.
     // They stay injectable so tests can supply fixtures without an asset
     // bundle.
-    final resolvedFoodCatalog = foodCatalogRepo ?? AssetFoodCatalogRepository();
+    // Bundled foods first and always; Open Food Facts adds packaged products
+    // by name or barcode when there is a connection.
+    final resolvedFoodCatalog = foodCatalogRepo ??
+        CombinedFoodCatalogRepository(
+          bundled: AssetFoodCatalogRepository(),
+          client: OpenFoodFactsClient(httpClient: http.Client()),
+        );
     final resolvedRecipeCatalog = recipeCatalogRepo ??
         AssetRecipeCatalogRepository(foodCatalog: resolvedFoodCatalog);
     return MultiProvider(
@@ -367,6 +377,7 @@ class FighterEdgeApp extends StatelessWidget {
         Provider<EdgeFuelRepository>.value(value: resolvedEdgeFuelRepo),
         Provider<FightCampRepository>.value(value: resolvedFightCampRepo),
         Provider<FoodCatalogRepository>.value(value: resolvedFoodCatalog),
+        Provider<BarcodeScanner>.value(value: const CameraBarcodeScanner()),
         Provider<RecipeCatalogRepository>.value(value: resolvedRecipeCatalog),
         ChangeNotifierProvider(create: (_) => LocaleController()..load()),
         ChangeNotifierProvider(create: (_) => GlassPolicyController()..load()),

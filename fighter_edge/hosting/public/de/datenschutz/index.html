@@ -190,6 +190,27 @@ Werbung</em>. Das Briefing selbst ist der KI-Coach aus 2.3 und braucht auch
 dessen Einwilligung. Google verarbeitet diese Daten auch nach seiner eigenen
 Datenschutzerklärung (policies.google.com/privacy).</p>
 
+<h3>2.11 Lebensmitteldatenbank und Barcode-Scan</h3>
+<p>Um verpackte Lebensmittel zu finden, fragt die App Open Food Facts ab, eine
+gemeinnützige, offene Lebensmitteldatenbank (openfoodfacts.org). Wenn du in der
+Lebensmittelsuche drei oder mehr Zeichen eingibst, werden diese Suchwörter
+dorthin gesendet; wenn du einen Barcode scannst, wird die Barcode-Nummer
+gesendet. Konto- oder personenbezogene Daten aus der App gehen nicht mit: kein
+Name, keine E-Mail-Adresse, keine Konto-ID, kein Ernährungsprotokoll, kein
+Gewicht und kein Ziel. Wie bei jeder Internetanfrage erhält Open Food Facts
+deine IP-Adresse und sieht, dass die Anfrage von Fighter Edge kommt. Es
+verarbeitet diese Daten nach seiner eigenen Datenschutzerklärung.</p>
+<p>Die Kamera wird nur auf deinem Handy genutzt, und erst wenn du auf den
+Scan-Knopf tippst, um den Barcode zu lesen. Es werden keine Bilder gespeichert
+oder gesendet. Auf Android nutzt der Scan Google ML Kit: Es liest den Barcode
+auf dem Handy und sendet Google technische Daten über das Gerät, die App und die
+Leistung des Scanners, niemals das Bild. Produkte, die du ausgewählt oder gescannt hast, bleiben auf
+deinem Handy gespeichert, damit sie auch offline funktionieren.</p>
+<p><em>Rechtsgrundlage:</em> Erfüllung unseres Vertrags mit dir (Art. 6 Abs. 1
+lit. b DSGVO).</p>
+<p><mark class="todo">TODO(owner): Rechtsgrundlage für die an Google gesendeten
+ML-Kit-Diagnosedaten von der Rechtsprüfung bestätigen lassen.</mark></p>
+
 <h2>3. Empfänger</h2>
 <table>
   <tr><th>Empfänger</th><th>Rolle</th><th>Daten</th></tr>
@@ -197,6 +218,8 @@ Datenschutzerklärung (policies.google.com/privacy).</p>
   <tr><td>RevenueCat, Inc.</td><td>Auftragsverarbeiter</td><td>Konto-ID, Kaufbelege, Abo-Status</td></tr>
   <tr><td>Groq, Inc. oder OpenRouter, Inc. und der jeweils gewählte Modellanbieter</td><td>Auftragsverarbeiter / Unterauftragsverarbeiter</td><td>Die in 2.3 genannten KI-Coach-Daten, nur bei Nutzung</td></tr>
   <tr><td>Google Ireland Ltd. / Google LLC (AdMob)</td><td>Eigenständig Verantwortlicher</td><td>Die in 2.10 genannten Geräte- und Werbe-Interaktionsdaten, nur wenn du ein Video ansiehst</td></tr>
+  <tr><td>Open Food Facts (gemeinnützige Lebensmitteldatenbank)</td><td>Eigenständig Verantwortlicher</td><td>Suchwörter, Barcodes und IP-Adresse, wie in 2.11 beschrieben</td></tr>
+  <tr><td>Google LLC (ML Kit, nur Android)</td><td><mark class="todo">TODO(owner): Rolle bestätigen</mark></td><td>Technische Daten zu Gerät, App und Leistung des Scanners, wie in 2.11 beschrieben; niemals Kamerabilder</td></tr>
   <tr><td>Apple Inc. / Google LLC als App-Stores</td><td>Eigenständig Verantwortliche</td><td>Zahlungen, nach deren Datenschutzbestimmungen</td></tr>
 </table>
 <p>Wir verkaufen deine personenbezogenen Daten nicht und verwenden sie nicht
