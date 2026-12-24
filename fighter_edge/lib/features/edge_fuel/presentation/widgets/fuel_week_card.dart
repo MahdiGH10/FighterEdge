@@ -236,7 +236,7 @@ class _DayBar extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   color: AppColors.track,
-                  borderRadius: BorderRadius.circular(Insets.xs),
+                  borderRadius: BorderRadius.circular(Radii.chip),
                 ),
               ),
               FractionallySizedBox(
@@ -245,7 +245,7 @@ class _DayBar extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: color,
-                    borderRadius: BorderRadius.circular(Insets.xs),
+                    borderRadius: BorderRadius.circular(Radii.chip),
                   ),
                 ),
               ),
@@ -266,7 +266,7 @@ class _DayBar extends StatelessWidget {
           letter,
           style: AppType.micro(
             weight: FontWeight.w700,
-            // Today reads brighter, not crimson: crimson means "do this".
+            // Today reads brighter, not yellow: yellow means "do this".
             color: isToday
                 ? AppColors.textPrimary
                 : AppAccessibility.textMuted(context),

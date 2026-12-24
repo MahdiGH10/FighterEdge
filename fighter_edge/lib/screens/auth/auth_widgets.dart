@@ -24,7 +24,7 @@ void showAuthMessage(BuildContext context, String message) {
       content: Row(
         children: [
           const Icon(AppIcons.warningCircle,
-              color: AppColors.primary, size: IconSizes.row),
+              color: AppColors.textPrimary, size: IconSizes.row),
           const SizedBox(width: Insets.md),
           Expanded(
             child:
@@ -58,8 +58,8 @@ class OrDivider extends StatelessWidget {
 
 /// The login photo under a dark wash, shared by the start and login screens.
 ///
-/// Calm on purpose: the picture is a mood, not content, so the wash deepens to
-/// the ground colour where the text and buttons sit.
+/// Calm on purpose: the picture is a mood, not content, so one flat wash of
+/// the ground colour keeps it well behind the text and buttons.
 class AuthBackdrop extends StatelessWidget {
   const AuthBackdrop({super.key});
 
@@ -74,25 +74,12 @@ class AuthBackdrop extends StatelessWidget {
           excludeFromSemantics: true,
           // Decoded at the device's physical width instead of the source
           // asset's full resolution (audit P-7): this sits behind a dark
-          // gradient, so nothing visible is lost.
+          // wash, so nothing visible is lost.
           cacheWidth: (MediaQuery.sizeOf(context).width *
                   MediaQuery.devicePixelRatioOf(context))
               .round(),
         ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                AppColors.background.withValues(alpha: 0.55),
-                AppColors.background.withValues(alpha: 0.88),
-                AppColors.background,
-              ],
-              stops: const [0.0, 0.45, 0.85],
-            ),
-          ),
-        ),
+        ColoredBox(color: AppColors.background.withValues(alpha: 0.8)),
       ],
     );
   }

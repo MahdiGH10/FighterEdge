@@ -297,7 +297,7 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
   /// so the one crimson control left on a finished timer is its primary.
   Color _phaseColor(RoundPhase phase) => switch (phase) {
         RoundPhase.work => AppColors.primary,
-        RoundPhase.rest => AppColors.warning,
+        RoundPhase.rest => AppColors.textPrimary,
         RoundPhase.done => AppColors.positive,
       };
 
@@ -357,9 +357,7 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
                       size: 260,
                       strokeWidth: urgent ? 14 : 12,
                       color: phaseColor,
-                      trackColor: urgent
-                          ? AppColors.primarySoft.withValues(alpha: .35)
-                          : AppColors.track,
+                      trackColor: AppColors.track,
                       // The ring cannot grow with the text, so the clock and the
                       // phase word give way together.
                       child: FittedBox(
@@ -495,7 +493,7 @@ class _RoundTimerScreenState extends State<RoundTimerScreen>
                 key: const ValueKey('timer-toggle'),
                 icon: _running ? AppIconsFill.pause : AppIconsFill.play,
                 expand: true,
-                color: _running ? AppColors.primaryDark : AppColors.primaryFill,
+                color: AppColors.primaryFill,
                 onPressed: _toggle,
               ),
             ),

@@ -254,8 +254,7 @@ class _TodayCard extends StatelessWidget {
               children: [
                 ExcludeSemantics(
                   child: Icon(_stepIcon(step),
-                      size: IconSizes.row,
-                      color: AppAccessibility.accentText(context)),
+                      size: IconSizes.row, color: AppColors.textPrimary),
                 ),
                 const SizedBox(width: Insets.md),
                 Expanded(
@@ -294,7 +293,7 @@ class _DayRow extends StatelessWidget {
     final offset = daysBetween(today, day.date);
     final isToday = offset == 0;
     final muted = AppAccessibility.textMuted(context);
-    final accent = AppAccessibility.accentText(context);
+    final accent = AppColors.textPrimary;
     final (icon, color) = day.isFight
         ? (AppIcons.boxingGlove, isToday ? accent : muted)
         : day.isWeighIn
@@ -387,9 +386,8 @@ class _TargetRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ExcludeSemantics(
-              child: Icon(icon,
-                  size: IconSizes.row,
-                  color: AppAccessibility.accentText(context)),
+              child:
+                  Icon(icon, size: IconSizes.row, color: AppColors.textPrimary),
             ),
             const SizedBox(width: Insets.md),
             Expanded(

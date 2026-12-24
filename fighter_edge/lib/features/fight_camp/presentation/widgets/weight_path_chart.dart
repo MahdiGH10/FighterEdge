@@ -34,9 +34,10 @@ class WeightPathChart extends StatelessWidget {
 
   static const int pastDays = 28;
 
-  /// The plan's colour carries its status; no plan is drawn otherwise.
+  /// The plan is quieter than the measured trend. It takes the warning colour
+  /// when the words above the chart say so; no plan is drawn otherwise.
   static Color? planColorFor(WeightPath path) => switch (path.status) {
-        WeightPathStatus.onTrack => AppColors.positive,
+        WeightPathStatus.onTrack => AppColors.textSecondary,
         WeightPathStatus.needsSupervision => AppColors.warning,
         _ => null,
       };
@@ -209,7 +210,7 @@ class WeightPathChart extends StatelessWidget {
                 dashArray: ChartTokens.dash,
                 label: HorizontalLineLabel(
                   show: true,
-                  alignment: Alignment.topRight,
+                  alignment: Alignment.topLeft,
                   style: AppType.micro(
                       weight: FontWeight.w700,
                       color: AppAccessibility.textSecondary(context)),

@@ -377,7 +377,7 @@ class _ScanButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(Radii.button),
               border: Border.all(color: AppAccessibility.border(context)),
             ),
-            child: const Icon(AppIcons.camera, color: AppColors.accentText),
+            child: const Icon(AppIcons.camera, color: AppColors.textPrimary),
           ),
         ),
       ),
@@ -473,7 +473,7 @@ class _TextAction extends StatelessWidget {
       style: TextButton.styleFrom(
         minimumSize: const Size(
             AppAccessibility.minTouchTarget, AppAccessibility.minTouchTarget),
-        foregroundColor: AppColors.accentText,
+        foregroundColor: AppColors.textPrimary,
       ),
       child: Text(label, style: AppType.callout(weight: FontWeight.w600)),
     );
@@ -770,12 +770,13 @@ class _OffAttribution extends StatelessWidget {
                 Expanded(
                   child: Text(
                     l.addFoodOffAttribution,
-                    style: AppType.subhead(color: AppColors.accentText),
+                    style: AppType.subhead(color: AppColors.textSecondary)
+                        .copyWith(decoration: TextDecoration.underline),
                   ),
                 ),
                 const SizedBox(width: Insets.sm),
                 const Icon(AppIcons.arrowSquareOut,
-                    size: IconSizes.inline, color: AppColors.accentText),
+                    size: IconSizes.inline, color: AppColors.textSecondary),
               ],
             ),
           ),
@@ -1238,7 +1239,7 @@ class _SheetRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: Insets.md),
-                Icon(icon, color: AppColors.accentText),
+                Icon(icon, color: AppColors.textPrimary),
               ],
             ),
           ),

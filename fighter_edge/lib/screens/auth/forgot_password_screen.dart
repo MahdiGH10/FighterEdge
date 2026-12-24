@@ -51,7 +51,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Icon(_sent ? AppIcons.envelopeSimpleOpen : AppIcons.lockKey,
-                size: 48, color: AppColors.primary),
+                size: 48, color: AppColors.textPrimary),
             const SizedBox(height: Insets.lg),
             Text(_sent ? 'Check your inbox' : 'Forgot your password?',
                 textAlign: TextAlign.center, style: AppType.title1()),

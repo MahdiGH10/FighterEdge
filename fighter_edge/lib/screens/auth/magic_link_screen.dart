@@ -64,7 +64,7 @@ class _MagicLinkScreenState extends State<MagicLinkScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Icon(AppIcons.envelopeSimple,
-                size: 48, color: AppColors.primary),
+                size: 48, color: AppColors.textPrimary),
             const SizedBox(height: Insets.lg),
             Text(_codeSent ? 'Enter your code' : 'Passwordless sign-in',
                 textAlign: TextAlign.center, style: AppType.title1()),
@@ -132,7 +132,7 @@ class _MagicLinkScreenState extends State<MagicLinkScreen> {
                 onPressed: () => setState(() => _codeSent = false),
                 child: Text('Use a different email',
                     style: AppType.subhead(
-                        weight: FontWeight.w600, color: AppColors.accentText)),
+                        weight: FontWeight.w600, color: AppColors.textPrimary)),
               ),
             ],
           ],

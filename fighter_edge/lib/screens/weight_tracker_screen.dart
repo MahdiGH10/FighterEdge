@@ -558,14 +558,14 @@ class _WeightChart extends StatelessWidget {
             if (goal != null)
               HorizontalLine(
                 y: goal,
-                color: AppColors.warning,
+                color: AppColors.textSecondary,
                 strokeWidth: ChartTokens.guide,
                 dashArray: ChartTokens.dash,
                 label: HorizontalLineLabel(
                   show: true,
                   alignment: Alignment.topRight,
                   style: AppType.micro(
-                      weight: FontWeight.w700, color: AppColors.warning),
+                      weight: FontWeight.w700, color: AppColors.textSecondary),
                   labelResolver: (_) =>
                       L.of(context).weightChartGoal(goal.toStringAsFixed(0)),
                 ),
@@ -645,12 +645,15 @@ class _StatPair extends StatelessWidget {
         ],
       );
     }
-    return Row(
-      children: [
-        Expanded(child: first),
-        const SizedBox(width: Insets.md),
-        Expanded(child: second),
-      ],
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: first),
+          const SizedBox(width: Insets.md),
+          Expanded(child: second),
+        ],
+      ),
     );
   }
 }

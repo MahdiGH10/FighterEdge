@@ -183,7 +183,7 @@ class PosterNotice extends StatelessWidget {
                   children: [
                     Text(message, style: PosterType.body(color: ink.text)),
                     if (action != null)
-                      PosterLink(action!, onTap: onAction, color: ink.action)
+                      PosterLink(action!, onTap: onAction)
                     else
                       const SizedBox(height: Insets.md),
                   ],

@@ -351,7 +351,7 @@ class _ChoiceRow extends StatelessWidget {
               children: [
                 Expanded(child: Text(label, style: AppType.body())),
                 if (selected)
-                  const Icon(AppIcons.check, color: AppColors.accentText),
+                  const Icon(AppIcons.check, color: AppColors.textPrimary),
               ],
             ),
           ),

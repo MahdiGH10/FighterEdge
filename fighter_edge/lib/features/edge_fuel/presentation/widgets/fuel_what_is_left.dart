@@ -85,11 +85,10 @@ class FuelWhatIsLeft extends StatelessWidget {
               width: IconSizes.badge,
               height: IconSizes.badge,
               decoration: const BoxDecoration(
-                color: AppColors.primarySoft,
-                shape: BoxShape.circle,
+                color: AppColors.surfaceElevated,
               ),
               child: const Icon(AppIcons.forkKnife,
-                  size: IconSizes.inline, color: AppColors.primary),
+                  size: IconSizes.inline, color: AppColors.textPrimary),
             ),
             const SizedBox(width: Insets.md),
             Expanded(

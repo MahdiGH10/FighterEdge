@@ -586,7 +586,7 @@ class _HistoryRow extends StatelessWidget {
               'RPE ${session.rpe}',
               style: AppType.subhead(
                 weight: FontWeight.w800,
-                color: AppColors.warning,
+                color: AppColors.textPrimary,
               ),
             ),
           ],

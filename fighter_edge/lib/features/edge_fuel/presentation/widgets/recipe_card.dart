@@ -34,7 +34,7 @@ class RecipeCard extends StatelessWidget {
         MealType.breakfast => AppColors.carbs,
         MealType.snack => AppColors.fats,
         MealType.lunch => AppColors.protein,
-        MealType.dinner => AppColors.primary,
+        MealType.dinner => AppColors.textSecondary,
       };
 
   @override

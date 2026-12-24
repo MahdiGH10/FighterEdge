@@ -470,7 +470,7 @@ class _StepRow extends StatelessWidget {
               width: LayoutTokens.servingLabel,
               child: Text(
                 '$number',
-                style: AppType.title2(color: AppColors.primary),
+                style: AppType.title2(),
               ),
             ),
             Expanded(

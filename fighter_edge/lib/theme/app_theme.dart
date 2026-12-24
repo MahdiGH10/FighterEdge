@@ -277,6 +277,11 @@ class AppTheme {
     );
   }
 
+  /// [_selected] for the few themes that take a plain colour.
+  static Color _selectedColor(Color on, Color off) =>
+      WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? on : off);
+
   static WidgetStateProperty<T> _selected<T>(T on, T off, {T? disabled}) =>
       WidgetStateProperty.resolveWith(
           (states) => disabled != null && states.contains(WidgetState.disabled)
@@ -442,6 +447,28 @@ class AppTheme {
             _selected(AppColors.background, AppColors.textPrimary),
         todayBorder: const BorderSide(
             color: AppColors.textPrimary, width: PosterTokens.rule),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        shape: outlined,
+        hourMinuteShape: square,
+        hourMinuteColor:
+            _selectedColor(AppColors.textPrimary, AppColors.surfaceAlt),
+        hourMinuteTextColor:
+            _selectedColor(AppColors.background, AppColors.textPrimary),
+        dayPeriodShape: square,
+        dayPeriodBorderSide: const BorderSide(
+            color: AppColors.borderStrong, width: PosterTokens.rule),
+        dayPeriodColor:
+            _selectedColor(AppColors.textPrimary, AppColors.surface),
+        dayPeriodTextColor:
+            _selectedColor(AppColors.background, AppColors.textPrimary),
+        dialBackgroundColor: AppColors.surfaceAlt,
+        dialHandColor: AppColors.textPrimary,
+        dialTextColor:
+            _selectedColor(AppColors.background, AppColors.textPrimary),
+        entryModeIconColor: AppColors.textPrimary,
       ),
       // Every surface answers a press by changing colour (see PressScale), so
       // the ink ripple, a Material signature, is off everywhere.

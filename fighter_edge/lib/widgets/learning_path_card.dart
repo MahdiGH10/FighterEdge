@@ -54,6 +54,8 @@ class LearningPathCard extends StatelessWidget {
       foregroundColor: AppColors.textPrimary,
       alignment: Alignment.centerLeft,
       padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+      // A row with a caret, not a link: only one line of it would be the link.
+      textStyle: const TextStyle(decoration: TextDecoration.none),
     );
     if (selected == null) {
       return AppCard(
@@ -69,14 +71,21 @@ class LearningPathCard extends StatelessWidget {
               key: ValueKey('choose-path-${discipline.name}'),
               style: buttonStyle,
               onPressed: () => onChoose(discipline),
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(learningDisciplineLabel(l, discipline),
-                        style: AppType.callout(weight: FontWeight.w700)),
-                    Text(_disciplineHint(l, discipline),
-                        style: AppType.subhead(color: secondary)),
-                  ])),
+              child: Row(children: [
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(learningDisciplineLabel(l, discipline),
+                            style: AppType.callout(weight: FontWeight.w700)),
+                        Text(_disciplineHint(l, discipline),
+                            style: AppType.subhead(color: secondary)),
+                      ]),
+                ),
+                const SizedBox(width: Insets.md),
+                Icon(AppIcons.caretRight,
+                    size: IconSizes.row, color: secondary),
+              ])),
       ]));
     }
     final path = LearningPath.forDiscipline(selected);

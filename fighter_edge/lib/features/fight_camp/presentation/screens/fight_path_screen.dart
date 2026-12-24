@@ -5,6 +5,7 @@ import '../../../../theme/app_icons.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_accessibility.dart';
+import '../../../../theme/app_colors.dart';
 import '../../../../theme/app_theme.dart';
 import '../../../../theme/app_typography.dart';
 import '../../../../widgets/app_scaffold.dart';
@@ -138,8 +139,7 @@ class FightPathScreen extends StatelessWidget {
                   ? copy.phaseLine(status, state.now)
                   : l.fightWeekStarts(copy.date(camp.fightWeekStart)),
               leading: Icon(AppIcons.calendarCheck,
-                  size: IconSizes.row,
-                  color: AppAccessibility.accentText(context)),
+                  size: IconSizes.row, color: AppColors.textPrimary),
               onTap: () => openFightWeek(context),
             ),
           ]),

@@ -54,7 +54,7 @@ void main() {
     GlassPolicy glass = const GlassPolicy(),
   }) async {
     final binding = TestWidgetsFlutterBinding.instance;
-    final size = Size(390, textScale > 1 ? 3000 : 2300);
+    final size = Size(390, textScale > 1 ? 9000 : 6400);
     binding.platformDispatcher.views.first.physicalSize = size;
     await tester.pumpWidget(
       MaterialApp(

@@ -26,7 +26,7 @@ class CornerCueCard extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: AppCard(
-        accent: AppColors.warning,
+        accent: AppColors.textPrimary,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

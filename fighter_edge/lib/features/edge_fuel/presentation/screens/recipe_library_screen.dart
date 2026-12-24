@@ -241,13 +241,14 @@ class _EmptyResults extends StatelessWidget {
               : 'Try clearing a filter or searching for something else.',
         ),
         const SizedBox(height: Insets.lg),
-        Center(
+        Align(
+          alignment: AlignmentDirectional.centerStart,
           child: TextButton(
             onPressed: controller.clearFilters,
             child: Text(
               'Clear filters',
               style: AppType.subhead(
-                color: AppColors.accentText,
+                color: AppColors.textPrimary,
                 weight: FontWeight.w700,
               ),
             ),
