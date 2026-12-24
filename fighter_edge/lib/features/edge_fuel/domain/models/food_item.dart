@@ -65,6 +65,14 @@ class FoodItem {
 
   final ContentStatus status;
 
+  /// Brand of a packaged product, shown under the name. Null for the bundled
+  /// whole foods.
+  final String? brand;
+
+  /// What the maker calls one serving, in grams (or ml read as grams), when
+  /// the source lists one. Becomes a quick amount option.
+  final double? servingGrams;
+
   const FoodItem({
     required this.id,
     required this.name,
@@ -80,6 +88,8 @@ class FoodItem {
     this.source = 'USDA FoodData Central',
     this.sourceRef,
     this.status = ContentStatus.draft,
+    this.brand,
+    this.servingGrams,
   });
 
   FoodItem copyWith({
@@ -97,6 +107,8 @@ class FoodItem {
     String? source,
     String? sourceRef,
     ContentStatus? status,
+    String? brand,
+    double? servingGrams,
   }) {
     return FoodItem(
       id: id ?? this.id,
@@ -113,6 +125,8 @@ class FoodItem {
       source: source ?? this.source,
       sourceRef: sourceRef ?? this.sourceRef,
       status: status ?? this.status,
+      brand: brand ?? this.brand,
+      servingGrams: servingGrams ?? this.servingGrams,
     );
   }
 
@@ -132,6 +146,8 @@ class FoodItem {
         'source': source,
         if (sourceRef != null) 'sourceRef': sourceRef,
         'status': status.name,
+        if (brand != null) 'brand': brand,
+        if (servingGrams != null) 'servingGrams': servingGrams,
       };
 
   factory FoodItem.fromJson(Map<String, dynamic> json) {
@@ -155,6 +171,8 @@ class FoodItem {
       sourceRef: (json['sourceRef'] as String?)?.trim(),
       status: enumFromName(ContentStatus.values, json['status']) ??
           ContentStatus.draft,
+      brand: _nonEmpty(json['brand']),
+      servingGrams: _positiveOrNull(json['servingGrams']),
     );
   }
 
@@ -167,6 +185,17 @@ class FoodItem {
       return 0;
     }
     return parsed;
+  }
+
+  static String? _nonEmpty(Object? value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  static double? _positiveOrNull(Object? value) {
+    final parsed = positiveDouble(value);
+    return parsed > 0 ? parsed : null;
   }
 
   static Set<T> _tagSet<T extends Enum>(Object? raw, List<T> values) {
